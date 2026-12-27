@@ -28,10 +28,8 @@ Supabase only. There is no server of our own and nothing to install.
   through a function; tables have no admin write policies.
 - Platform admins are rows in `platform_admins`. Admin accounts are created in
   the Supabase dashboard, never from the app, and are never shop accounts.
-- The server SQL lives in `Desktop/Bazaarly Supabase/`, numbered in the order it
-  runs: `1_sync_tables.sql`, `2_demo_shop.sql`, `3_platform_admin_setup.sql`,
-  `4_platform_admin_accounts.sql`. A server change
-  is a new numbered file; never edit one that has already run.
+- The server SQL is not kept in this repo. A server change is always new SQL;
+  never edit SQL that has already run.
 - **Never put the `service_role` key in this app.** It runs in a browser. The
   anon key plus the admin's own session is all it ever uses.
 - `config/supabase.json` holds the URL and anon key (gitignored) and is passed
