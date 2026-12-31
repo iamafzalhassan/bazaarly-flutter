@@ -62,11 +62,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
               child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.divider),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                  color: AppColors.surfaceCard,
-                ),
+                decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard), color: AppColors.surfaceCard),
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,12 +75,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                           height: AppSpacing.iconButtonSize,
                           width: AppSpacing.iconButtonSize,
-                          child: Text(
-                            'B',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.sectionHeading.copyWith(color: AppColors.primaryOn),
-                          ),
+                          child: Text('B', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sectionHeading.copyWith(color: AppColors.primaryOn)),
                         ),
                         const SizedBox(width: AppSpacing.md),
                         const Expanded(
@@ -105,13 +96,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     Row(
                       children: <Widget>[
-                        Expanded(
-                          child: AppTextField(autofocus: true, controller: _emailController, keyboardType: TextInputType.emailAddress, label: 'Admin Email', onChanged: _refresh, textInputAction: TextInputAction.next),
-                        ),
+                        Expanded(child: AppTextField(autofocus: true, controller: _emailController, keyboardType: TextInputType.emailAddress, label: 'Admin Email', onChanged: _refresh, textInputAction: TextInputAction.next)),
                         const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: AppTextField(controller: _passwordController, label: 'Password', obscureText: true, onChanged: _refresh, onSubmitted: (String _) => unawaited(_signIn()), textInputAction: TextInputAction.done),
-                        ),
+                        Expanded(child: AppTextField(controller: _passwordController, label: 'Password', obscureText: true, onChanged: _refresh, onSubmitted: (String _) => unawaited(_signIn()), textInputAction: TextInputAction.done)),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),

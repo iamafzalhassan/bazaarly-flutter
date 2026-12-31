@@ -149,8 +149,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   Future<void> _startNewShop() => Navigator.of(context).pushReplacement<void, void>(MaterialPageRoute<void>(builder: (BuildContext context) => const SetupScreen()));
 
-  Widget _text(TextEditingController controller, String label, {bool autofocus = false, bool isObscured = false, TextInputType? keyboardType}) =>
-      AppTextField(autofocus: autofocus, controller: controller, keyboardType: keyboardType, label: label, obscureText: isObscured, onChanged: _refresh, onSubmitted: (String _) => unawaited(_next()), textInputAction: TextInputAction.next);
+  Widget _text(TextEditingController controller, String label, {bool autofocus = false, bool isObscured = false, TextInputType? keyboardType}) => AppTextField(autofocus: autofocus, controller: controller, keyboardType: keyboardType, label: label, obscureText: isObscured, onChanged: _refresh, onSubmitted: (String _) => unawaited(_next()), textInputAction: TextInputAction.next);
 
   Widget _stepFrame(List<Widget> children) => Column(
     key: ValueKey<JoinStep>(_step),
@@ -182,9 +181,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         children: <Widget>[
           AppLoader(),
           SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text('Downloading your shop. With a lot of history this can take a minute.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
-          ),
+          Expanded(child: Text('Downloading your shop. With a lot of history this can take a minute.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)),
         ],
       ),
     ],
@@ -212,27 +209,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return _stepFrame(<Widget>[
       Text('SIGNED IN TO ${profile.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
       const SizedBox(height: AppSpacing.md),
-      AppTextField(
-        autofocus: true,
-        controller: _letterController,
-        inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-        label: 'Tablet Letter',
-        maxLength: 1,
-        onChanged: _refresh,
-        onSubmitted: (String _) => unawaited(_next()),
-        selectAllOnFocus: true,
-        textCapitalization: TextCapitalization.characters,
-        textInputAction: TextInputAction.done,
-      ),
+      AppTextField(autofocus: true, controller: _letterController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Tablet Letter', maxLength: 1, onChanged: _refresh, onSubmitted: (String _) => unawaited(_next()), selectAllOnFocus: true, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
       const SizedBox(height: AppSpacing.sm),
-      Text(
-        isTaken
-            ? 'Letter $_letter is already used by another tablet. Pick a different one.'
-            : 'Bills on this tablet will be numbered ${InvoiceNumberGenerator.build(deviceId: Validators.isValidDeviceId(_letter) ? _letter : '?', prefix: profile.invoicePrefix, sequence: 1)}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: isTaken ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-      ),
+      Text(isTaken ? 'Letter $_letter is already used by another tablet. Pick a different one.' : 'Bills on this tablet will be numbered ${InvoiceNumberGenerator.build(deviceId: Validators.isValidDeviceId(_letter) ? _letter : '?', prefix: profile.invoicePrefix, sequence: 1)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: isTaken ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
       if (used.isNotEmpty) ...<Widget>[const SizedBox(height: AppSpacing.sm), Text('ALREADY IN USE: ${used.join(', ')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)],
     ]);
   }

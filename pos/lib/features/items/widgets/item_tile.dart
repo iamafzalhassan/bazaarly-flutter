@@ -37,10 +37,7 @@ class ItemTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider, width: isSelected ? AppSpacing.borderFocus : AppSpacing.hairline),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider, width: isSelected ? AppSpacing.borderFocus : AppSpacing.hairline), borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Row(
           children: <Widget>[
@@ -51,9 +48,7 @@ class ItemTile extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Flexible(
-                        child: Text(entry.item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-                      ),
+                      Flexible(child: Text(entry.item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
                       if (entry.item.isVatExempt) ...<Widget>[const SizedBox(width: AppSpacing.sm), const ItemTag(label: 'VAT FREE')],
                       if (entry.item.tracksSerials) ...<Widget>[const SizedBox(width: AppSpacing.sm), const ItemTag(label: 'SERIAL')],
                     ],

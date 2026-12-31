@@ -28,25 +28,14 @@ class StockTakeSheet extends StatelessWidget {
             children: <Widget>[
               Text(line.itemName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                'SYSTEM ${line.systemMilli.asQuantity}  ·  COUNTED ${line.countedMilli.asQuantity} ${line.unitName}  ·  ${line.differenceMilli > 0 ? '+' : ''}${line.differenceMilli.asQuantity}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.listSecondary,
-              ),
+              Text('SYSTEM ${line.systemMilli.asQuantity}  ·  COUNTED ${line.countedMilli.asQuantity} ${line.unitName}  ·  ${line.differenceMilli > 0 ? '+' : ''}${line.differenceMilli.asQuantity}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ],
           ),
         ),
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            line.valueCents.asAmount,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: line.valueCents < 0 ? AppColors.danger : AppColors.success),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(line.valueCents.asAmount, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: line.valueCents < 0 ? AppColors.danger : AppColors.success), textAlign: TextAlign.end),
         ),
       ],
     ),

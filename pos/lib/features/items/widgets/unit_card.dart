@@ -27,56 +27,21 @@ class UnitCard extends StatelessWidget {
     height: AppSpacing.iconButtonSize,
     child: Row(
       children: <Widget>[
-        Expanded(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
-        ),
-        if (!_isBase)
-          IconButton(
-            icon: const Icon(Icons.close, size: AppSpacing.iconButton),
-            onPressed: onRemove,
-            tooltip: 'Remove $label',
-          ),
+        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)),
+        if (!_isBase) IconButton(icon: const Icon(Icons.close, size: AppSpacing.iconButton), onPressed: onRemove, tooltip: 'Remove $label'),
       ],
     ),
   );
 
-  Widget _nameField() => AppTextField(
-    controller: fields.nameController,
-    inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-    label: _isBase ? 'Unit Name, like PCS or KG' : 'Pack Name, like DOZEN or CARTON',
-    onChanged: onChanged,
-    textCapitalization: TextCapitalization.characters,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _nameField() => AppTextField(controller: fields.nameController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: _isBase ? 'Unit Name, like PCS or KG' : 'Pack Name, like DOZEN or CARTON', onChanged: onChanged, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
 
-  Widget _factorField() => AppTextField(
-    controller: fields.factorController,
-    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-    keyboardType: TextInputType.number,
-    label: 'Holds How Many $baseUnitName',
-    onChanged: onChanged,
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _factorField() => AppTextField(controller: fields.factorController, inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly], keyboardType: TextInputType.number, label: 'Holds How Many $baseUnitName', onChanged: onChanged, selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
-  Widget _priceField(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: onChanged,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _priceField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: onChanged, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.divider),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-      color: AppColors.surfaceCard,
-    ),
+    decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard), color: AppColors.surfaceCard),
     padding: const EdgeInsets.fromLTRB(AppSpacing.cardPadding, AppSpacing.xs, AppSpacing.xs, AppSpacing.cardPadding),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

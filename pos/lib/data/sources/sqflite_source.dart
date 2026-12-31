@@ -8,10 +8,7 @@ class SqfliteSource {
 
   Future<Database>? _opening;
 
-  Future<Database> open() => _opening ??= appDatabaseFactory.openDatabase(
-    databaseName,
-    options: OpenDatabaseOptions(onConfigure: _configure, onCreate: _create, onUpgrade: _upgrade, version: DatabaseSchema.version),
-  );
+  Future<Database> open() => _opening ??= appDatabaseFactory.openDatabase(databaseName, options: OpenDatabaseOptions(onConfigure: _configure, onCreate: _create, onUpgrade: _upgrade, version: DatabaseSchema.version));
 
   Future<void> close() async {
     final Future<Database>? opening = _opening;

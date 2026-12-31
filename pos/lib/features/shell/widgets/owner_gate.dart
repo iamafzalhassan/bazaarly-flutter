@@ -70,12 +70,7 @@ class _OwnerGateState extends State<OwnerGate> {
     if (_hasError) setState(() => _hasError = false);
   }
 
-  Future<void> _recover() => showModalBottomSheet<void>(
-    builder: (BuildContext context) => _RecoverySheet(onRecover: widget.onRecover),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _recover() => showModalBottomSheet<void>(builder: (BuildContext context) => _RecoverySheet(onRecover: widget.onRecover), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   @override
   void initState() {
@@ -176,15 +171,7 @@ class _RecoverySheetState extends State<_RecoverySheet> {
     child: SheetFrame(
       title: 'Reset the Owner PIN',
       children: <Widget>[
-        AppTextField(
-          autofocus: true,
-          controller: _codeController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Recovery Code from Setup',
-          onChanged: _refresh,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.next,
-        ),
+        AppTextField(autofocus: true, controller: _codeController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Recovery Code from Setup', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
         const SizedBox(height: AppSpacing.lg),
         const Text('NEW PIN', maxLines: 1, style: AppTextStyles.overline),
         const SizedBox(height: AppSpacing.sm),

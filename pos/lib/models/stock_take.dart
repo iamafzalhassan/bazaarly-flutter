@@ -11,14 +11,7 @@ class StockTakeLine {
 
   const StockTakeLine({required this.costCents, required this.countedMilli, required this.systemMilli, required this.itemId, required this.itemName, required this.unitName});
 
-  factory StockTakeLine.fromJson(Map<String, dynamic> json) => StockTakeLine(
-    costCents: json['costCents'] as int? ?? 0,
-    countedMilli: json['countedMilli'] as int? ?? 0,
-    systemMilli: json['systemMilli'] as int? ?? 0,
-    itemId: json['itemId'] as String? ?? '',
-    itemName: json['itemName'] as String? ?? '',
-    unitName: json['unitName'] as String? ?? '',
-  );
+  factory StockTakeLine.fromJson(Map<String, dynamic> json) => StockTakeLine(costCents: json['costCents'] as int? ?? 0, countedMilli: json['countedMilli'] as int? ?? 0, systemMilli: json['systemMilli'] as int? ?? 0, itemId: json['itemId'] as String? ?? '', itemName: json['itemName'] as String? ?? '', unitName: json['unitName'] as String? ?? '');
 
   int get differenceMilli => countedMilli - systemMilli;
   int get valueCents => differenceMilli * costCents ~/ 1000;

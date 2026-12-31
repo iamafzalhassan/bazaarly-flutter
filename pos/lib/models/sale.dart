@@ -33,23 +33,7 @@ class Sale {
 
   final SaleKind kind;
 
-  const Sale({
-    required this.discountCents,
-    required this.subtotalCents,
-    required this.totalCents,
-    this.vatCents = 0,
-    required this.id,
-    this.note = '',
-    required this.number,
-    this.staffName = '',
-    this.originalSaleId,
-    required this.lines,
-    required this.tenders,
-    this.customer,
-    required this.createdAt,
-    required this.tier,
-    required this.kind,
-  });
+  const Sale({required this.discountCents, required this.subtotalCents, required this.totalCents, this.vatCents = 0, required this.id, this.note = '', required this.number, this.staffName = '', this.originalSaleId, required this.lines, required this.tenders, this.customer, required this.createdAt, required this.tier, required this.kind});
 
   bool get hasVatExemptLines => lines.any((CartLine line) => line.isVatExempt);
   bool get isReturn => kind == SaleKind.saleReturn;
@@ -77,23 +61,7 @@ class Sale {
     return tender.amountCents - min(unappliedChange, tender.amountCents);
   }
 
-  Sale stamped({required String number, List<Tender>? tenders, required DateTime createdAt}) => Sale(
-    discountCents: discountCents,
-    subtotalCents: subtotalCents,
-    totalCents: totalCents,
-    vatCents: vatCents,
-    id: id,
-    note: note,
-    number: number,
-    staffName: staffName,
-    originalSaleId: originalSaleId,
-    lines: lines,
-    tenders: tenders ?? this.tenders,
-    customer: customer,
-    createdAt: createdAt,
-    tier: tier,
-    kind: kind,
-  );
+  Sale stamped({required String number, List<Tender>? tenders, required DateTime createdAt}) => Sale(discountCents: discountCents, subtotalCents: subtotalCents, totalCents: totalCents, vatCents: vatCents, id: id, note: note, number: number, staffName: staffName, originalSaleId: originalSaleId, lines: lines, tenders: tenders ?? this.tenders, customer: customer, createdAt: createdAt, tier: tier, kind: kind);
 
   @override
   String toString() => 'Sale($number)';

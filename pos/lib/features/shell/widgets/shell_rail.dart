@@ -37,12 +37,7 @@ class ShellRail extends StatelessWidget {
               child: Icon(icon, color: isSelected ? AppColors.primaryOn : (isDanger ? AppColors.danger : AppColors.textSecondary), size: AppSpacing.iconTile),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: isSelected || isDanger ? AppTextStyles.overline.copyWith(color: isDanger ? AppColors.danger : AppColors.primary) : AppTextStyles.overline,
-            ),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: isSelected || isDanger ? AppTextStyles.overline.copyWith(color: isDanger ? AppColors.danger : AppColors.primary) : AppTextStyles.overline),
           ],
         ),
       ),
@@ -72,16 +67,7 @@ class ShellRail extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(
-          child: Column(
-            children: <Widget>[
-              for (final ShellDestination destination in destinations)
-                Flexible(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: _destination(destination)),
-                ),
-            ],
-          ),
-        ),
+        Expanded(child: Column(children: <Widget>[for (final ShellDestination destination in destinations) Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: _destination(destination)))])),
         if (signedInName != null) _button(icon: Icons.logout, isDanger: true, isSelected: false, label: 'Sign Out', onTap: onLock),
         const SizedBox(height: AppSpacing.sm),
       ],

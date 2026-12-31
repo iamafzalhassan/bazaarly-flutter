@@ -14,11 +14,7 @@ class AdminApp extends ConsumerWidget {
 
   Widget _withTextHeight(Widget? child) => DefaultTextHeightBehavior(textHeightBehavior: _evenLeading, child: child ?? const SizedBox.shrink());
 
-  Widget _home(AsyncValue<String?> auth) => auth.when(
-    data: (String? email) => email == null ? const SignInScreen() : const ShellScreen(),
-    error: (Object error, StackTrace stackTrace) => const SignInScreen(),
-    loading: () => const Scaffold(body: Center(child: AppLoader())),
-  );
+  Widget _home(AsyncValue<String?> auth) => auth.when(data: (String? email) => email == null ? const SignInScreen() : const ShellScreen(), error: (Object error, StackTrace stackTrace) => const SignInScreen(), loading: () => const Scaffold(body: Center(child: AppLoader())));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(builder: (BuildContext context, Widget? child) => _withTextHeight(child), debugShowCheckedModeBanner: false, home: _home(ref.watch(authControllerProvider)), theme: AppTheme.light, title: 'Bazaarly Admin');

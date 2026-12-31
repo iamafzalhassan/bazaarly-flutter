@@ -75,37 +75,14 @@ class _QuickSaleSheetState extends State<QuickSaleSheet> {
           children: <Widget>[
             Expanded(
               flex: 2,
-              child: AppTextField(
-                autofocus: true,
-                controller: _descriptionController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: 'What Was Sold (Optional)',
-                onSubmitted: (String _) => _amountFocus.requestFocus(),
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.next,
-              ),
+              child: AppTextField(autofocus: true, controller: _descriptionController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'What Was Sold (Optional)', onSubmitted: (String _) => _amountFocus.requestFocus(), textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
             ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _amountController,
-                focusNode: _amountFocus,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Amount',
-                onChanged: _refresh,
-                onSubmitted: (String _) => _add(),
-                prefixText: 'Rs. ',
-                textInputAction: TextInputAction.done,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _amountController, focusNode: _amountFocus, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Amount', onChanged: _refresh, onSubmitted: (String _) => _add(), prefixText: 'Rs. ', textInputAction: TextInputAction.done)),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        SheetActions(
-          primary: FilledButton(onPressed: _isValid ? _add : null, child: const Text('Add to Bill', maxLines: 1)),
-          secondary: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel', maxLines: 1)),
-        ),
+        SheetActions(primary: FilledButton(onPressed: _isValid ? _add : null, child: const Text('Add to Bill', maxLines: 1)), secondary: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel', maxLines: 1))),
       ],
     ),
   );

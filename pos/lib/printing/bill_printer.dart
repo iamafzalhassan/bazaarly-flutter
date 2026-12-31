@@ -22,14 +22,11 @@ class BillPrinter {
 
   Future<PrintOutcome> printJob({required RepairJob job, required ShopProfile profile}) => _send(() => ThermalBillBuilder.buildJobSlip(job: job, paper: _printers.settings.paper, profile: profile));
 
-  Future<PrintOutcome> printQuote({required ShopProfile profile, required Sale sale, DateTime? validUntil}) =>
-      _send(() => ThermalBillBuilder.build(isQuote: true, paper: _printers.settings.paper, profile: profile, sale: sale, validUntil: validUntil));
+  Future<PrintOutcome> printQuote({required ShopProfile profile, required Sale sale, DateTime? validUntil}) => _send(() => ThermalBillBuilder.build(isQuote: true, paper: _printers.settings.paper, profile: profile, sale: sale, validUntil: validUntil));
 
-  Future<PrintOutcome> printReceipt({required CustomerAccount account, required ShopProfile profile, required DateTime receivedAt, required Tender tender}) =>
-      _send(() => ThermalBillBuilder.buildPaymentReceipt(account: account, paper: _printers.settings.paper, profile: profile, receivedAt: receivedAt, tender: tender));
+  Future<PrintOutcome> printReceipt({required CustomerAccount account, required ShopProfile profile, required DateTime receivedAt, required Tender tender}) => _send(() => ThermalBillBuilder.buildPaymentReceipt(account: account, paper: _printers.settings.paper, profile: profile, receivedAt: receivedAt, tender: tender));
 
-  Future<PrintOutcome> printStatement({required CustomerAccount account, required List<LedgerEntry> entries, required ShopProfile profile}) =>
-      _send(() => ThermalBillBuilder.buildStatement(account: account, entries: entries, paper: _printers.settings.paper, profile: profile));
+  Future<PrintOutcome> printStatement({required CustomerAccount account, required List<LedgerEntry> entries, required ShopProfile profile}) => _send(() => ThermalBillBuilder.buildStatement(account: account, entries: entries, paper: _printers.settings.paper, profile: profile));
 
   Future<PrintOutcome> printTest({required ShopProfile profile}) => _send(() => ThermalBillBuilder.buildTest(paper: _printers.settings.paper, profile: profile));
 

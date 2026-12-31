@@ -55,15 +55,7 @@ class _CustomerFormState extends State<CustomerForm> {
   Future<void> _save() async {
     if (!_isValid || _isSaving) return;
     setState(() => _isSaving = true);
-    final Customer customer = Customer(
-      isArchived: widget.customer?.isArchived ?? false,
-      creditLimitCents: _limitController.text.asCentsOrNull ?? 0,
-      id: widget.customerId,
-      name: _nameController.text.trim().toUpperCase(),
-      phone: _phoneController.text.trim(),
-      address: _addressController.text.trim().toUpperCase(),
-      tier: _tier,
-    );
+    final Customer customer = Customer(isArchived: widget.customer?.isArchived ?? false, creditLimitCents: _limitController.text.asCentsOrNull ?? 0, id: widget.customerId, name: _nameController.text.trim().toUpperCase(), phone: _phoneController.text.trim(), address: _addressController.text.trim().toUpperCase(), tier: _tier);
     try {
       await widget.onSave(customer, _isNew ? _openingController.text.asCentsOrNull ?? 0 : 0);
     } finally {
@@ -71,16 +63,7 @@ class _CustomerFormState extends State<CustomerForm> {
     }
   }
 
-  Widget _moneyField(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: _refresh,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _moneyField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
   @override
   void dispose() {
@@ -101,39 +84,16 @@ class _CustomerFormState extends State<CustomerForm> {
         children: <Widget>[
           Expanded(
             flex: 2,
-            child: AppTextField(
-              autofocus: _isNew,
-              controller: _nameController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Customer or Shop Name',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-            ),
+            child: AppTextField(autofocus: _isNew, controller: _nameController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Customer or Shop Name', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
           ),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: AppTextField(
-              controller: _phoneController,
-              inputFormatters: const <TextInputFormatter>[SriLankaPhoneFormatter()],
-              keyboardType: TextInputType.phone,
-              label: 'Phone (Optional)',
-              onChanged: _refresh,
-              textInputAction: TextInputAction.next,
-            ),
-          ),
+          Expanded(child: AppTextField(controller: _phoneController, inputFormatters: const <TextInputFormatter>[SriLankaPhoneFormatter()], keyboardType: TextInputType.phone, label: 'Phone (Optional)', onChanged: _refresh, textInputAction: TextInputAction.next)),
         ],
       ),
       if (_hasPhoneError) const SizedBox(height: AppSpacing.sm),
       if (_hasPhoneError) const Text('The phone must be 10 digits starting with 0', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
       const SizedBox(height: AppSpacing.md),
-      AppTextField(
-        controller: _addressController,
-        inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-        label: 'Address or Town (Optional)',
-        textCapitalization: TextCapitalization.characters,
-        textInputAction: TextInputAction.next,
-      ),
+      AppTextField(controller: _addressController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Address or Town (Optional)', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
       const SizedBox(height: AppSpacing.md),
       SegmentedChoice<PriceTier>(labelOf: (PriceTier tier) => '${tier.label} Prices', onSelected: _selectTier, options: PriceTier.values, selected: _tier),
       const SizedBox(height: AppSpacing.md),

@@ -113,16 +113,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (_focusLineId == lineId) _focusLineId = null;
     });
-    _lines.add(
-      _DraftLine(
-        id: _nextLineId++,
-        batchController: TextEditingController(),
-        costController: TextEditingController(text: cost > 0 ? cost.asAmount : ''),
-        qtyController: TextEditingController(text: qtyMilli > 0 ? qtyMilli.asQuantity : ''),
-        item: entry.item,
-        unit: chosen,
-      ),
-    );
+    _lines.add(_DraftLine(id: _nextLineId++, batchController: TextEditingController(), costController: TextEditingController(text: cost > 0 ? cost.asAmount : ''), qtyController: TextEditingController(text: qtyMilli > 0 ? qtyMilli.asQuantity : ''), item: entry.item, unit: chosen));
   });
 
   void _addRunningLow(List<CatalogueEntry> entries) {
@@ -199,19 +190,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
     final String name = widget.supplier.name;
     switch (widget.mode) {
       case PurchaseMode.invoice:
-        await ref
-            .read(suppliersControllerProvider.notifier)
-            .receiveInvoice(
-              widget.supplier,
-              discountCents: _discountCents,
-              freightCents: _freightCents,
-              invoiceNo: reference,
-              isConsignment: _isConsignment,
-              lines: lines,
-              location: _location,
-              orderId: widget.order?.id,
-              vatCents: _vatCents,
-            );
+        await ref.read(suppliersControllerProvider.notifier).receiveInvoice(widget.supplier, discountCents: _discountCents, freightCents: _freightCents, invoiceNo: reference, isConsignment: _isConsignment, lines: lines, location: _location, orderId: widget.order?.id, vatCents: _vatCents);
         return _isConsignment ? 'Consignment stock received from $name' : '${_totalCents.asLkr} added to what you owe $name';
       case PurchaseMode.debitNote:
         await ref.read(suppliersControllerProvider.notifier).sendBack(widget.supplier, lines: lines, location: _location, referenceNo: reference);
@@ -222,24 +201,11 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
     }
   }
 
-  Widget _money(_DraftLine line) => AppTextField(
-    controller: line.costController,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: '${widget.mode.costLabel} ${line.unit.name}',
-    onChanged: _refresh,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _money(_DraftLine line) => AppTextField(controller: line.costController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: '${widget.mode.costLabel} ${line.unit.name}', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
   Widget _lineCard(_DraftLine line, int index, bool tracksExpiry) => Container(
     key: ValueKey<int>(line.id),
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.divider),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-      color: AppColors.surfaceCard,
-    ),
+    decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard), color: AppColors.surfaceCard),
     padding: const EdgeInsets.all(AppSpacing.cardPadding),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,42 +217,23 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
               width: AppSpacing.indexColumn,
               child: Text('${index + 1}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ),
-            Expanded(
-              child: Text(line.item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-            ),
+            Expanded(child: Text(line.item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
             const SizedBox(width: AppSpacing.md),
             SizedBox(
               width: AppSpacing.amountColumn,
               child: Text(line.totalCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount, textAlign: TextAlign.end),
             ),
-            IconButton(
-              icon: const Icon(Icons.close, size: AppSpacing.iconButton),
-              onPressed: _isSaving ? null : () => _remove(line),
-              tooltip: 'Remove ${line.item.name}',
-            ),
+            IconButton(icon: const Icon(Icons.close, size: AppSpacing.iconButton), onPressed: _isSaving ? null : () => _remove(line), tooltip: 'Remove ${line.item.name}'),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: <Widget>[
             if (line.item.units.length > 1) ...<Widget>[
-              Expanded(
-                child: SegmentedChoice<ItemUnit>(labelOf: (ItemUnit unit) => unit.name, onSelected: (ItemUnit unit) => _setUnit(line, unit), options: line.item.units, selected: line.unit),
-              ),
+              Expanded(child: SegmentedChoice<ItemUnit>(labelOf: (ItemUnit unit) => unit.name, onSelected: (ItemUnit unit) => _setUnit(line, unit), options: line.item.units, selected: line.unit)),
               const SizedBox(width: AppSpacing.md),
             ],
-            Expanded(
-              child: AppTextField(
-                autofocus: line.id == _focusLineId,
-                controller: line.qtyController,
-                inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: line.item.isDecimal ? 3 : 0)],
-                keyboardType: TextInputType.numberWithOptions(decimal: line.item.isDecimal),
-                label: '${widget.mode.qtyLabel} ${line.unit.name}',
-                onChanged: _refresh,
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: line.id == _focusLineId, controller: line.qtyController, inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: line.item.isDecimal ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: line.item.isDecimal), label: '${widget.mode.qtyLabel} ${line.unit.name}', onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
             Expanded(child: _money(line)),
           ],
@@ -294,12 +241,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
         if (tracksExpiry && widget.mode.isInvoice) ...<Widget>[const SizedBox(height: AppSpacing.sm), _batchRow(line)],
         if (_shortOf(line) > 0) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Only ${(line.qtyMilli * line.unit.factor - _shortOf(line)).asQuantity} ${line.item.baseUnit.name} in the ${_location.label.toLowerCase()}. You cannot send back more than you have.',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.errorHint,
-          ),
+          Text('Only ${(line.qtyMilli * line.unit.factor - _shortOf(line)).asQuantity} ${line.item.baseUnit.name} in the ${_location.label.toLowerCase()}. You cannot send back more than you have.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
         ],
       ],
     ),
@@ -309,44 +251,18 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
     final DateTime? expiry = line.expiry;
     return Row(
       children: <Widget>[
-        Expanded(
-          child: AppTextField(
-            controller: line.batchController,
-            inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-            label: 'Batch No (Optional)',
-            textCapitalization: TextCapitalization.characters,
-            textInputAction: TextInputAction.next,
-          ),
-        ),
+        Expanded(child: AppTextField(controller: line.batchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Batch No (Optional)', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next)),
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.actionButtonWidth,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton),
-            label: Text(expiry == null ? 'NO EXPIRY' : 'EXP ${_expiryFormat.format(expiry).toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis),
-            onPressed: _isSaving ? null : () => unawaited(_pickExpiry(line)),
-          ),
+          child: OutlinedButton.icon(icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton), label: Text(expiry == null ? 'NO EXPIRY' : 'EXP ${_expiryFormat.format(expiry).toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: _isSaving ? null : () => unawaited(_pickExpiry(line))),
         ),
-        if (expiry != null)
-          IconButton(
-            icon: const Icon(Icons.close, size: AppSpacing.iconButton),
-            onPressed: _isSaving ? null : () => setState(() => line.expiry = null),
-            tooltip: 'Clear Expiry',
-          ),
+        if (expiry != null) IconButton(icon: const Icon(Icons.close, size: AppSpacing.iconButton), onPressed: _isSaving ? null : () => setState(() => line.expiry = null), tooltip: 'Clear Expiry'),
       ],
     );
   }
 
-  Widget _extraField(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: _refresh,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _extraField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
   Widget _extrasRow() => Row(
     children: <Widget>[
@@ -378,26 +294,10 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
         padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
         child: Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                controller: _invoiceController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: widget.mode.numberLabel,
-                onChanged: _refresh,
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _invoiceController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: widget.mode.numberLabel, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next)),
             if (!widget.mode.isOrder) ...<Widget>[
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: SegmentedChoice<StockLocation>(
-                  labelOf: (StockLocation location) => '${widget.mode.isInvoice ? 'TO' : 'FROM'} ${location.label.toUpperCase()}',
-                  onSelected: (StockLocation location) => setState(() => _location = location),
-                  options: StockLocation.values,
-                  selected: _location,
-                ),
-              ),
+              Expanded(child: SegmentedChoice<StockLocation>(labelOf: (StockLocation location) => '${widget.mode.isInvoice ? 'TO' : 'FROM'} ${location.label.toUpperCase()}', onSelected: (StockLocation location) => setState(() => _location = location), options: StockLocation.values, selected: _location)),
             ],
           ],
         ),
@@ -405,29 +305,14 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
       if (widget.mode.isInvoice)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
-          child: SegmentedChoice<bool>(
-            labelOf: (bool isConsignment) => isConsignment ? 'On Consignment, Pay When Sold' : 'Bought, I Owe Now',
-            onSelected: (bool value) => setState(() => _isConsignment = value),
-            options: const <bool>[false, true],
-            selected: _isConsignment,
-          ),
+          child: SegmentedChoice<bool>(labelOf: (bool isConsignment) => isConsignment ? 'On Consignment, Pay When Sold' : 'Bought, I Owe Now', onSelected: (bool value) => setState(() => _isConsignment = value), options: const <bool>[false, true], selected: _isConsignment),
         ),
       if (widget.mode == PurchaseMode.debitNote)
         const Padding(
           padding: EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
           child: Text('For goods you bought. Unsold consignment stock goes back with Return Consignment instead.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         ),
-      Expanded(
-        child: _lines.isEmpty
-            ? EmptyState(icon: Icons.inventory_2_outlined, message: 'Tap items on the right to add them to this ${widget.mode.isOrder ? 'order' : 'list'}.', title: 'No lines yet')
-            : ListView.separated(
-                itemBuilder: (BuildContext context, int index) => index < _lines.length ? _lineCard(_lines[index], index, tracksExpiry) : _extrasRow(),
-                itemCount: _lines.length + (_hasExtras ? 1 : 0),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
-                separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-              ),
-      ),
+      Expanded(child: _lines.isEmpty ? EmptyState(icon: Icons.inventory_2_outlined, message: 'Tap items on the right to add them to this ${widget.mode.isOrder ? 'order' : 'list'}.', title: 'No lines yet') : ListView.separated(itemBuilder: (BuildContext context, int index) => index < _lines.length ? _lineCard(_lines[index], index, tracksExpiry) : _extrasRow(), itemCount: _lines.length + (_hasExtras ? 1 : 0), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
       Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
         child: Column(
@@ -440,9 +325,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
             ],
             Row(
               children: <Widget>[
-                Expanded(
-                  child: Text(_footerLabel(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
-                ),
+                Expanded(child: Text(_footerLabel(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)),
                 const SizedBox(width: AppSpacing.md),
                 Text(_totalCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValueBold),
               ],
@@ -469,13 +352,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
     if (visible.isEmpty) {
       return EmptyState(icon: Icons.search_off_outlined, message: entries.isEmpty ? 'Add items on the Items screen first.' : 'Nothing matches that search.', title: entries.isEmpty ? 'No items yet' : 'No matching items');
     }
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) => _catalogueTile(visible[index]),
-      itemCount: visible.length,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => _catalogueTile(visible[index]), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm));
   }
 
   List<CatalogueEntry> _visibleCatalogue(List<CatalogueEntry> entries) {
@@ -499,12 +376,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
               children: <Widget>[
                 Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
                 const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  '${item.code.isEmpty ? 'NO CODE' : item.code}  ·  ${entry.stockMilli.asQuantity} ${item.baseUnit.name} IN SHOP',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: entry.isLow || entry.isOut ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-                ),
+                Text('${item.code.isEmpty ? 'NO CODE' : item.code}  ·  ${entry.stockMilli.asQuantity} ${item.baseUnit.name} IN SHOP', maxLines: 1, overflow: TextOverflow.ellipsis, style: entry.isLow || entry.isOut ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
               ],
             ),
           ),
@@ -523,33 +395,14 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
         const PaneHeader(subtitle: 'TAP AN ITEM TO ADD A LINE', title: 'Items'),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-          child: AppTextField(
-            controller: _searchController,
-            inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-            label: 'Search by Name or Code',
-            onChanged: _refresh,
-            textCapitalization: TextCapitalization.characters,
-            textInputAction: TextInputAction.search,
-          ),
+          child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search by Name or Code', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
         ),
         if (widget.mode.isOrder)
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.playlist_add, size: AppSpacing.iconButton),
-              label: const Text('Add Everything Running Low', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: _isSaving ? null : () => _addRunningLow(ref.read(itemsControllerProvider).valueOrNull ?? <CatalogueEntry>[]),
-            ),
+            child: OutlinedButton.icon(icon: const Icon(Icons.playlist_add, size: AppSpacing.iconButton), label: const Text('Add Everything Running Low', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: _isSaving ? null : () => _addRunningLow(ref.read(itemsControllerProvider).valueOrNull ?? <CatalogueEntry>[])),
           ),
-        Expanded(
-          child: ref
-              .watch(itemsControllerProvider)
-              .when(
-                data: _catalogueList,
-                error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Items could not be read from this tablet.', title: 'Something went wrong'),
-                loading: () => const Center(child: AppLoader()),
-              ),
-        ),
+        Expanded(child: ref.watch(itemsControllerProvider).when(data: _catalogueList, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Items could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()))),
       ],
     ),
   );

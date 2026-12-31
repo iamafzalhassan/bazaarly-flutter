@@ -58,9 +58,7 @@ class PurchaseLinesSheet extends ConsumerWidget {
   Widget _lines(List<PurchaseLine> lines) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      for (int index = 0; index < lines.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _lineRow(lines[index], index)],
-    ],
+    children: <Widget>[for (int index = 0; index < lines.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _lineRow(lines[index], index)]],
   );
 
   @override
@@ -72,29 +70,22 @@ class PurchaseLinesSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              purchase.isDebitNote ? (purchase.invoiceNo.isEmpty ? 'Goods Sent Back to $supplierName' : 'Debit Note ${purchase.invoiceNo}') : (purchase.invoiceNo.isEmpty ? 'Invoice from $supplierName' : 'Invoice ${purchase.invoiceNo}'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.sectionHeading,
-            ),
+            Text(purchase.isDebitNote ? (purchase.invoiceNo.isEmpty ? 'Goods Sent Back to $supplierName' : 'Debit Note ${purchase.invoiceNo}') : (purchase.invoiceNo.isEmpty ? 'Invoice from $supplierName' : 'Invoice ${purchase.invoiceNo}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sectionHeading),
             const SizedBox(height: AppSpacing.xxs),
             Text('${_dateFormat.format(purchase.createdAt).toUpperCase()}  ·  $supplierName${purchase.isConsignment ? '  ·  ON CONSIGNMENT' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             const SizedBox(height: AppSpacing.sm),
             const DottedDivider(),
-            ref
-                .watch(purchaseLinesProvider(purchase.id))
-                .when(
-                  data: _lines,
-                  error: (Object error, StackTrace stackTrace) => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    child: Text('The invoice lines could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                  ),
-                  loading: () => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    child: Center(child: AppLoader()),
-                  ),
-                ),
+            ref.watch(purchaseLinesProvider(purchase.id)).when(
+              data: _lines,
+              error: (Object error, StackTrace stackTrace) => const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Text('The invoice lines could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
+              ),
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Center(child: AppLoader()),
+              ),
+            ),
             const DottedDivider(),
             const SizedBox(height: AppSpacing.md),
             if (purchase.hasExtras) ...<Widget>[
@@ -106,9 +97,7 @@ class PurchaseLinesSheet extends ConsumerWidget {
             ],
             Row(
               children: <Widget>[
-                Expanded(
-                  child: Text(purchase.isDebitNote ? 'TAKEN OFF WHAT YOU OWE' : 'INVOICE TOTAL', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
-                ),
+                Expanded(child: Text(purchase.isDebitNote ? 'TAKEN OFF WHAT YOU OWE' : 'INVOICE TOTAL', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)),
                 const SizedBox(width: AppSpacing.md),
                 Text(purchase.totalCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValueBold),
               ],

@@ -67,42 +67,13 @@ class _CollectSheetState extends State<CollectSheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _amountController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Final Charge for the Repair',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _amountController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Final Charge for the Repair', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _warrantyController,
-                inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                keyboardType: TextInputType.number,
-                label: 'Repair Warranty in Months (Optional)',
-                onChanged: _refresh,
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.done,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _warrantyController, inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly], keyboardType: TextInputType.number, label: 'Repair Warranty in Months (Optional)', onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.done)),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          _isValid
-              ? 'Advance ${widget.job.advanceCents.asLkr} taken. ${(_finalCents - widget.job.advanceCents).asLkr} goes to the counter bill.${widget.partsCents > 0 ? ' Parts used come to ${widget.partsCents.asLkr}.' : ''}'
-              : 'The final charge cannot be less than the advance of ${widget.job.advanceCents.asLkr}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: _isValid ? AppTextStyles.listSecondary : AppTextStyles.errorHint,
-        ),
+        Text(_isValid ? 'Advance ${widget.job.advanceCents.asLkr} taken. ${(_finalCents - widget.job.advanceCents).asLkr} goes to the counter bill.${widget.partsCents > 0 ? ' Parts used come to ${widget.partsCents.asLkr}.' : ''}' : 'The final charge cannot be less than the advance of ${widget.job.advanceCents.asLkr}', maxLines: 2, overflow: TextOverflow.ellipsis, style: _isValid ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
         const SizedBox(height: AppSpacing.lg),
         SheetActions(
           primary: FilledButton(

@@ -66,44 +66,18 @@ class _CashUpSheetState extends State<CashUpSheet> {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _countedController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Cash Counted',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _countedController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Cash Counted', onChanged: _refresh, prefixText: 'Rs. ', textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _noteController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: 'Note (Optional)',
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.done,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _noteController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Note (Optional)', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done)),
           ],
         ),
         if (_hasCount) const SizedBox(height: AppSpacing.md),
         if (_hasCount)
           Row(
             children: <Widget>[
-              Expanded(
-                child: Text(_differenceCents == 0 ? 'Drawer Matches' : (_differenceCents > 0 ? 'Drawer Is Over' : 'Drawer Is Short'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sectionHeading),
-              ),
+              Expanded(child: Text(_differenceCents == 0 ? 'Drawer Matches' : (_differenceCents > 0 ? 'Drawer Is Over' : 'Drawer Is Short'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sectionHeading)),
               const SizedBox(width: AppSpacing.md),
-              Text(
-                _differenceCents.abs().asLkr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.totalsValueBold.copyWith(color: _differenceCents == 0 ? AppColors.success : AppColors.danger),
-              ),
+              Text(_differenceCents.abs().asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValueBold.copyWith(color: _differenceCents == 0 ? AppColors.success : AppColors.danger)),
             ],
           ),
         const SizedBox(height: AppSpacing.lg),

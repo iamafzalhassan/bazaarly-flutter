@@ -22,8 +22,7 @@ class SupabaseSession {
 
   const SupabaseSession({required this.expiresAt, required this.accessToken, required this.email, required this.refreshToken});
 
-  factory SupabaseSession.fromJson(Map<String, dynamic> json) =>
-      SupabaseSession(expiresAt: json['expiresAt'] as int? ?? 0, accessToken: json['accessToken'] as String? ?? '', email: json['email'] as String? ?? '', refreshToken: json['refreshToken'] as String? ?? '');
+  factory SupabaseSession.fromJson(Map<String, dynamic> json) => SupabaseSession(expiresAt: json['expiresAt'] as int? ?? 0, accessToken: json['accessToken'] as String? ?? '', email: json['email'] as String? ?? '', refreshToken: json['refreshToken'] as String? ?? '');
 
   bool get isExpiring => DateTime.now().millisecondsSinceEpoch > expiresAt - 60000;
 
@@ -35,14 +34,11 @@ class SupabaseSource {
 
   final http.Client _client = http.Client();
 
-  Future<SupabaseSession> signIn({required String anonKey, required String email, required String password, required String url}) =>
-      _auth(anonKey: anonKey, body: <String, String>{'email': email, 'password': password}, email: email, path: '/auth/v1/token?grant_type=password', url: url);
+  Future<SupabaseSession> signIn({required String anonKey, required String email, required String password, required String url}) => _auth(anonKey: anonKey, body: <String, String>{'email': email, 'password': password}, email: email, path: '/auth/v1/token?grant_type=password', url: url);
 
-  Future<SupabaseSession> signUp({required String anonKey, required String email, required String password, required String url}) =>
-      _auth(anonKey: anonKey, body: <String, String>{'email': email, 'password': password}, email: email, path: '/auth/v1/signup', url: url);
+  Future<SupabaseSession> signUp({required String anonKey, required String email, required String password, required String url}) => _auth(anonKey: anonKey, body: <String, String>{'email': email, 'password': password}, email: email, path: '/auth/v1/signup', url: url);
 
-  Future<SupabaseSession> refresh({required String anonKey, required SupabaseSession session, required String url}) =>
-      _auth(anonKey: anonKey, body: <String, String>{'refresh_token': session.refreshToken}, email: session.email, path: '/auth/v1/token?grant_type=refresh_token', url: url);
+  Future<SupabaseSession> refresh({required String anonKey, required SupabaseSession session, required String url}) => _auth(anonKey: anonKey, body: <String, String>{'refresh_token': session.refreshToken}, email: session.email, path: '/auth/v1/token?grant_type=refresh_token', url: url);
 
   Future<List<Map<String, dynamic>>> select({required String anonKey, required String path, required SupabaseSession session, required String url}) async {
     final http.Response response = await _client.get(Uri.parse('$url/rest/v1/$path'), headers: _headers(anonKey, session)).timeout(timeout);
@@ -52,9 +48,7 @@ class SupabaseSource {
 
   Future<void> upsert({required String anonKey, required String conflict, required List<Map<String, dynamic>> rows, required SupabaseSession session, required String table, required String url}) async {
     if (rows.isEmpty) return;
-    final http.Response response = await _client
-        .post(Uri.parse('$url/rest/v1/$table?on_conflict=$conflict'), body: jsonEncode(rows), headers: <String, String>{..._headers(anonKey, session), 'Prefer': 'resolution=merge-duplicates,return=minimal'})
-        .timeout(timeout);
+    final http.Response response = await _client.post(Uri.parse('$url/rest/v1/$table?on_conflict=$conflict'), body: jsonEncode(rows), headers: <String, String>{..._headers(anonKey, session), 'Prefer': 'resolution=merge-duplicates,return=minimal'}).timeout(timeout);
     _check(response);
   }
 

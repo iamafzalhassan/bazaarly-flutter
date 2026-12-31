@@ -67,41 +67,13 @@ class _WriteOffSheetState extends State<WriteOffSheet> {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _amountController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Amount to Write Off',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _amountController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Amount to Write Off', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _reasonController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: 'Reason',
-                onChanged: _refresh,
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.done,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _reasonController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Reason', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done)),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          _amountCents > widget.account.balanceCents
-              ? 'You cannot write off more than the ${widget.account.balanceCents.asLkr} owed.'
-              : 'The amount comes off the account and shows as a loss in Reports. It cannot be undone, but a new credit sale can bring it back.',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: _amountCents > widget.account.balanceCents ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-        ),
+        Text(_amountCents > widget.account.balanceCents ? 'You cannot write off more than the ${widget.account.balanceCents.asLkr} owed.' : 'The amount comes off the account and shows as a loss in Reports. It cannot be undone, but a new credit sale can bring it back.', maxLines: 2, overflow: TextOverflow.ellipsis, style: _amountCents > widget.account.balanceCents ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.lg),
         SheetActions(
           primary: FilledButton(

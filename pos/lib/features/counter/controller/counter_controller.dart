@@ -124,25 +124,7 @@ class CounterController extends Notifier<CounterState> {
     final int toAccountCents = state.exchangeToAccountCents(total);
     final Sale? returnSale = exchange?.stamped(createdAt: DateTime.now().subtract(const Duration(milliseconds: 1)), number: firstNumber, tenders: _exchangeRefunds(exchange.totalCents, toAccountCents));
     final String number = ref.read(settingsRepositoryProvider).billNumberAfter(skipped);
-    final Sale sale = Sale(
-      discountCents: discountCents,
-      subtotalCents: subtotal,
-      totalCents: total,
-      vatCents: ref.read(settingsControllerProvider).taxMode == TaxMode.vat ? Sale.vatOf(lines: state.lines, subtotalCents: subtotal, totalCents: total) : 0,
-      id: ref.read(salesRepositoryProvider).newId(),
-      note: note,
-      number: number,
-      staffName: currentStaffName(ref),
-      lines: state.lines,
-      tenders: <Tender>[
-        if (returnSale != null) Tender(amountCents: returnSale.totalCents - toAccountCents, reference: '${Sale.exchangeReference} ${returnSale.number}', method: PaymentMethod.cash),
-        ...tenders,
-      ],
-      customer: state.account?.customer,
-      createdAt: DateTime.now(),
-      tier: state.tier,
-      kind: SaleKind.sale,
-    );
+    final Sale sale = Sale(discountCents: discountCents, subtotalCents: subtotal, totalCents: total, vatCents: ref.read(settingsControllerProvider).taxMode == TaxMode.vat ? Sale.vatOf(lines: state.lines, subtotalCents: subtotal, totalCents: total) : 0, id: ref.read(salesRepositoryProvider).newId(), note: note, number: number, staffName: currentStaffName(ref), lines: state.lines, tenders: <Tender>[if (returnSale != null) Tender(amountCents: returnSale.totalCents - toAccountCents, reference: '${Sale.exchangeReference} ${returnSale.number}', method: PaymentMethod.cash), ...tenders], customer: state.account?.customer, createdAt: DateTime.now(), tier: state.tier, kind: SaleKind.sale);
     returnSale == null ? await ref.read(salesRepositoryProvider).record(sale) : await ref.read(salesRepositoryProvider).recordExchange(returnSale: returnSale, sale: sale);
     await ref.read(settingsRepositoryProvider).commitBillNumbers(skipped + 1);
     if (discountCents > 0) logActivity(ref, 'DISCOUNT', '${sale.number}: ${discountCents.asAmount} OFF ${subtotal.asAmount}');
@@ -155,20 +137,7 @@ class CounterController extends Notifier<CounterState> {
 
   Future<PrintOutcome> printQuote() {
     final int subtotal = state.subtotalCents;
-    final Sale quote = Sale(
-      discountCents: 0,
-      subtotalCents: subtotal,
-      totalCents: subtotal,
-      vatCents: ref.read(settingsControllerProvider).taxMode == TaxMode.vat ? Sale.vatOf(lines: state.lines, subtotalCents: subtotal, totalCents: subtotal) : 0,
-      id: '',
-      number: 'QUOTE',
-      lines: state.lines,
-      tenders: const <Tender>[],
-      customer: state.account?.customer,
-      createdAt: DateTime.now(),
-      tier: state.tier,
-      kind: SaleKind.sale,
-    );
+    final Sale quote = Sale(discountCents: 0, subtotalCents: subtotal, totalCents: subtotal, vatCents: ref.read(settingsControllerProvider).taxMode == TaxMode.vat ? Sale.vatOf(lines: state.lines, subtotalCents: subtotal, totalCents: subtotal) : 0, id: '', number: 'QUOTE', lines: state.lines, tenders: const <Tender>[], customer: state.account?.customer, createdAt: DateTime.now(), tier: state.tier, kind: SaleKind.sale);
     return ref.read(billPrinterProvider).printQuote(profile: ref.read(settingsControllerProvider), sale: quote);
   }
 
@@ -193,10 +162,7 @@ class CounterController extends Notifier<CounterState> {
     return skipped;
   }
 
-  List<Tender> _exchangeRefunds(int refundCents, int toAccountCents) => <Tender>[
-    Tender(amountCents: refundCents - toAccountCents, reference: Sale.exchangeReference, method: PaymentMethod.cash),
-    if (toAccountCents > 0) Tender(amountCents: toAccountCents, method: PaymentMethod.credit),
-  ];
+  List<Tender> _exchangeRefunds(int refundCents, int toAccountCents) => <Tender>[Tender(amountCents: refundCents - toAccountCents, reference: Sale.exchangeReference, method: PaymentMethod.cash), if (toAccountCents > 0) Tender(amountCents: toAccountCents, method: PaymentMethod.credit)];
 
   void _reset() => state = CounterState(lines: const <CartLine>[], tier: PriceTier.retail, lastSale: state.lastSale);
 

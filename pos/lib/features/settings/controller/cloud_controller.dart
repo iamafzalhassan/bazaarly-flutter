@@ -44,15 +44,7 @@ class CloudController extends Notifier<CloudState> {
         await _skipUsedBillNumbers();
         _refreshAll();
       }
-      state = state.copyWith(
-        clearPaidUntil: _cloud.paidUntil == null,
-        error: result.hasNumberClash ? 'Another tablet uses the same tablet letter. Its clashing bills were copied with an extra code on the number. Give each tablet its own letter in Shop Details.' : null,
-        isRevoked: result.isRevoked,
-        isSuspended: result.isSuspended,
-        isSyncing: false,
-        lastSyncAt: _cloud.lastSyncAt,
-        paidUntil: _cloud.paidUntil,
-      );
+      state = state.copyWith(clearPaidUntil: _cloud.paidUntil == null, error: result.hasNumberClash ? 'Another tablet uses the same tablet letter. Its clashing bills were copied with an extra code on the number. Give each tablet its own letter in Shop Details.' : null, isRevoked: result.isRevoked, isSuspended: result.isSuspended, isSyncing: false, lastSyncAt: _cloud.lastSyncAt, paidUntil: _cloud.paidUntil);
       if (!result.isRevoked && !result.isSuspended) unawaited(loadDevices());
       return null;
     } on SupabaseException catch (error) {

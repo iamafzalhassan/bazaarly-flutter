@@ -35,13 +35,7 @@ class ConsignmentWrites {
 
   static Future<void> restore(Transaction txn, {required int consumedAt, required int createdAt, required int qtyMilli, required int skipMilli, required String itemId, required String saleNumber}) async {
     if (qtyMilli <= 0) return;
-    final List<Map<String, Object?>> rows = await txn.query(
-      DatabaseSchema.tableConsignments,
-      columns: <String>[DatabaseSchema.columnQtyMilli, DatabaseSchema.columnSupplierId, DatabaseSchema.columnUnitCostCents],
-      orderBy: 'rowid DESC',
-      where: '${DatabaseSchema.columnItemId} = ? AND ${DatabaseSchema.columnCreatedAt} = ? AND ${DatabaseSchema.columnQtyMilli} < 0',
-      whereArgs: <Object>[itemId, consumedAt],
-    );
+    final List<Map<String, Object?>> rows = await txn.query(DatabaseSchema.tableConsignments, columns: <String>[DatabaseSchema.columnQtyMilli, DatabaseSchema.columnSupplierId, DatabaseSchema.columnUnitCostCents], orderBy: 'rowid DESC', where: '${DatabaseSchema.columnItemId} = ? AND ${DatabaseSchema.columnCreatedAt} = ? AND ${DatabaseSchema.columnQtyMilli} < 0', whereArgs: <Object>[itemId, consumedAt]);
     int needed = qtyMilli;
     int skipped = skipMilli;
     final Map<String, int> reversedBySupplier = <String, int>{};
@@ -78,13 +72,7 @@ class ConsignmentWrites {
   }
 
   static Future<List<({int qtyMilli, int unitCostCents, String supplierId})>> _openRows(Transaction txn, {required String itemId, String? supplierId}) async {
-    final List<Map<String, Object?>> rows = await txn.query(
-      DatabaseSchema.tableConsignments,
-      columns: <String>[DatabaseSchema.columnQtyMilli, DatabaseSchema.columnSupplierId, DatabaseSchema.columnUnitCostCents],
-      orderBy: '${DatabaseSchema.columnCreatedAt}, ${DatabaseSchema.columnId}',
-      where: supplierId == null ? '${DatabaseSchema.columnItemId} = ?' : '${DatabaseSchema.columnItemId} = ? AND ${DatabaseSchema.columnSupplierId} = ?',
-      whereArgs: <Object>[itemId, ?supplierId],
-    );
+    final List<Map<String, Object?>> rows = await txn.query(DatabaseSchema.tableConsignments, columns: <String>[DatabaseSchema.columnQtyMilli, DatabaseSchema.columnSupplierId, DatabaseSchema.columnUnitCostCents], orderBy: '${DatabaseSchema.columnCreatedAt}, ${DatabaseSchema.columnId}', where: supplierId == null ? '${DatabaseSchema.columnItemId} = ?' : '${DatabaseSchema.columnItemId} = ? AND ${DatabaseSchema.columnSupplierId} = ?', whereArgs: <Object>[itemId, ?supplierId]);
     final Map<String, int> consumedBySupplier = <String, int>{};
     for (final Map<String, Object?> row in rows) {
       final int qty = row[DatabaseSchema.columnQtyMilli] as int? ?? 0;
@@ -105,13 +93,5 @@ class ConsignmentWrites {
     return open;
   }
 
-  static Future<void> _insert(Transaction txn, {required int createdAt, required int qtyMilli, required int unitCostCents, required String itemId, required String supplierId}) =>
-      txn.insert(DatabaseSchema.tableConsignments, <String, Object?>{
-        DatabaseSchema.columnCreatedAt: createdAt,
-        DatabaseSchema.columnId: LedgerWrites.newId(),
-        DatabaseSchema.columnItemId: itemId,
-        DatabaseSchema.columnQtyMilli: qtyMilli,
-        DatabaseSchema.columnSupplierId: supplierId,
-        DatabaseSchema.columnUnitCostCents: unitCostCents,
-      });
+  static Future<void> _insert(Transaction txn, {required int createdAt, required int qtyMilli, required int unitCostCents, required String itemId, required String supplierId}) => txn.insert(DatabaseSchema.tableConsignments, <String, Object?>{DatabaseSchema.columnCreatedAt: createdAt, DatabaseSchema.columnId: LedgerWrites.newId(), DatabaseSchema.columnItemId: itemId, DatabaseSchema.columnQtyMilli: qtyMilli, DatabaseSchema.columnSupplierId: supplierId, DatabaseSchema.columnUnitCostCents: unitCostCents});
 }

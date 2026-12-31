@@ -25,10 +25,7 @@ class ItemsController extends AsyncNotifier<List<CatalogueEntry>> {
   Future<List<Item>> assignCodes(List<Item> items) async {
     final List<CatalogueEntry> entries = await ref.read(itemsRepositoryProvider).readCatalogue();
     int next = entries.map((CatalogueEntry entry) => _generatedCode(entry.item.code)).fold(_firstCode - 1, (int highest, int code) => math.max(highest, code)) + 1;
-    final List<Item> fresh = <Item>[
-      for (final Item item in items)
-        if (item.code.isEmpty) item.copyWith(code: '${next++}'),
-    ];
+    final List<Item> fresh = <Item>[for (final Item item in items) if (item.code.isEmpty) item.copyWith(code: '${next++}')];
     if (fresh.isEmpty) return items;
     if (next - 1 > _lastCode) throw StateError('No item codes left');
     try {
@@ -80,24 +77,11 @@ class ItemsController extends AsyncNotifier<List<CatalogueEntry>> {
     return take;
   }
 
-  Future<String?> exportCountSheet(List<CatalogueEntry> entries, StockLocation location) async => ref
-      .read(fileExportSourceProvider)
-      .saveCsv(
-        csv: await CsvCodec.encodeInBackground(<List<Object?>>[
-          <Object?>['ITEM', 'CODE', 'UNIT', 'IN ${location.label.toUpperCase()} NOW', 'COUNTED'],
-          for (final CatalogueEntry entry in entries) <Object?>[entry.item.name, entry.item.code, entry.item.baseUnit.name, CsvCodec.milli(location == StockLocation.godown ? entry.godownMilli : entry.stockMilli), ''],
-        ]),
-        fileName: 'bazaarly-count-sheet-${location.name}-${DateTime.now().millisecondsSinceEpoch}.csv',
-      );
+  Future<String?> exportCountSheet(List<CatalogueEntry> entries, StockLocation location) async => ref.read(fileExportSourceProvider).saveCsv(csv: await CsvCodec.encodeInBackground(<List<Object?>>[<Object?>['ITEM', 'CODE', 'UNIT', 'IN ${location.label.toUpperCase()} NOW', 'COUNTED'], for (final CatalogueEntry entry in entries) <Object?>[entry.item.name, entry.item.code, entry.item.baseUnit.name, CsvCodec.milli(location == StockLocation.godown ? entry.godownMilli : entry.stockMilli), '']]), fileName: 'bazaarly-count-sheet-${location.name}-${DateTime.now().millisecondsSinceEpoch}.csv');
 
   Future<bool> sharePriceList(List<Item> items, {required bool isWholesale}) {
     final ShopProfile profile = ref.read(settingsControllerProvider);
-    return ref
-        .read(whatsAppSourceProvider)
-        .open(
-          phone: profile.printablePhones.firstOrNull ?? '',
-          text: BillText.forPriceList(profile, items, isWholesale: isWholesale),
-        );
+    return ref.read(whatsAppSourceProvider).open(phone: profile.printablePhones.firstOrNull ?? '', text: BillText.forPriceList(profile, items, isWholesale: isWholesale));
   }
 
   Future<bool> shareReorderList(List<CatalogueEntry> entries) {

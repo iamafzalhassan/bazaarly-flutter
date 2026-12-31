@@ -10,9 +10,7 @@ abstract final class BrowserBridge {
   static bool download({required Uint8List bytes, required String fileName, required String mimeType}) {
     final web.Blob blob = web.Blob(<JSAny>[bytes.toJS].toJS, web.BlobPropertyBag(type: mimeType));
     final String url = web.URL.createObjectURL(blob);
-    final web.HTMLAnchorElement anchor = web.HTMLAnchorElement()
-      ..href = url
-      ..download = fileName;
+    final web.HTMLAnchorElement anchor = web.HTMLAnchorElement()..href = url..download = fileName;
     web.document.body?.append(anchor);
     anchor.click();
     anchor.remove();
@@ -27,9 +25,7 @@ abstract final class BrowserBridge {
 
   static Future<Uint8List?> pickFile({required List<String> mimeTypes}) {
     final Completer<Uint8List?> completer = Completer<Uint8List?>();
-    final web.HTMLInputElement input = web.HTMLInputElement()
-      ..type = 'file'
-      ..accept = <String>[...mimeTypes, ..._extensions].join(',');
+    final web.HTMLInputElement input = web.HTMLInputElement()..type = 'file'..accept = <String>[...mimeTypes, ..._extensions].join(',');
     input.addEventListener(
       'change',
       ((web.Event _) {

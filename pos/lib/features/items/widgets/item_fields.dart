@@ -12,13 +12,7 @@ class UnitFields {
   final TextEditingController retailController;
   final TextEditingController wholesaleController;
 
-  UnitFields(ItemUnit? unit)
-    : costController = TextEditingController(text: _price(unit?.costCents)),
-      factorController = TextEditingController(text: unit == null || unit.factor <= 1 ? '' : '${unit.factor}'),
-      minController = TextEditingController(text: _price(unit?.minCents)),
-      nameController = TextEditingController(text: unit?.name ?? ''),
-      retailController = TextEditingController(text: _price(unit?.retailCents)),
-      wholesaleController = TextEditingController(text: _price(unit?.wholesaleCents));
+  UnitFields(ItemUnit? unit) : costController = TextEditingController(text: _price(unit?.costCents)), factorController = TextEditingController(text: unit == null || unit.factor <= 1 ? '' : '${unit.factor}'), minController = TextEditingController(text: _price(unit?.minCents)), nameController = TextEditingController(text: unit?.name ?? ''), retailController = TextEditingController(text: _price(unit?.retailCents)), wholesaleController = TextEditingController(text: _price(unit?.wholesaleCents));
 
   int get costCents => costController.text.asCentsOrNull ?? 0;
   int get factor => int.tryParse(factorController.text.replaceAll(',', '').trim()) ?? 0;
@@ -54,17 +48,7 @@ class ItemFields {
 
   String groupId;
 
-  ItemFields(Item? item)
-    : units = item == null ? <UnitFields>[UnitFields(null)] : item.units.map(UnitFields.new).toList(),
-      codeController = TextEditingController(text: item?.code ?? ''),
-      nameController = TextEditingController(text: item?.name ?? ''),
-      openingController = TextEditingController(),
-      reorderController = TextEditingController(text: (item?.reorderMilli ?? 0) > 0 ? item!.reorderMilli.asQuantity : ''),
-      isArchived = item?.isArchived ?? false,
-      isDecimal = item?.isDecimal ?? false,
-      isVatExempt = item?.isVatExempt ?? false,
-      tracksSerials = item?.tracksSerials ?? false,
-      groupId = item?.groupId ?? '';
+  ItemFields(Item? item) : units = item == null ? <UnitFields>[UnitFields(null)] : item.units.map(UnitFields.new).toList(), codeController = TextEditingController(text: item?.code ?? ''), nameController = TextEditingController(text: item?.name ?? ''), openingController = TextEditingController(), reorderController = TextEditingController(text: (item?.reorderMilli ?? 0) > 0 ? item!.reorderMilli.asQuantity : ''), isArchived = item?.isArchived ?? false, isDecimal = item?.isDecimal ?? false, isVatExempt = item?.isVatExempt ?? false, tracksSerials = item?.tracksSerials ?? false, groupId = item?.groupId ?? '';
 
   int get openingStockMilli => openingController.text.asMilliOrNull ?? 0;
   int get reorderMilli => reorderController.text.asMilliOrNull ?? 0;
@@ -110,16 +94,5 @@ class ItemFields {
     }
   }
 
-  Item toItem(String id) => Item(
-    isArchived: isArchived,
-    isDecimal: isDecimal,
-    isVatExempt: isVatExempt,
-    tracksSerials: tracksSerials && !isDecimal,
-    reorderMilli: reorderMilli,
-    code: codeController.text.trim().toUpperCase(),
-    groupId: groupId,
-    id: id,
-    name: nameController.text.trim().toUpperCase(),
-    units: <ItemUnit>[for (int index = 0; index < units.length; index++) units[index].toUnit(isBase: index == 0)],
-  );
+  Item toItem(String id) => Item(isArchived: isArchived, isDecimal: isDecimal, isVatExempt: isVatExempt, tracksSerials: tracksSerials && !isDecimal, reorderMilli: reorderMilli, code: codeController.text.trim().toUpperCase(), groupId: groupId, id: id, name: nameController.text.trim().toUpperCase(), units: <ItemUnit>[for (int index = 0; index < units.length; index++) units[index].toUnit(isBase: index == 0)]);
 }

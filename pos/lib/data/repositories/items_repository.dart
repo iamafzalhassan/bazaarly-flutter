@@ -75,15 +75,7 @@ class ItemsRepository {
       for (final StockTakeLine line in lines) {
         if (line.differenceMilli != 0) await txn.insert(DatabaseSchema.tableStockMovements, _movement(line.itemId, line.differenceMilli, StockReason.stockTake, createdAt, location: location));
       }
-      await txn.insert(DatabaseSchema.tableStockTakes, <String, Object?>{
-        DatabaseSchema.columnAmountCents: lines.fold<int>(0, (int sum, StockTakeLine line) => sum + line.valueCents),
-        DatabaseSchema.columnCreatedAt: createdAt,
-        DatabaseSchema.columnId: _uuid.v4(),
-        DatabaseSchema.columnLocation: location.name,
-        DatabaseSchema.columnNumber: 'ST-$deviceLetter-${_stockTakeFormat.format(now)}',
-        DatabaseSchema.columnPayload: jsonEncode(lines.map((StockTakeLine line) => line.toJson()).toList()),
-        DatabaseSchema.columnStaffName: staffName,
-      });
+      await txn.insert(DatabaseSchema.tableStockTakes, <String, Object?>{DatabaseSchema.columnAmountCents: lines.fold<int>(0, (int sum, StockTakeLine line) => sum + line.valueCents), DatabaseSchema.columnCreatedAt: createdAt, DatabaseSchema.columnId: _uuid.v4(), DatabaseSchema.columnLocation: location.name, DatabaseSchema.columnNumber: 'ST-$deviceLetter-${_stockTakeFormat.format(now)}', DatabaseSchema.columnPayload: jsonEncode(lines.map((StockTakeLine line) => line.toJson()).toList()), DatabaseSchema.columnStaffName: staffName});
     });
     return (await readStockTakes(limit: 1)).first;
   }
@@ -91,34 +83,11 @@ class ItemsRepository {
   Future<List<StockTake>> readStockTakes({int limit = 50}) async {
     final Database db = await _source.open();
     final List<Map<String, Object?>> rows = await db.query(DatabaseSchema.tableStockTakes, limit: limit, orderBy: '${DatabaseSchema.columnCreatedAt} DESC');
-    return rows
-        .map(
-          (Map<String, Object?> row) => StockTake(
-            valueCents: row[DatabaseSchema.columnAmountCents] as int? ?? 0,
-            id: row[DatabaseSchema.columnId] as String,
-            number: row[DatabaseSchema.columnNumber] as String? ?? '',
-            staffName: row[DatabaseSchema.columnStaffName] as String? ?? '',
-            lines: (jsonDecode(row[DatabaseSchema.columnPayload] as String? ?? '[]') as List<dynamic>).map((dynamic json) => StockTakeLine.fromJson(json as Map<String, dynamic>)).toList(),
-            createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-            location: row[DatabaseSchema.columnLocation] == StockLocation.godown.name ? StockLocation.godown : StockLocation.shop,
-          ),
-        )
-        .toList();
+    return rows.map((Map<String, Object?> row) => StockTake(valueCents: row[DatabaseSchema.columnAmountCents] as int? ?? 0, id: row[DatabaseSchema.columnId] as String, number: row[DatabaseSchema.columnNumber] as String? ?? '', staffName: row[DatabaseSchema.columnStaffName] as String? ?? '', lines: (jsonDecode(row[DatabaseSchema.columnPayload] as String? ?? '[]') as List<dynamic>).map((dynamic json) => StockTakeLine.fromJson(json as Map<String, dynamic>)).toList(), createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0), location: row[DatabaseSchema.columnLocation] == StockLocation.godown.name ? StockLocation.godown : StockLocation.shop)).toList();
   }
 
   Future<void> _write(Transaction txn, Item item, int now, {required int openingStockMilli}) async {
-    final Map<String, Object?> values = <String, Object?>{
-      DatabaseSchema.columnCode: item.code,
-      DatabaseSchema.columnGroupId: item.groupId,
-      DatabaseSchema.columnIsArchived: item.isArchived ? 1 : 0,
-      DatabaseSchema.columnIsDecimal: item.isDecimal ? 1 : 0,
-      DatabaseSchema.columnIsVatExempt: item.isVatExempt ? 1 : 0,
-      DatabaseSchema.columnTracksSerials: item.tracksSerials ? 1 : 0,
-      DatabaseSchema.columnName: item.name,
-      DatabaseSchema.columnReorderMilli: item.reorderMilli,
-      DatabaseSchema.columnUnits: jsonEncode(item.units.map((ItemUnit unit) => unit.toJson()).toList()),
-      DatabaseSchema.columnUpdatedAt: now,
-    };
+    final Map<String, Object?> values = <String, Object?>{DatabaseSchema.columnCode: item.code, DatabaseSchema.columnGroupId: item.groupId, DatabaseSchema.columnIsArchived: item.isArchived ? 1 : 0, DatabaseSchema.columnIsDecimal: item.isDecimal ? 1 : 0, DatabaseSchema.columnIsVatExempt: item.isVatExempt ? 1 : 0, DatabaseSchema.columnTracksSerials: item.tracksSerials ? 1 : 0, DatabaseSchema.columnName: item.name, DatabaseSchema.columnReorderMilli: item.reorderMilli, DatabaseSchema.columnUnits: jsonEncode(item.units.map((ItemUnit unit) => unit.toJson()).toList()), DatabaseSchema.columnUpdatedAt: now};
     final int updated = await txn.update(DatabaseSchema.tableItems, values, where: '${DatabaseSchema.columnId} = ?', whereArgs: <Object>[item.id]);
     if (updated == 0) await txn.insert(DatabaseSchema.tableItems, <String, Object?>{...values, DatabaseSchema.columnCreatedAt: now, DatabaseSchema.columnId: item.id});
     if (openingStockMilli != 0) await txn.insert(DatabaseSchema.tableStockMovements, _movement(item.id, openingStockMilli, StockReason.opening, now));
@@ -137,30 +106,7 @@ class ItemsRepository {
     });
   }
 
-  CatalogueEntry _toEntry(Map<String, Object?> row) => CatalogueEntry(
-    godownMilli: row['godown_milli'] as int? ?? 0,
-    stockMilli: row[DatabaseSchema.columnStockMilli] as int? ?? 0,
-    nextExpiry: row['next_expiry'] == null ? null : DateTime.fromMillisecondsSinceEpoch(row['next_expiry'] as int),
-    item: Item(
-      isArchived: row[DatabaseSchema.columnIsArchived] == 1,
-      isDecimal: row[DatabaseSchema.columnIsDecimal] == 1,
-      isVatExempt: row[DatabaseSchema.columnIsVatExempt] == 1,
-      tracksSerials: row[DatabaseSchema.columnTracksSerials] == 1,
-      reorderMilli: row[DatabaseSchema.columnReorderMilli] as int? ?? 0,
-      code: row[DatabaseSchema.columnCode] as String? ?? '',
-      groupId: row[DatabaseSchema.columnGroupId] as String? ?? '',
-      id: row[DatabaseSchema.columnId] as String,
-      name: row[DatabaseSchema.columnName] as String? ?? '',
-      units: (jsonDecode(row[DatabaseSchema.columnUnits] as String? ?? '[]') as List<dynamic>).map((dynamic e) => ItemUnit.fromJson(e as Map<String, dynamic>)).toList(),
-    ),
-  );
+  CatalogueEntry _toEntry(Map<String, Object?> row) => CatalogueEntry(godownMilli: row['godown_milli'] as int? ?? 0, stockMilli: row[DatabaseSchema.columnStockMilli] as int? ?? 0, nextExpiry: row['next_expiry'] == null ? null : DateTime.fromMillisecondsSinceEpoch(row['next_expiry'] as int), item: Item(isArchived: row[DatabaseSchema.columnIsArchived] == 1, isDecimal: row[DatabaseSchema.columnIsDecimal] == 1, isVatExempt: row[DatabaseSchema.columnIsVatExempt] == 1, tracksSerials: row[DatabaseSchema.columnTracksSerials] == 1, reorderMilli: row[DatabaseSchema.columnReorderMilli] as int? ?? 0, code: row[DatabaseSchema.columnCode] as String? ?? '', groupId: row[DatabaseSchema.columnGroupId] as String? ?? '', id: row[DatabaseSchema.columnId] as String, name: row[DatabaseSchema.columnName] as String? ?? '', units: (jsonDecode(row[DatabaseSchema.columnUnits] as String? ?? '[]') as List<dynamic>).map((dynamic e) => ItemUnit.fromJson(e as Map<String, dynamic>)).toList()));
 
-  Map<String, Object?> _movement(String itemId, int qtyMilli, StockReason reason, int createdAt, {StockLocation location = StockLocation.shop}) => <String, Object?>{
-    DatabaseSchema.columnCreatedAt: createdAt,
-    DatabaseSchema.columnId: _uuid.v4(),
-    DatabaseSchema.columnItemId: itemId,
-    DatabaseSchema.columnLocation: location.name,
-    DatabaseSchema.columnQtyMilli: qtyMilli,
-    DatabaseSchema.columnReason: reason.name,
-  };
+  Map<String, Object?> _movement(String itemId, int qtyMilli, StockReason reason, int createdAt, {StockLocation location = StockLocation.shop}) => <String, Object?>{DatabaseSchema.columnCreatedAt: createdAt, DatabaseSchema.columnId: _uuid.v4(), DatabaseSchema.columnItemId: itemId, DatabaseSchema.columnLocation: location.name, DatabaseSchema.columnQtyMilli: qtyMilli, DatabaseSchema.columnReason: reason.name};
 }

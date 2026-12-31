@@ -20,9 +20,6 @@ class SriLankaPhoneFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     final String formatted = normalise(newValue.text);
     final int cursorFromEnd = newValue.text.length - newValue.selection.baseOffset;
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: (formatted.length - cursorFromEnd).clamp(0, formatted.length)),
-    );
+    return TextEditingValue(text: formatted, selection: TextSelection.collapsed(offset: (formatted.length - cursorFromEnd).clamp(0, formatted.length)));
   }
 }

@@ -37,13 +37,7 @@ class _TaxSectionState extends State<TaxSection> {
 
   late TaxMode _mode = widget.profile.taxMode;
 
-  ShopProfile get _draft => widget.profile.copyWith(
-    ssclThresholdCents: _ssclController.text.asCentsOrNull ?? widget.profile.ssclThresholdCents,
-    vatThresholdCents: _vatController.text.asCentsOrNull ?? widget.profile.vatThresholdCents,
-    tin: _tinController.text.trim().toUpperCase(),
-    vatNumber: _vatNumberController.text.trim().toUpperCase(),
-    taxMode: _mode,
-  );
+  ShopProfile get _draft => widget.profile.copyWith(ssclThresholdCents: _ssclController.text.asCentsOrNull ?? widget.profile.ssclThresholdCents, vatThresholdCents: _vatController.text.asCentsOrNull ?? widget.profile.vatThresholdCents, tin: _tinController.text.trim().toUpperCase(), vatNumber: _vatNumberController.text.trim().toUpperCase(), taxMode: _mode);
 
   bool get _isValid => _mode != TaxMode.vat || _vatNumberController.text.trim().isNotEmpty;
 
@@ -56,19 +50,9 @@ class _TaxSectionState extends State<TaxSection> {
     if (mounted) setState(() => _isSaving = false);
   }
 
-  Widget _text(TextEditingController controller, String label) =>
-      AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
+  Widget _text(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
 
-  Widget _money(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: _refresh,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _money(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
   @override
   void dispose() {
@@ -86,12 +70,7 @@ class _TaxSectionState extends State<TaxSection> {
       const SectionHeader(label: 'TAX'),
       SegmentedChoice<TaxMode>(labelOf: (TaxMode mode) => mode.label, onSelected: (TaxMode mode) => setState(() => _mode = mode), options: TaxMode.values, selected: _mode),
       const SizedBox(height: AppSpacing.sm),
-      Text(
-        _mode == TaxMode.vat ? 'Bills print as TAX INVOICE with the VAT number and the ${TaxMode.vatRatePercent}% VAT inside the total.' : 'Bills print as ordinary bills with no tax lines.',
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.listSecondary,
-      ),
+      Text(_mode == TaxMode.vat ? 'Bills print as TAX INVOICE with the VAT number and the ${TaxMode.vatRatePercent}% VAT inside the total.' : 'Bills print as ordinary bills with no tax lines.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
       const SizedBox(height: AppSpacing.md),
       Row(
         children: <Widget>[

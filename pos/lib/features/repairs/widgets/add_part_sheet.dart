@@ -69,15 +69,7 @@ class _AddPartSheetState extends ConsumerState<AddPartSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        AppTextField(
-          autofocus: true,
-          controller: _searchController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Search Parts by Name or Code',
-          onChanged: _refresh,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.search,
-        ),
+        AppTextField(autofocus: true, controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search Parts by Name or Code', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
         const SizedBox(height: AppSpacing.md),
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: AppSpacing.pickerListHeight),
@@ -88,9 +80,7 @@ class _AddPartSheetState extends ConsumerState<AddPartSheet> {
                     onTap: () => _pick(visible[index].item),
                     child: Row(
                       children: <Widget>[
-                        Expanded(
-                          child: Text(visible[index].item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-                        ),
+                        Expanded(child: Text(visible[index].item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
                         const SizedBox(width: AppSpacing.md),
                         Text('${visible[index].stockMilli.asQuantity} ${visible[index].item.baseUnit.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
                       ],
@@ -111,9 +101,7 @@ class _AddPartSheetState extends ConsumerState<AddPartSheet> {
     children: <Widget>[
       Row(
         children: <Widget>[
-          Expanded(
-            child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-          ),
+          Expanded(child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
           const SizedBox(width: AppSpacing.md),
           TextButton(
             onPressed: _isSaving ? null : () => setState(() => _item = null),
@@ -124,31 +112,9 @@ class _AddPartSheetState extends ConsumerState<AddPartSheet> {
       const SizedBox(height: AppSpacing.sm),
       Row(
         children: <Widget>[
-          Expanded(
-            child: AppTextField(
-              autofocus: true,
-              controller: _qtyController,
-              inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: item.isDecimal ? 3 : 0)],
-              keyboardType: TextInputType.numberWithOptions(decimal: item.isDecimal),
-              label: 'Used in ${item.baseUnit.name}',
-              onChanged: _refresh,
-              selectAllOnFocus: true,
-              textInputAction: TextInputAction.next,
-            ),
-          ),
+          Expanded(child: AppTextField(autofocus: true, controller: _qtyController, inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: item.isDecimal ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: item.isDecimal), label: 'Used in ${item.baseUnit.name}', onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.next)),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: AppTextField(
-              controller: _priceController,
-              inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              label: 'Charge per ${item.baseUnit.name}',
-              onChanged: _refresh,
-              prefixText: 'Rs. ',
-              selectAllOnFocus: true,
-              textInputAction: TextInputAction.done,
-            ),
-          ),
+          Expanded(child: AppTextField(controller: _priceController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Charge per ${item.baseUnit.name}', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.done)),
         ],
       ),
       const SizedBox(height: AppSpacing.sm),
@@ -171,16 +137,7 @@ class _AddPartSheetState extends ConsumerState<AddPartSheet> {
       child: SheetFrame(
         title: 'Part Used on ${widget.jobNumber}',
         children: <Widget>[
-          if (item == null)
-            ref
-                .watch(itemsControllerProvider)
-                .when(
-                  data: _picker,
-                  error: (Object error, StackTrace stackTrace) => const Text('Items could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                  loading: () => const Center(child: AppLoader()),
-                )
-          else
-            _details(item),
+          if (item == null) ref.watch(itemsControllerProvider).when(data: _picker, error: (Object error, StackTrace stackTrace) => const Text('Items could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint), loading: () => const Center(child: AppLoader())) else _details(item),
           const SizedBox(height: AppSpacing.lg),
           SheetActions(
             primary: FilledButton(

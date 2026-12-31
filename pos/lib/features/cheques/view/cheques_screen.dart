@@ -55,15 +55,10 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
     }
     if (!mounted) return;
     setState(() => _updatingIds.remove(cheque.id));
-    status == ChequeStatus.bounced
-        ? context.showErrorSnackBar('Cheque ${cheque.number} marked bounced. ${cheque.amountCents.asLkr} is back on the customer account.')
-        : context.showSuccessSnackBar('Cheque ${cheque.number} marked ${status.label.toLowerCase()}');
+    status == ChequeStatus.bounced ? context.showErrorSnackBar('Cheque ${cheque.number} marked bounced. ${cheque.amountCents.asLkr} is back on the customer account.') : context.showSuccessSnackBar('Cheque ${cheque.number} marked ${status.label.toLowerCase()}');
   }
 
-  Future<bool> _confirmBounce(Cheque cheque) => _confirm(
-    cheque.customerId == null ? 'This cheque has no customer account, so the amount cannot be added back to anyone.' : '${cheque.amountCents.asLkr} will be added back to what ${cheque.customerName} owes, and the account will be flagged.',
-    'Cheque ${cheque.number} bounced?',
-  );
+  Future<bool> _confirmBounce(Cheque cheque) => _confirm(cheque.customerId == null ? 'This cheque has no customer account, so the amount cannot be added back to anyone.' : '${cheque.amountCents.asLkr} will be added back to what ${cheque.customerName} owes, and the account will be flagged.', 'Cheque ${cheque.number} bounced?');
 
   Future<void> _setIssuedStatus(IssuedCheque cheque, IssuedChequeStatus status) async {
     if (_updatingIds.contains(cheque.id)) return;
@@ -80,9 +75,7 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
     }
     if (!mounted) return;
     setState(() => _updatingIds.remove(cheque.id));
-    status == IssuedChequeStatus.bounced
-        ? context.showErrorSnackBar('Cheque ${cheque.number} marked bounced. You owe ${cheque.supplierName} ${cheque.amountCents.asLkr} again.')
-        : context.showSuccessSnackBar('Cheque ${cheque.number} marked ${status.label.toLowerCase()}');
+    status == IssuedChequeStatus.bounced ? context.showErrorSnackBar('Cheque ${cheque.number} marked bounced. You owe ${cheque.supplierName} ${cheque.amountCents.asLkr} again.') : context.showSuccessSnackBar('Cheque ${cheque.number} marked ${status.label.toLowerCase()}');
   }
 
   Future<bool> _confirm(String message, String title) => ConfirmDialog.show(context, cancelLabel: 'Cancel', confirmLabel: 'Mark Bounced', isDanger: true, message: message, title: title);
@@ -133,17 +126,7 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _filterRow(SegmentedChoice<ChequeStatus>(labelOf: (ChequeStatus status) => '${status.label} (${counts[status] ?? 0})', onSelected: _selectFilter, options: ChequeStatus.values, selected: _filter)),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(icon: Icons.payments_outlined, message: 'Cheques taken at the counter or as payments appear here.', title: 'No ${_filter.label.toLowerCase()} cheques')
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) =>
-                        ChequeTile(cheque: visible[index], isBusy: _updatingIds.contains(visible[index].id), isDue: visible[index].isDueBy(now), onStatus: (ChequeStatus status) => unawaited(_setStatus(visible[index], status))),
-                    itemCount: visible.length,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: Icons.payments_outlined, message: 'Cheques taken at the counter or as payments appear here.', title: 'No ${_filter.label.toLowerCase()} cheques') : ListView.separated(itemBuilder: (BuildContext context, int index) => ChequeTile(cheque: visible[index], isBusy: _updatingIds.contains(visible[index].id), isDue: visible[index].isDueBy(now), onStatus: (ChequeStatus status) => unawaited(_setStatus(visible[index], status))), itemCount: visible.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
@@ -169,34 +152,16 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _filterRow(SegmentedChoice<IssuedChequeStatus>(labelOf: (IssuedChequeStatus status) => '${status.label} (${counts[status] ?? 0})', onSelected: _selectIssuedFilter, options: IssuedChequeStatus.values, selected: _issuedFilter)),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(icon: Icons.outbox_outlined, message: 'Cheques you write to suppliers appear here when you pay by cheque.', title: 'No ${_issuedFilter.label.toLowerCase()} cheques')
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) => IssuedChequeTile(
-                      cheque: visible[index],
-                      isBusy: _updatingIds.contains(visible[index].id),
-                      isDue: visible[index].isDueBy(now),
-                      onStatus: (IssuedChequeStatus status) => unawaited(_setIssuedStatus(visible[index], status)),
-                    ),
-                    itemCount: visible.length,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: Icons.outbox_outlined, message: 'Cheques you write to suppliers appear here when you pay by cheque.', title: 'No ${_issuedFilter.label.toLowerCase()} cheques') : ListView.separated(itemBuilder: (BuildContext context, int index) => IssuedChequeTile(cheque: visible[index], isBusy: _updatingIds.contains(visible[index].id), isDue: visible[index].isDueBy(now), onStatus: (IssuedChequeStatus status) => unawaited(_setIssuedStatus(visible[index], status))), itemCount: visible.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
   }
 
-  Widget _failed() => _framed(
-    child: const EmptyState(icon: Icons.error_outline, message: 'Cheques could not be read from this tablet.', title: 'Something went wrong'),
-  );
+  Widget _failed() => _framed(child: const EmptyState(icon: Icons.error_outline, message: 'Cheques could not be read from this tablet.', title: 'Something went wrong'));
 
   Widget _loading() => _framed(child: const Center(child: AppLoader()));
 
   @override
-  Widget build(BuildContext context) => _isIssued
-      ? ref.watch(issuedChequesControllerProvider).when(data: _issuedLayout, error: (Object error, StackTrace stackTrace) => _failed(), loading: _loading)
-      : ref.watch(chequesControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => _failed(), loading: _loading);
+  Widget build(BuildContext context) => _isIssued ? ref.watch(issuedChequesControllerProvider).when(data: _issuedLayout, error: (Object error, StackTrace stackTrace) => _failed(), loading: _loading) : ref.watch(chequesControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => _failed(), loading: _loading);
 }

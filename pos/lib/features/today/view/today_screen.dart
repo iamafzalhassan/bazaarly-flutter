@@ -38,12 +38,7 @@ class TodayScreen extends ConsumerWidget {
   static final DateFormat _dayFormat = DateFormat('EEEE dd MMMM yyyy');
   static final DateFormat _timeFormat = DateFormat('h:mm a');
 
-  Future<void> _openSheet(BuildContext context, Widget sheet) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => sheet,
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _openSheet(BuildContext context, Widget sheet) => showModalBottomSheet<void>(builder: (BuildContext context) => sheet, constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _addExpense(BuildContext context, WidgetRef ref, int amountCents, String category, String note) async {
     try {
@@ -85,10 +80,7 @@ class TodayScreen extends ConsumerWidget {
       return false;
     }
     if (close != null && context.mounted) {
-      context.showBriefSnackBar(
-        '${close.number} saved.',
-        action: SnackBarAction(label: 'PRINT Z-REPORT', onPressed: () => unawaited(_printClose(context, ref, close!))),
-      );
+      context.showBriefSnackBar('${close.number} saved.', action: SnackBarAction(label: 'PRINT Z-REPORT', onPressed: () => unawaited(_printClose(context, ref, close!))));
     }
     return true;
   }
@@ -105,10 +97,7 @@ class TodayScreen extends ConsumerWidget {
       return false;
     }
     if (context.mounted) {
-      context.showBriefSnackBar(
-        '${close.number} saved. Today is locked.',
-        action: SnackBarAction(label: 'PRINT Z-REPORT', onPressed: () => unawaited(_printClose(context, ref, close))),
-      );
+      context.showBriefSnackBar('${close.number} saved. Today is locked.', action: SnackBarAction(label: 'PRINT Z-REPORT', onPressed: () => unawaited(_printClose(context, ref, close))));
     }
     return true;
   }
@@ -120,13 +109,7 @@ class TodayScreen extends ConsumerWidget {
   }
 
   Future<void> _reopenDay(BuildContext context, WidgetRef ref) async {
-    final bool isConfirmed = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Keep Closed',
-      confirmLabel: 'Reopen',
-      message: 'Sales and cash moves will be allowed again. Close the day again when you finish, so the Z-report includes them.',
-      title: 'Reopen Today?',
-    );
+    final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Keep Closed', confirmLabel: 'Reopen', message: 'Sales and cash moves will be allowed again. Close the day again when you finish, so the Z-report includes them.', title: 'Reopen Today?');
     if (!isConfirmed || !context.mounted) return;
     try {
       await ref.read(todayControllerProvider.notifier).reopenDay();
@@ -156,22 +139,10 @@ class TodayScreen extends ConsumerWidget {
     final DayClose? close = today.close;
     return Row(
       children: <Widget>[
-        Expanded(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.history, size: AppSpacing.iconButton),
-            label: const Text('Day History', maxLines: 1, overflow: TextOverflow.ellipsis),
-            onPressed: () => unawaited(_openHistory(context)),
-          ),
-        ),
+        Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.history, size: AppSpacing.iconButton), label: const Text('Day History', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_openHistory(context)))),
         const SizedBox(width: AppSpacing.md),
         if (today.isClosed && close != null) ...<Widget>[
-          Expanded(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-              label: const Text('Print Z-Report', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_printClose(context, ref, close)),
-            ),
-          ),
+          Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), label: const Text('Print Z-Report', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_printClose(context, ref, close)))),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: FilledButton(
@@ -180,13 +151,7 @@ class TodayScreen extends ConsumerWidget {
             ),
           ),
         ] else
-          Expanded(
-            child: FilledButton.icon(
-              icon: const Icon(Icons.lock_clock_outlined, size: AppSpacing.iconButton),
-              label: const Text('Close Day', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_openSheet(context, DayCloseSheet(onClose: () => _closeDay(context, ref), summary: today.summary))),
-            ),
-          ),
+          Expanded(child: FilledButton.icon(icon: const Icon(Icons.lock_clock_outlined, size: AppSpacing.iconButton), label: const Text('Close Day', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_openSheet(context, DayCloseSheet(onClose: () => _closeDay(context, ref), summary: today.summary))))),
       ],
     );
   }
@@ -206,29 +171,17 @@ class TodayScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 if (today.isClosed && close != null) ...<Widget>[
-                  Text(
-                    '${close.number} CLOSED AT ${_timeFormat.format(close.createdAt).toUpperCase()} BY ${close.staffName}. NO MORE SALES OR CASH MOVES TODAY.',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.errorHint,
-                  ),
+                  Text('${close.number} CLOSED AT ${_timeFormat.format(close.createdAt).toUpperCase()} BY ${close.staffName}. NO MORE SALES OR CASH MOVES TODAY.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
                   const SizedBox(height: AppSpacing.md),
                 ],
                 if (today.lateBills > 0) ...<Widget>[
-                  Text(
-                    '${today.lateBills} ${today.lateBills == 1 ? 'BILL' : 'BILLS'} FROM ANOTHER TABLET ARRIVED AFTER THE CLOSE. REOPEN AND CLOSE AGAIN SO THE Z-REPORT INCLUDES THEM.',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.errorHint,
-                  ),
+                  Text('${today.lateBills} ${today.lateBills == 1 ? 'BILL' : 'BILLS'} FROM ANOTHER TABLET ARRIVED AFTER THE CLOSE. REOPEN AND CLOSE AGAIN SO THE Z-REPORT INCLUDES THEM.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
                   const SizedBox(height: AppSpacing.md),
                 ],
                 if (today.unclosedYesterday case final DaySummary yesterday) ...<Widget>[
                   Row(
                     children: <Widget>[
-                      Expanded(
-                        child: Text('${_dayFormat.format(yesterday.day).toUpperCase()} WAS NOT CLOSED. CLOSE IT SO ITS Z-REPORT IS KEPT.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                      ),
+                      Expanded(child: Text('${_dayFormat.format(yesterday.day).toUpperCase()} WAS NOT CLOSED. CLOSE IT SO ITS Z-REPORT IS KEPT.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint)),
                       const SizedBox(width: AppSpacing.md),
                       SizedBox(
                         width: AppSpacing.actionButtonWidth,
@@ -251,8 +204,7 @@ class TodayScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xl),
                 const SectionHeader(label: 'MONEY IN BY METHOD'),
                 if (summary.byMethod.isEmpty) const Text('No payments yet today.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
-                for (final PaymentMethod method in PaymentMethod.values)
-                  if (summary.byMethod.containsKey(method)) ...<Widget>[TotalsRow(cents: summary.byMethod[method] ?? 0, label: _methodLabel(method)), const SizedBox(height: AppSpacing.sm)],
+                for (final PaymentMethod method in PaymentMethod.values) if (summary.byMethod.containsKey(method)) ...<Widget>[TotalsRow(cents: summary.byMethod[method] ?? 0, label: _methodLabel(method)), const SizedBox(height: AppSpacing.sm)],
                 SizedBox(height: summary.byMethod.isEmpty ? AppSpacing.xl : AppSpacing.lg),
                 const SectionHeader(label: 'CASH DRAWER'),
                 if (summary.floatCents > 0) ...<Widget>[TotalsRow(cents: summary.floatCents, label: 'Opening Float'), const SizedBox(height: AppSpacing.sm)],
@@ -267,13 +219,7 @@ class TodayScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 TotalsRow(cents: summary.expectedCashCents, isBold: true, label: 'Should Be in the Drawer'),
                 if (cashUpAt != null) const SizedBox(height: AppSpacing.sm),
-                if (cashUpAt != null)
-                  Text(
-                    'Counted ${summary.cashCountedCents.asLkr} at ${_timeFormat.format(cashUpAt).toUpperCase()}, ${_countResult(summary.cashUpDifferenceCents)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: summary.cashUpDifferenceCents == 0 ? AppTextStyles.listSecondary : AppTextStyles.errorHint,
-                  ),
+                if (cashUpAt != null) Text('Counted ${summary.cashCountedCents.asLkr} at ${_timeFormat.format(cashUpAt).toUpperCase()}, ${_countResult(summary.cashUpDifferenceCents)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: summary.cashUpDifferenceCents == 0 ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: <Widget>[
@@ -320,12 +266,7 @@ class TodayScreen extends ConsumerWidget {
             children: <Widget>[
               Text(expense.category, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                expense.note.isEmpty ? _timeFormat.format(expense.createdAt).toUpperCase() : '${_timeFormat.format(expense.createdAt).toUpperCase()}  ·  ${expense.note}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.listSecondary,
-              ),
+              Text(expense.note.isEmpty ? _timeFormat.format(expense.createdAt).toUpperCase() : '${_timeFormat.format(expense.createdAt).toUpperCase()}  ·  ${expense.note}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ],
           ),
         ),
@@ -359,11 +300,7 @@ class TodayScreen extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: FilledButton.icon(
-            icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-            label: const Text('Add Expense', maxLines: 1, overflow: TextOverflow.ellipsis),
-            onPressed: today.isClosed ? null : () => unawaited(_openSheet(context, ExpenseSheet(onAdd: (int amountCents, String category, String note) => _addExpense(context, ref, amountCents, category, note)))),
-          ),
+          child: FilledButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('Add Expense', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: today.isClosed ? null : () => unawaited(_openSheet(context, ExpenseSheet(onAdd: (int amountCents, String category, String note) => _addExpense(context, ref, amountCents, category, note))))),
         ),
       ],
     ),
@@ -371,20 +308,18 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _DayRolloverListener(
-    child: ref
-        .watch(todayControllerProvider)
-        .when(
-          data: (TodayState today) => Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(child: _summaryPane(context, ref, today)),
-              const VerticalDivider(color: AppColors.divider, thickness: AppSpacing.hairline, width: AppSpacing.hairline),
-              _expensesPane(context, ref, today),
-            ],
-          ),
-          error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The day summary could not be read from this tablet.', title: 'Something went wrong'),
-          loading: () => const Center(child: AppLoader()),
-        ),
+    child: ref.watch(todayControllerProvider).when(
+      data: (TodayState today) => Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(child: _summaryPane(context, ref, today)),
+          const VerticalDivider(color: AppColors.divider, thickness: AppSpacing.hairline, width: AppSpacing.hairline),
+          _expensesPane(context, ref, today),
+        ],
+      ),
+      error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The day summary could not be read from this tablet.', title: 'Something went wrong'),
+      loading: () => const Center(child: AppLoader()),
+    ),
   );
 }
 

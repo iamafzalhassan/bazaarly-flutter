@@ -35,20 +35,11 @@ class BillsController extends AsyncNotifier<List<SaleSummary>> {
 
   Future<Sale> recordReturn({required Sale original, required List<CartLine> lines, required PaymentMethod refundMethod}) async {
     final int creditOwed = refundMethod == PaymentMethod.credit ? await creditOwedCents(original) : 0;
-    return _recordReturn(
-      original: original,
-      lines: lines,
-      refundsOf: (int refundCents) => refundMethod == PaymentMethod.credit ? _accountRefunds(refundCents, creditOwed) : <Tender>[Tender(amountCents: refundCents, method: refundMethod)],
-    );
+    return _recordReturn(original: original, lines: lines, refundsOf: (int refundCents) => refundMethod == PaymentMethod.credit ? _accountRefunds(refundCents, creditOwed) : <Tender>[Tender(amountCents: refundCents, method: refundMethod)]);
   }
 
   Future<void> startExchange({required Sale original, required List<CartLine> lines}) async {
-    final Sale pendingReturn = await _prepareReturn(
-      lines: lines,
-      number: '',
-      original: original,
-      refundsOf: (int refundCents) => <Tender>[Tender(amountCents: refundCents, reference: Sale.exchangeReference, method: PaymentMethod.cash)],
-    );
+    final Sale pendingReturn = await _prepareReturn(lines: lines, number: '', original: original, refundsOf: (int refundCents) => <Tender>[Tender(amountCents: refundCents, reference: Sale.exchangeReference, method: PaymentMethod.cash)]);
     await ref.read(counterControllerProvider.notifier).startExchange(pendingReturn, creditOwedCents: await creditOwedCents(original));
   }
 
@@ -75,10 +66,7 @@ class BillsController extends AsyncNotifier<List<SaleSummary>> {
 
   static List<Tender> _accountRefunds(int refundCents, int creditCents) {
     final int toAccountCents = min(refundCents, creditCents);
-    return <Tender>[
-      if (toAccountCents > 0) Tender(amountCents: toAccountCents, method: PaymentMethod.credit),
-      if (toAccountCents < refundCents || refundCents == 0) Tender(amountCents: refundCents - toAccountCents, method: PaymentMethod.cash),
-    ];
+    return <Tender>[if (toAccountCents > 0) Tender(amountCents: toAccountCents, method: PaymentMethod.credit), if (toAccountCents < refundCents || refundCents == 0) Tender(amountCents: refundCents - toAccountCents, method: PaymentMethod.cash)];
   }
 
   Future<Sale> _recordReturn({required Sale original, required List<CartLine> lines, required List<Tender> Function(int refundCents) refundsOf}) async {
@@ -107,22 +95,7 @@ class BillsController extends AsyncNotifier<List<SaleSummary>> {
     final bool isFinal = sold.entries.every((MapEntry<String, int> entry) => (returned[entry.key] ?? 0) >= entry.value);
     final int remaining = max(0, original.totalCents - await ref.read(salesRepositoryProvider).refundedCents(original.id));
     final int refundCents = isFinal ? remaining : min(proportional, remaining);
-    return Sale(
-      discountCents: linesCents - refundCents,
-      subtotalCents: linesCents,
-      totalCents: refundCents,
-      vatCents: ref.read(settingsControllerProvider).taxMode == TaxMode.vat ? Sale.vatOf(lines: lines, subtotalCents: linesCents, totalCents: refundCents) : 0,
-      id: ref.read(salesRepositoryProvider).newId(),
-      number: number,
-      staffName: currentStaffName(ref),
-      originalSaleId: original.id,
-      lines: lines,
-      tenders: refundsOf(refundCents),
-      customer: original.customer,
-      createdAt: DateTime.now(),
-      tier: original.tier,
-      kind: SaleKind.saleReturn,
-    );
+    return Sale(discountCents: linesCents - refundCents, subtotalCents: linesCents, totalCents: refundCents, vatCents: ref.read(settingsControllerProvider).taxMode == TaxMode.vat ? Sale.vatOf(lines: lines, subtotalCents: linesCents, totalCents: refundCents) : 0, id: ref.read(salesRepositoryProvider).newId(), number: number, staffName: currentStaffName(ref), originalSaleId: original.id, lines: lines, tenders: refundsOf(refundCents), customer: original.customer, createdAt: DateTime.now(), tier: original.tier, kind: SaleKind.saleReturn);
   }
 
   @override

@@ -22,9 +22,6 @@ class CatalogueEntry {
 
   static List<Item> variantsOf(List<CatalogueEntry> entries, Item item) {
     if (!item.hasGroup) return <Item>[item];
-    return <Item>[
-      for (final CatalogueEntry entry in entries)
-        if (entry.item.groupId == item.groupId && (entry.item.id == item.id || !entry.item.isArchived)) entry.item,
-    ];
+    return <Item>[for (final CatalogueEntry entry in entries) if (entry.item.groupId == item.groupId && (entry.item.id == item.id || !entry.item.isArchived)) entry.item];
   }
 }

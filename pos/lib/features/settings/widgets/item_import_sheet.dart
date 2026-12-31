@@ -45,9 +45,7 @@ class _ItemImportSheetState extends State<ItemImportSheet> {
           width: AppSpacing.dateColumn,
           child: Text('LINE ${error.line}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         ),
-        Expanded(
-          child: Text(error.message, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-        ),
+        Expanded(child: Text(error.message, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint)),
       ],
     ),
   );
@@ -73,12 +71,7 @@ class _ItemImportSheetState extends State<ItemImportSheet> {
           const SizedBox(height: AppSpacing.xs),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: AppSpacing.pickerListHeight),
-            child: ListView.separated(
-              itemBuilder: (BuildContext context, int index) => _errorRow(plan.errors[index]),
-              itemCount: plan.errors.length,
-              separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider),
-              shrinkWrap: true,
-            ),
+            child: ListView.separated(itemBuilder: (BuildContext context, int index) => _errorRow(plan.errors[index]), itemCount: plan.errors.length, separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider), shrinkWrap: true),
           ),
         ],
         const SizedBox(height: AppSpacing.lg),

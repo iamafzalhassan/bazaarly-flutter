@@ -80,22 +80,10 @@ class WelcomeScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
-                              _choice(
-                                icon: Icons.cloud_download_outlined,
-                                onTap: () => unawaited(_open(context, const SignInScreen())),
-                                subtitle: hasDownloadedShop
-                                    ? '${ref.read(setupControllerProvider.notifier).downloadedProfile.name} is already downloaded to this tablet. Finish choosing the tablet letter and PIN.'
-                                    : 'The shop already uses Bazaarly on another tablet or this one was reset. Sign in and everything comes back.',
-                                title: hasDownloadedShop ? 'Finish Setting Up This Tablet' : 'Sign In to My Shop',
-                              ),
+                              _choice(icon: Icons.cloud_download_outlined, onTap: () => unawaited(_open(context, const SignInScreen())), subtitle: hasDownloadedShop ? '${ref.read(setupControllerProvider.notifier).downloadedProfile.name} is already downloaded to this tablet. Finish choosing the tablet letter and PIN.' : 'The shop already uses Bazaarly on another tablet or this one was reset. Sign in and everything comes back.', title: hasDownloadedShop ? 'Finish Setting Up This Tablet' : 'Sign In to My Shop'),
                               if (!hasDownloadedShop) ...<Widget>[
                                 const SizedBox(height: AppSpacing.sm),
-                                _choice(
-                                  icon: Icons.storefront_outlined,
-                                  onTap: () => unawaited(_open(context, const SetupScreen())),
-                                  subtitle: 'First time with Bazaarly. Enter the shop name, address and phones. Cloud backup can be turned on later in Settings.',
-                                  title: 'Start a New Shop',
-                                ),
+                                _choice(icon: Icons.storefront_outlined, onTap: () => unawaited(_open(context, const SetupScreen())), subtitle: 'First time with Bazaarly. Enter the shop name, address and phones. Cloud backup can be turned on later in Settings.', title: 'Start a New Shop'),
                               ],
                             ],
                           ),

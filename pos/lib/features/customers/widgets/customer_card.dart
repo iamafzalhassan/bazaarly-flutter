@@ -29,10 +29,7 @@ class CustomerCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.divider),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Row(
           children: <Widget>[

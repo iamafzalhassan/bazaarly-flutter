@@ -27,17 +27,7 @@ class ShopFields {
   final TextEditingController prefixController;
   final TextEditingController streetController;
 
-  ShopFields(ShopProfile profile)
-    : buildingController = TextEditingController(text: profile.addressBuilding),
-      cityController = TextEditingController(text: profile.addressCity),
-      deviceIdController = TextEditingController(text: profile.deviceId),
-      nameController = TextEditingController(text: profile.name),
-      numberController = TextEditingController(text: profile.addressNo),
-      phone1Controller = TextEditingController(text: profile.printablePhones.elementAtOrNull(0)),
-      phone2Controller = TextEditingController(text: profile.printablePhones.elementAtOrNull(1)),
-      phone3Controller = TextEditingController(text: profile.printablePhones.elementAtOrNull(2)),
-      prefixController = TextEditingController(text: profile.invoicePrefix),
-      streetController = TextEditingController(text: profile.addressStreet);
+  ShopFields(ShopProfile profile) : buildingController = TextEditingController(text: profile.addressBuilding), cityController = TextEditingController(text: profile.addressCity), deviceIdController = TextEditingController(text: profile.deviceId), nameController = TextEditingController(text: profile.name), numberController = TextEditingController(text: profile.addressNo), phone1Controller = TextEditingController(text: profile.printablePhones.elementAtOrNull(0)), phone2Controller = TextEditingController(text: profile.printablePhones.elementAtOrNull(1)), phone3Controller = TextEditingController(text: profile.printablePhones.elementAtOrNull(2)), prefixController = TextEditingController(text: profile.invoicePrefix), streetController = TextEditingController(text: profile.addressStreet);
 
   List<String> get phones => <String>[for (final TextEditingController controller in phoneControllers) controller.text.trim()].where((String phone) => phone.isNotEmpty).toList();
 
@@ -45,41 +35,10 @@ class ShopFields {
 
   String invoiceNumber(int sequence) => InvoiceNumberGenerator.build(sequence: sequence, deviceId: deviceIdController.text.trim().toUpperCase(), prefix: prefixController.text.trim().toUpperCase());
 
-  ShopProfile toProfile({required List<TradePack> tradePacks}) => ShopProfile(
-    addressBuilding: buildingController.text.trim(),
-    addressCity: cityController.text.trim(),
-    addressNo: numberController.text.trim(),
-    addressStreet: streetController.text.trim(),
-    deviceId: deviceIdController.text.trim().toUpperCase(),
-    invoicePrefix: prefixController.text.trim().toUpperCase(),
-    name: nameController.text.trim(),
-    phones: phones,
-    tradePacks: tradePacks,
-  );
+  ShopProfile toProfile({required List<TradePack> tradePacks}) => ShopProfile(addressBuilding: buildingController.text.trim(), addressCity: cityController.text.trim(), addressNo: numberController.text.trim(), addressStreet: streetController.text.trim(), deviceId: deviceIdController.text.trim().toUpperCase(), invoicePrefix: prefixController.text.trim().toUpperCase(), name: nameController.text.trim(), phones: phones, tradePacks: tradePacks);
 
   void dispose() {
-    for (final ChangeNotifier notifier in <ChangeNotifier>[
-      buildingFocus,
-      cityFocus,
-      deviceIdFocus,
-      nameFocus,
-      numberFocus,
-      phone1Focus,
-      phone2Focus,
-      phone3Focus,
-      prefixFocus,
-      streetFocus,
-      buildingController,
-      cityController,
-      deviceIdController,
-      nameController,
-      numberController,
-      phone1Controller,
-      phone2Controller,
-      phone3Controller,
-      prefixController,
-      streetController,
-    ]) {
+    for (final ChangeNotifier notifier in <ChangeNotifier>[buildingFocus, cityFocus, deviceIdFocus, nameFocus, numberFocus, phone1Focus, phone2Focus, phone3Focus, prefixFocus, streetFocus, buildingController, cityController, deviceIdController, nameController, numberController, phone1Controller, phone2Controller, phone3Controller, prefixController, streetController]) {
       notifier.dispose();
     }
   }

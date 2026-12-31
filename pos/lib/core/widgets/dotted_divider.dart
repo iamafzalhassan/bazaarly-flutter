@@ -22,10 +22,7 @@ class _DottedPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
-      ..color = color
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = AppSpacing.hairline;
+    final Paint paint = Paint()..color = color..strokeCap = StrokeCap.round..strokeWidth = AppSpacing.hairline;
     for (double x = 0; x < size.width; x += dashWidth + dashGap) {
       canvas.drawLine(Offset(x, 0), Offset(x + dashWidth, 0), paint);
     }

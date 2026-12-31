@@ -42,12 +42,7 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
 
   ReportRange get _range => ReportRange.of(_period, DateTime.now());
 
-  Future<void> _showClose(DayClose close) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => DayCloseSheet(close: close, onPrint: () => _print(close), onSend: () => _send(close), summary: close.summary),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _showClose(DayClose close) => showModalBottomSheet<void>(builder: (BuildContext context) => DayCloseSheet(close: close, onPrint: () => _print(close), onSend: () => _send(close), summary: close.summary), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<void> _print(DayClose close) async {
     final PrintOutcome outcome = await ref.read(todayControllerProvider.notifier).printClose(close);
@@ -62,13 +57,7 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
 
   Widget _differenceText(int differenceCents, {required bool isCounted}) => SizedBox(
     width: AppSpacing.amountColumn,
-    child: Text(
-      !isCounted ? 'NOT COUNTED' : (differenceCents == 0 ? 'MATCHED' : '${differenceCents > 0 ? '+' : '-'}${differenceCents.abs().asAmount}'),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTextStyles.amount.copyWith(color: !isCounted ? AppColors.warning : (differenceCents == 0 ? AppColors.success : AppColors.danger)),
-      textAlign: TextAlign.end,
-    ),
+    child: Text(!isCounted ? 'NOT COUNTED' : (differenceCents == 0 ? 'MATCHED' : '${differenceCents > 0 ? '+' : '-'}${differenceCents.abs().asAmount}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: !isCounted ? AppColors.warning : (differenceCents == 0 ? AppColors.success : AppColors.danger)), textAlign: TextAlign.end),
   );
 
   Widget _closeTile(DayClose close) => TapCard(
@@ -98,22 +87,7 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const PaneHeader(subtitle: 'TAP A DAY FOR ITS Z-REPORT', title: 'Day Closes'),
-        Expanded(
-          child: ref
-              .watch(dayClosesProvider(_range))
-              .when(
-                data: (List<DayClose> closes) => closes.isEmpty
-                    ? const EmptyState(icon: Icons.lock_clock_outlined, message: 'Close the day on the Today screen to keep a Z-report for it.', title: 'No closed days')
-                    : ListView.separated(
-                        itemBuilder: (BuildContext context, int index) => _closeTile(closes[index]),
-                        itemCount: closes.length,
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                        separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                      ),
-                error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The day closes could not be read from this tablet.', title: 'Something went wrong'),
-                loading: () => const Center(child: AppLoader()),
-              ),
-        ),
+        Expanded(child: ref.watch(dayClosesProvider(_range)).when(data: (List<DayClose> closes) => closes.isEmpty ? const EmptyState(icon: Icons.lock_clock_outlined, message: 'Close the day on the Today screen to keep a Z-report for it.', title: 'No closed days') : ListView.separated(itemBuilder: (BuildContext context, int index) => _closeTile(closes[index]), itemCount: closes.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm)), error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The day closes could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()))),
       ],
     ),
   );
@@ -136,13 +110,7 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            total.shortCents == 0 ? 'NO SHORTAGE' : '-${total.shortCents.asAmount}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: total.shortCents == 0 ? AppColors.success : AppColors.danger),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(total.shortCents == 0 ? 'NO SHORTAGE' : '-${total.shortCents.asAmount}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: total.shortCents == 0 ? AppColors.success : AppColors.danger), textAlign: TextAlign.end),
         ),
       ],
     ),
@@ -225,15 +193,7 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
           ),
         ),
       ),
-      Expanded(
-        child: ref
-            .watch(cashUpsProvider(_range))
-            .when(
-              data: _cashUps,
-              error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The cash counts could not be read from this tablet.', title: 'Something went wrong'),
-              loading: () => const Center(child: AppLoader()),
-            ),
-      ),
+      Expanded(child: ref.watch(cashUpsProvider(_range)).when(data: _cashUps, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The cash counts could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()))),
     ],
   );
 

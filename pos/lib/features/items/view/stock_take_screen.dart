@@ -71,18 +71,11 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
     return text.isEmpty ? null : text.asMilliOrNull;
   }
 
-  List<StockTakeLine> _countedLines(List<CatalogueEntry> entries) => <StockTakeLine>[
-    for (final CatalogueEntry entry in entries)
-      if (_countedOf(entry) case final int counted)
-        StockTakeLine(costCents: entry.item.baseUnit.costCents, countedMilli: counted, systemMilli: _systemOf(entry), itemId: entry.item.id, itemName: entry.item.name, unitName: entry.item.baseUnit.name),
-  ];
+  List<StockTakeLine> _countedLines(List<CatalogueEntry> entries) => <StockTakeLine>[for (final CatalogueEntry entry in entries) if (_countedOf(entry) case final int counted) StockTakeLine(costCents: entry.item.baseUnit.costCents, countedMilli: counted, systemMilli: _systemOf(entry), itemId: entry.item.id, itemName: entry.item.name, unitName: entry.item.baseUnit.name)];
 
   List<CatalogueEntry> _entries(List<CatalogueEntry> all) {
     final Map<String, CatalogueEntry> byId = <String, CatalogueEntry>{for (final CatalogueEntry entry in all) entry.item.id: entry};
-    return <CatalogueEntry>[
-      for (final String id in widget.itemIds)
-        if (byId[id] case final CatalogueEntry entry) entry,
-    ];
+    return <CatalogueEntry>[for (final String id in widget.itemIds) if (byId[id] case final CatalogueEntry entry) entry];
   }
 
   Future<void> _save(List<CatalogueEntry> entries) async {
@@ -124,14 +117,7 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
   }
 
   Future<void> _confirmLeave() async {
-    final bool isLeaving = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Keep Counting',
-      confirmLabel: 'Throw Away',
-      isDanger: true,
-      message: 'The counts you typed are not saved yet. Leaving throws them away.',
-      title: 'Leave Without Saving?',
-    );
+    final bool isLeaving = await ConfirmDialog.show(context, cancelLabel: 'Keep Counting', confirmLabel: 'Throw Away', isDanger: true, message: 'The counts you typed are not saved yet. Leaving throws them away.', title: 'Leave Without Saving?');
     if (isLeaving && mounted) {
       for (final TextEditingController controller in _counts.values) {
         controller.clear();
@@ -140,12 +126,7 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
     }
   }
 
-  Future<void> _showTake(StockTake take) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => StockTakeSheet(take: take),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _showTake(StockTake take) => showModalBottomSheet<void>(builder: (BuildContext context) => StockTakeSheet(take: take), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Widget _row(CatalogueEntry entry) {
     final int system = _systemOf(entry);
@@ -169,26 +150,12 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             width: AppSpacing.actionButtonWidth,
-            child: AppTextField(
-              controller: _controllerFor(entry.item.id),
-              inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: entry.item.isDecimal ? 3 : 0)],
-              keyboardType: TextInputType.numberWithOptions(decimal: entry.item.isDecimal),
-              label: 'Counted',
-              onChanged: (String text) => _onCount(entry, text),
-              selectAllOnFocus: true,
-              textInputAction: TextInputAction.next,
-            ),
+            child: AppTextField(controller: _controllerFor(entry.item.id), inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: entry.item.isDecimal ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: entry.item.isDecimal), label: 'Counted', onChanged: (String text) => _onCount(entry, text), selectAllOnFocus: true, textInputAction: TextInputAction.next),
           ),
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             width: AppSpacing.amountColumn,
-            child: Text(
-              counted == null ? '' : (difference == 0 ? 'MATCHES' : '${difference > 0 ? '+' : ''}${difference.asQuantity}'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.amount.copyWith(color: difference == 0 ? AppColors.success : AppColors.danger),
-              textAlign: TextAlign.end,
-            ),
+            child: Text(counted == null ? '' : (difference == 0 ? 'MATCHES' : '${difference > 0 ? '+' : ''}${difference.asQuantity}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: difference == 0 ? AppColors.success : AppColors.danger), textAlign: TextAlign.end),
           ),
         ],
       ),
@@ -208,50 +175,20 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
           title: 'Stock Take',
           trailing: SizedBox(
             width: AppSpacing.actionButtonWidth,
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.download_outlined, size: AppSpacing.iconButton),
-              label: const Text('Count Sheet', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_export(entries)),
-            ),
+            child: OutlinedButton.icon(icon: const Icon(Icons.download_outlined, size: AppSpacing.iconButton), label: const Text('Count Sheet', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_export(entries))),
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
           child: Row(
             children: <Widget>[
-              Expanded(
-                child: AppTextField(
-                  controller: _searchController,
-                  inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                  label: 'Search by Name or Code',
-                  onChanged: _refresh,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.search,
-                ),
-              ),
+              Expanded(child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search by Name or Code', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search)),
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: SegmentedChoice<StockLocation>(
-                  labelOf: (StockLocation location) => 'IN ${location.label.toUpperCase()}',
-                  onSelected: (StockLocation location) => _hasCounts ? context.showBriefSnackBar('Save or clear the counts before switching place.') : setState(() => _location = location),
-                  options: StockLocation.values,
-                  selected: _location,
-                ),
-              ),
+              Expanded(child: SegmentedChoice<StockLocation>(labelOf: (StockLocation location) => 'IN ${location.label.toUpperCase()}', onSelected: (StockLocation location) => _hasCounts ? context.showBriefSnackBar('Save or clear the counts before switching place.') : setState(() => _location = location), options: StockLocation.values, selected: _location)),
             ],
           ),
         ),
-        Expanded(
-          child: visible.isEmpty
-              ? const EmptyState(icon: Icons.search_off_outlined, message: 'Nothing matches that search.', title: 'No matching items')
-              : ListView.separated(
-                  itemBuilder: (BuildContext context, int index) => _row(visible[index]),
-                  itemCount: visible.length,
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
-                  separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider),
-                ),
-        ),
+        Expanded(child: visible.isEmpty ? const EmptyState(icon: Icons.search_off_outlined, message: 'Nothing matches that search.', title: 'No matching items') : ListView.separated(itemBuilder: (BuildContext context, int index) => _row(visible[index]), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md), separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider))),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
           child: Column(
@@ -260,21 +197,9 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      '${lines.length} COUNTED  ·  ${lines.where((StockTakeLine line) => line.differenceMilli != 0).length} DIFFERENT  ·  ITEMS LEFT BLANK STAY AS THEY ARE',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.overline,
-                    ),
-                  ),
+                  Expanded(child: Text('${lines.length} COUNTED  ·  ${lines.where((StockTakeLine line) => line.differenceMilli != 0).length} DIFFERENT  ·  ITEMS LEFT BLANK STAY AS THEY ARE', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)),
                   const SizedBox(width: AppSpacing.md),
-                  Text(
-                    valueCents.asLkr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.totalsValueBold.copyWith(color: valueCents < 0 ? AppColors.danger : AppColors.textPrimary),
-                  ),
+                  Text(valueCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValueBold.copyWith(color: valueCents < 0 ? AppColors.danger : AppColors.textPrimary)),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -313,13 +238,7 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            take.valueCents.asAmount,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: take.valueCents < 0 ? AppColors.danger : AppColors.textPrimary),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(take.valueCents.asAmount, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: take.valueCents < 0 ? AppColors.danger : AppColors.textPrimary), textAlign: TextAlign.end),
         ),
       ],
     ),
@@ -331,22 +250,7 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const PaneHeader(subtitle: 'LOST OR FOUND AT COST', title: 'Past Counts'),
-        Expanded(
-          child: ref
-              .watch(stockTakesProvider)
-              .when(
-                data: (List<StockTake> takes) => takes.isEmpty
-                    ? const EmptyState(icon: Icons.fact_check_outlined, message: 'Saved counts show here with what was lost or found.', title: 'No counts yet')
-                    : ListView.separated(
-                        itemBuilder: (BuildContext context, int index) => _takeTile(takes[index]),
-                        itemCount: takes.length,
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                        separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                      ),
-                error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Past counts could not be read from this tablet.', title: 'Something went wrong'),
-                loading: () => const Center(child: AppLoader()),
-              ),
-        ),
+        Expanded(child: ref.watch(stockTakesProvider).when(data: (List<StockTake> takes) => takes.isEmpty ? const EmptyState(icon: Icons.fact_check_outlined, message: 'Saved counts show here with what was lost or found.', title: 'No counts yet') : ListView.separated(itemBuilder: (BuildContext context, int index) => _takeTile(takes[index]), itemCount: takes.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm)), error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Past counts could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()))),
       ],
     ),
   );
@@ -371,15 +275,7 @@ class _StockTakeScreenState extends ConsumerState<StockTakeScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: ref
-                  .watch(itemsControllerProvider)
-                  .when(
-                    data: _countPane,
-                    error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Items could not be read from this tablet.', title: 'Something went wrong'),
-                    loading: () => const Center(child: AppLoader()),
-                  ),
-            ),
+            Expanded(child: ref.watch(itemsControllerProvider).when(data: _countPane, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Items could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()))),
             const VerticalDivider(color: AppColors.divider, thickness: AppSpacing.hairline, width: AppSpacing.hairline),
             _historyPane(),
           ],

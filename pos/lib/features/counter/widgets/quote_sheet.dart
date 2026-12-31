@@ -61,15 +61,7 @@ class _QuoteSheetState extends State<QuoteSheet> {
     child: SheetFrame(
       title: 'Quotation',
       children: <Widget>[
-        AppTextField(
-          autofocus: true,
-          controller: _labelController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Name for the Quote (Optional)',
-          selectAllOnFocus: true,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
-        ),
+        AppTextField(autofocus: true, controller: _labelController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Name for the Quote (Optional)', selectAllOnFocus: true, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
         const SizedBox(height: AppSpacing.xl),
         const SectionHeader(label: 'VALID FOR'),
         SegmentedChoice<int>(labelOf: (int days) => '$days Days', onSelected: (int days) => setState(() => _validDays = days), options: Quote.validDayChoices, selected: _validDays),

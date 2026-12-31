@@ -17,18 +17,7 @@ class IssuedCheque {
 
   final IssuedChequeStatus status;
 
-  const IssuedCheque({
-    required this.amountCents,
-    required this.bank,
-    required this.id,
-    required this.number,
-    required this.supplierId,
-    required this.supplierName,
-    required this.chequeDate,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.status,
-  });
+  const IssuedCheque({required this.amountCents, required this.bank, required this.id, required this.number, required this.supplierId, required this.supplierName, required this.chequeDate, required this.createdAt, required this.updatedAt, required this.status});
 
   bool isDueBy(DateTime day) => status.isOpen && !chequeDate.isAfter(DateTime(day.year, day.month, day.day + dueWindowDays, 23, 59, 59));
 }

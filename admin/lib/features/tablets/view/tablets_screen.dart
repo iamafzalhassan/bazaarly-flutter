@@ -36,14 +36,7 @@ class _TabletsScreenState extends ConsumerState<TabletsScreen> {
 
   Future<void> _toggle(Tablet tablet, String shopName) async {
     if (!tablet.isAdminLocked) {
-      final bool isConfirmed = await ConfirmDialog.show(
-        context,
-        cancelLabel: 'Cancel',
-        confirmLabel: 'Lock Tablet',
-        isDanger: true,
-        message: '${tablet.name} of $shopName stops working the next time it goes online and can no longer send data. The shop owner cannot unlock it.',
-        title: 'Lock ${tablet.name}?',
-      );
+      final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Cancel', confirmLabel: 'Lock Tablet', isDanger: true, message: '${tablet.name} of $shopName stops working the next time it goes online and can no longer send data. The shop owner cannot unlock it.', title: 'Lock ${tablet.name}?');
       if (!isConfirmed || !mounted) return;
     }
     final String? problem = await ref.read(tabletsControllerProvider.notifier).setLocked(tablet, isLocked: !tablet.isAdminLocked);
@@ -62,12 +55,7 @@ class _TabletsScreenState extends ConsumerState<TabletsScreen> {
             children: <Widget>[
               Text(tablet.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                '$shopName  ·  LAST SEEN ${_timeFormat.format(tablet.lastSeen).toUpperCase()}${tablet.isLocked ? '  ·  ${tablet.lockLabel}' : ''}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tablet.isLocked || tablet.isSilent ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-              ),
+              Text('$shopName  ·  LAST SEEN ${_timeFormat.format(tablet.lastSeen).toUpperCase()}${tablet.isLocked ? '  ·  ${tablet.lockLabel}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: tablet.isLocked || tablet.isSilent ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
             ],
           ),
         ),
@@ -95,18 +83,9 @@ class _TabletsScreenState extends ConsumerState<TabletsScreen> {
   Widget _list(List<Tablet> tablets, Map<String, Shop> shopsById) {
     final List<Tablet> visible = tablets.where(_filter.accepts).toList();
     if (visible.isEmpty) {
-      return EmptyState(
-        icon: Icons.tablet_android_outlined,
-        message: tablets.isEmpty ? 'Tablets appear here after they sync for the first time.' : 'No tablet matches this filter.',
-        title: tablets.isEmpty ? 'No tablets yet' : 'Nothing here',
-      );
+      return EmptyState(icon: Icons.tablet_android_outlined, message: tablets.isEmpty ? 'Tablets appear here after they sync for the first time.' : 'No tablet matches this filter.', title: tablets.isEmpty ? 'No tablets yet' : 'Nothing here');
     }
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) => _row(visible[index], shopsById[visible[index].shopId]?.displayName ?? 'UNKNOWN SHOP'),
-      itemCount: visible.length,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-      separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => _row(visible[index], shopsById[visible[index].shopId]?.displayName ?? 'UNKNOWN SHOP'), itemCount: visible.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider));
   }
 
   @override
@@ -128,13 +107,7 @@ class _TabletsScreenState extends ConsumerState<TabletsScreen> {
             ),
           ),
         ),
-        Expanded(
-          child: tablets.when(
-            data: (List<Tablet> rows) => _list(rows, shopsById),
-            error: (Object error, StackTrace stackTrace) => EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'Tablets could not be loaded'),
-            loading: () => const Center(child: AppLoader()),
-          ),
-        ),
+        Expanded(child: tablets.when(data: (List<Tablet> rows) => _list(rows, shopsById), error: (Object error, StackTrace stackTrace) => EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'Tablets could not be loaded'), loading: () => const Center(child: AppLoader()))),
       ],
     );
   }

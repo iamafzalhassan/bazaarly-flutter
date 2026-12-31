@@ -53,12 +53,7 @@ class _QuotesSheetState extends ConsumerState<QuotesSheet> {
               children: <Widget>[
                 Text(quote.label.isEmpty ? quote.number : '${quote.number}  ·  ${quote.label}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
                 const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  '${status.label}  ·  ${quote.lines.length} LINES  ·  VALID UNTIL ${_dateFormat.format(quote.expiresAt).toUpperCase()}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: status == QuoteStatus.expired ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-                ),
+                Text('${status.label}  ·  ${quote.lines.length} LINES  ·  VALID UNTIL ${_dateFormat.format(quote.expiresAt).toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: status == QuoteStatus.expired ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
               ],
             ),
           ),
@@ -67,16 +62,8 @@ class _QuotesSheetState extends ConsumerState<QuotesSheet> {
             width: AppSpacing.amountColumn,
             child: Text(quote.totalCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount, textAlign: TextAlign.end),
           ),
-          IconButton(
-            icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-            onPressed: () => widget.onPrint(quote),
-            tooltip: 'Print quote',
-          ),
-          IconButton(
-            icon: const Icon(Icons.chat_outlined, color: AppColors.success, size: AppSpacing.iconButton),
-            onPressed: () => widget.onShare(quote),
-            tooltip: 'Send on WhatsApp',
-          ),
+          IconButton(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), onPressed: () => widget.onPrint(quote), tooltip: 'Print quote'),
+          IconButton(icon: const Icon(Icons.chat_outlined, color: AppColors.success, size: AppSpacing.iconButton), onPressed: () => widget.onShare(quote), tooltip: 'Send on WhatsApp'),
         ],
       ),
     );
@@ -88,12 +75,7 @@ class _QuotesSheetState extends ConsumerState<QuotesSheet> {
     if (visible.isEmpty) {
       return EmptyState(icon: Icons.request_quote_outlined, message: quotes.isEmpty ? 'Save a quote from the bill to find it here later.' : 'Nothing matches that search.', title: quotes.isEmpty ? 'No quotes yet' : 'No matching quotes');
     }
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) => _tile(visible[index], now),
-      itemCount: visible.length,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => _tile(visible[index], now), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm));
   }
 
   @override
@@ -107,24 +89,11 @@ class _QuotesSheetState extends ConsumerState<QuotesSheet> {
     child: SheetFrame(
       title: 'Quotes',
       children: <Widget>[
-        AppTextField(
-          controller: _searchController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Search Quote, Customer or Item',
-          onChanged: _refresh,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.search,
-        ),
+        AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search Quote, Customer or Item', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
           height: AppSpacing.pickerListHeight,
-          child: ref
-              .watch(quotesControllerProvider)
-              .when(
-                data: _list,
-                error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Quotes could not be read from this tablet.', title: 'Something went wrong'),
-                loading: () => const Center(child: AppLoader()),
-              ),
+          child: ref.watch(quotesControllerProvider).when(data: _list, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Quotes could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader())),
         ),
       ],
     ),

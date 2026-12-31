@@ -46,51 +46,15 @@ class SuppliersController extends AsyncNotifier<List<SupplierAccount>> {
     await _reload(supplier.id);
   }
 
-  Future<void> receive({
-    String batch = '',
-    DateTime? expiry,
-    bool isConsignment = false,
-    required int extrasCents,
-    required int qtyMilli,
-    required int unitCostCents,
-    required Item item,
-    required ItemUnit unit,
-    required StockLocation location,
-    Supplier? supplier,
-  }) async {
-    await ref
-        .read(suppliersRepositoryProvider)
-        .receive(batch: batch, expiry: expiry, extrasCents: extrasCents, isConsignment: isConsignment, item: item, location: location, qtyMilli: qtyMilli, supplier: supplier, unit: unit, unitCostCents: unitCostCents);
+  Future<void> receive({String batch = '', DateTime? expiry, bool isConsignment = false, required int extrasCents, required int qtyMilli, required int unitCostCents, required Item item, required ItemUnit unit, required StockLocation location, Supplier? supplier}) async {
+    await ref.read(suppliersRepositoryProvider).receive(batch: batch, expiry: expiry, extrasCents: extrasCents, isConsignment: isConsignment, item: item, location: location, qtyMilli: qtyMilli, supplier: supplier, unit: unit, unitCostCents: unitCostCents);
     ref.invalidate(itemsControllerProvider);
     if (supplier != null && isConsignment) ref.invalidate(supplierConsignedProvider(supplier.id));
     await _reload(supplier?.id);
   }
 
-  Future<void> receiveInvoice(
-    Supplier supplier, {
-    required bool isConsignment,
-    int discountCents = 0,
-    int freightCents = 0,
-    int vatCents = 0,
-    required String invoiceNo,
-    required List<PurchaseLine> lines,
-    required StockLocation location,
-    String? orderId,
-  }) async {
-    await ref
-        .read(purchasesRepositoryProvider)
-        .save(
-          supplier,
-          discountCents: discountCents,
-          freightCents: freightCents,
-          invoiceNo: invoiceNo,
-          isConsignment: isConsignment,
-          isVatInCost: ref.read(settingsControllerProvider).taxMode != TaxMode.vat,
-          lines: lines,
-          location: location,
-          orderId: orderId,
-          vatCents: vatCents,
-        );
+  Future<void> receiveInvoice(Supplier supplier, {required bool isConsignment, int discountCents = 0, int freightCents = 0, int vatCents = 0, required String invoiceNo, required List<PurchaseLine> lines, required StockLocation location, String? orderId}) async {
+    await ref.read(purchasesRepositoryProvider).save(supplier, discountCents: discountCents, freightCents: freightCents, invoiceNo: invoiceNo, isConsignment: isConsignment, isVatInCost: ref.read(settingsControllerProvider).taxMode != TaxMode.vat, lines: lines, location: location, orderId: orderId, vatCents: vatCents);
     final int totalCents = lines.fold(0, (int sum, PurchaseLine line) => sum + line.totalCents) - discountCents + freightCents + vatCents;
     logActivity(ref, isConsignment ? 'CONSIGNMENT RECEIVED' : 'SUPPLIER INVOICE', '${supplier.name} $invoiceNo ${totalCents.asAmount}');
     ref.invalidate(itemsControllerProvider);
@@ -125,8 +89,7 @@ class SuppliersController extends AsyncNotifier<List<SupplierAccount>> {
 
   Future<bool> sendOrder(Supplier supplier, PurchaseOrder order) => ref.read(whatsAppSourceProvider).open(phone: supplier.phone, text: BillText.forPurchaseOrder(ref.read(settingsControllerProvider), supplier, order));
 
-  Future<bool> sendStatement(Supplier supplier, ConsignmentStatement statement, String period) =>
-      ref.read(whatsAppSourceProvider).open(phone: supplier.phone, text: BillText.forConsignment(ref.read(settingsControllerProvider), supplier, statement, period));
+  Future<bool> sendStatement(Supplier supplier, ConsignmentStatement statement, String period) => ref.read(whatsAppSourceProvider).open(phone: supplier.phone, text: BillText.forConsignment(ref.read(settingsControllerProvider), supplier, statement, period));
 
   Future<void> _reload(String? supplierId) async {
     if (supplierId != null) ref.invalidate(supplierLedgerProvider(supplierId));

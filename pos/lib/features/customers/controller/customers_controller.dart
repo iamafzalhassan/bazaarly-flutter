@@ -46,8 +46,7 @@ class CustomersController extends AsyncNotifier<List<CustomerAccount>> {
     return isOpened;
   }
 
-  Future<PrintOutcome> printReceipt(CustomerAccount account, Tender tender, DateTime receivedAt) =>
-      ref.read(billPrinterProvider).printReceipt(account: account, profile: ref.read(settingsControllerProvider), receivedAt: receivedAt, tender: tender);
+  Future<PrintOutcome> printReceipt(CustomerAccount account, Tender tender, DateTime receivedAt) => ref.read(billPrinterProvider).printReceipt(account: account, profile: ref.read(settingsControllerProvider), receivedAt: receivedAt, tender: tender);
 
   Future<PrintOutcome> printStatement(CustomerAccount account, List<LedgerEntry> entries) => ref.read(billPrinterProvider).printStatement(account: account, entries: entries, profile: ref.read(settingsControllerProvider));
 

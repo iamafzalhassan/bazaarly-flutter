@@ -6,25 +6,7 @@ import '../constants/app_spacing.dart';
 import '../constants/app_text_styles.dart';
 
 class AppTextField extends StatefulWidget {
-  const AppTextField({
-    super.key,
-    this.autofocus = false,
-    this.isGrowable = false,
-    this.obscureText = false,
-    this.selectAllOnFocus = false,
-    this.maxLength,
-    required this.label,
-    this.prefixText,
-    this.inputFormatters,
-    this.focusNode,
-    this.textAlign = TextAlign.start,
-    this.textCapitalization = TextCapitalization.none,
-    required this.controller,
-    this.textInputAction,
-    this.keyboardType,
-    this.onChanged,
-    this.onSubmitted,
-  });
+  const AppTextField({super.key, this.autofocus = false, this.isGrowable = false, this.obscureText = false, this.selectAllOnFocus = false, this.maxLength, required this.label, this.prefixText, this.inputFormatters, this.focusNode, this.textAlign = TextAlign.start, this.textCapitalization = TextCapitalization.none, required this.controller, this.textInputAction, this.keyboardType, this.onChanged, this.onSubmitted});
 
   final bool autofocus;
   final bool isGrowable;
@@ -90,38 +72,7 @@ class _AppTextFieldState extends State<AppTextField> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.fieldLabel, textAlign: widget.textAlign),
-          TextField(
-            autofocus: widget.autofocus,
-            controller: widget.controller,
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              constraints: const BoxConstraints(),
-              contentPadding: EdgeInsets.zero,
-              counterText: '',
-              disabledBorder: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              filled: false,
-              focusedBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              isCollapsed: true,
-              prefixStyle: AppTextStyles.fieldValue,
-              prefixText: widget.prefixText,
-            ),
-            focusNode: _focusNode,
-            inputFormatters: widget.inputFormatters,
-            keyboardType: widget.keyboardType,
-            maxLength: widget.maxLength,
-            maxLines: widget.isGrowable ? null : 1,
-            minLines: 1,
-            obscureText: widget.obscureText,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            style: AppTextStyles.fieldValue,
-            textAlign: widget.textAlign,
-            textCapitalization: widget.textCapitalization,
-            textInputAction: widget.textInputAction,
-          ),
+          TextField(autofocus: widget.autofocus, controller: widget.controller, decoration: InputDecoration(border: InputBorder.none, constraints: const BoxConstraints(), contentPadding: EdgeInsets.zero, counterText: '', disabledBorder: InputBorder.none, enabledBorder: InputBorder.none, errorBorder: InputBorder.none, filled: false, focusedBorder: InputBorder.none, focusedErrorBorder: InputBorder.none, isCollapsed: true, prefixStyle: AppTextStyles.fieldValue, prefixText: widget.prefixText), focusNode: _focusNode, inputFormatters: widget.inputFormatters, keyboardType: widget.keyboardType, maxLength: widget.maxLength, maxLines: widget.isGrowable ? null : 1, minLines: 1, obscureText: widget.obscureText, onChanged: widget.onChanged, onSubmitted: widget.onSubmitted, style: AppTextStyles.fieldValue, textAlign: widget.textAlign, textCapitalization: widget.textCapitalization, textInputAction: widget.textInputAction),
         ],
       ),
     ),

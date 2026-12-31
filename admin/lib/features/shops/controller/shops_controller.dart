@@ -14,32 +14,7 @@ class ShopsController extends AsyncNotifier<List<Shop>> {
 
   static final DateFormat _dayFormat = DateFormat('yyyy-MM-dd');
 
-  void exportShops(List<Shop> shops) => ref
-      .read(downloadSourceProvider)
-      .saveCsv(
-        csv: CsvCodec.encode(<List<Object?>>[
-          <Object?>['SHOP', 'EMAIL', 'PHONES', 'ADDRESS', 'STATUS', 'PLAN', 'MONTHLY FEE', 'PAID UNTIL', 'OVERDUE', 'TABLETS', 'LOCKED TABLETS', 'LAST SYNC', 'SALES 30 DAYS', 'BILLS 30 DAYS', 'JOINED'],
-          for (final Shop shop in shops)
-            <Object?>[
-              shop.displayName,
-              shop.email,
-              shop.phones.join(' / '),
-              shop.address,
-              shop.status.label.toUpperCase(),
-              shop.plan,
-              CsvCodec.cents(shop.monthlyFeeCents),
-              shop.paidUntil == null ? '' : _dayFormat.format(shop.paidUntil!),
-              shop.isOverdue ? 'YES' : 'NO',
-              shop.tablets,
-              shop.lockedTablets,
-              shop.lastSeen == null ? '' : _dayFormat.format(shop.lastSeen!),
-              CsvCodec.cents(shop.sales30dCents),
-              shop.bills30d,
-              _dayFormat.format(shop.joinedAt),
-            ],
-        ]),
-        fileName: 'bazaarly-shops-${_dayFormat.format(DateTime.now())}.csv',
-      );
+  void exportShops(List<Shop> shops) => ref.read(downloadSourceProvider).saveCsv(csv: CsvCodec.encode(<List<Object?>>[<Object?>['SHOP', 'EMAIL', 'PHONES', 'ADDRESS', 'STATUS', 'PLAN', 'MONTHLY FEE', 'PAID UNTIL', 'OVERDUE', 'TABLETS', 'LOCKED TABLETS', 'LAST SYNC', 'SALES 30 DAYS', 'BILLS 30 DAYS', 'JOINED'], for (final Shop shop in shops) <Object?>[shop.displayName, shop.email, shop.phones.join(' / '), shop.address, shop.status.label.toUpperCase(), shop.plan, CsvCodec.cents(shop.monthlyFeeCents), shop.paidUntil == null ? '' : _dayFormat.format(shop.paidUntil!), shop.isOverdue ? 'YES' : 'NO', shop.tablets, shop.lockedTablets, shop.lastSeen == null ? '' : _dayFormat.format(shop.lastSeen!), CsvCodec.cents(shop.sales30dCents), shop.bills30d, _dayFormat.format(shop.joinedAt)]]), fileName: 'bazaarly-shops-${_dayFormat.format(DateTime.now())}.csv');
 
   String newRequestId() => _uuid.v4();
 

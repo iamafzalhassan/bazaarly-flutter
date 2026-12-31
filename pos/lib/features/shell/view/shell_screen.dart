@@ -112,14 +112,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget _content(ShellDestination destination, StaffMember? member, bool? hasStaff) {
     if (hasStaff == null) return const Center(child: AppLoader());
     if (!_canOpen(destination, member, hasStaff)) {
-      return OwnerGate(
-        key: ValueKey<String>('${destination.name}-${member?.id}'),
-        lockSecondsLeft: () => ref.read(ownerSessionControllerProvider.notifier).lockSecondsLeft,
-        onRecover: (String code, String newPin) => ref.read(ownerSessionControllerProvider.notifier).resetWithRecoveryCode(code: code, newPin: newPin),
-        onSubmit: _signIn,
-        subtitle: destination.requiredRole == StaffRole.cashier ? 'SIGN IN TO START BILLING' : '${destination.requiredRole.label.toUpperCase()} PIN NEEDED',
-        title: destination.label,
-      );
+      return OwnerGate(key: ValueKey<String>('${destination.name}-${member?.id}'), lockSecondsLeft: () => ref.read(ownerSessionControllerProvider.notifier).lockSecondsLeft, onRecover: (String code, String newPin) => ref.read(ownerSessionControllerProvider.notifier).resetWithRecoveryCode(code: code, newPin: newPin), onSubmit: _signIn, subtitle: destination.requiredRole == StaffRole.cashier ? 'SIGN IN TO START BILLING' : '${destination.requiredRole.label.toUpperCase()} PIN NEEDED', title: destination.label);
     }
     return switch (destination) {
       ShellDestination.counter => const CounterScreen(),
@@ -148,9 +141,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            cloud.isSuspended
-                ? const EmptyState(icon: Icons.pause_circle_outline, message: 'Bazaarly has paused this shop account, so the tablets cannot be used. Call Bazaarly to switch it back on, then check again.', title: 'This shop is paused')
-                : const EmptyState(icon: Icons.lock_outline, message: 'This tablet was locked, by the owner from another tablet or by Bazaarly. Ask for it to be unlocked, then check again.', title: 'This tablet is locked'),
+            cloud.isSuspended ? const EmptyState(icon: Icons.pause_circle_outline, message: 'Bazaarly has paused this shop account, so the tablets cannot be used. Call Bazaarly to switch it back on, then check again.', title: 'This shop is paused') : const EmptyState(icon: Icons.lock_outline, message: 'This tablet was locked, by the owner from another tablet or by Bazaarly. Ask for it to be unlocked, then check again.', title: 'This tablet is locked'),
             if (error != null) ...<Widget>[Text(error, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint, textAlign: TextAlign.center), const SizedBox(height: AppSpacing.md)],
             SizedBox(
               width: AppSpacing.actionButtonWidth,

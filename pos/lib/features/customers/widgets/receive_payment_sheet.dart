@@ -62,14 +62,7 @@ class _ReceivePaymentSheetState extends State<ReceivePaymentSheet> {
   Future<void> _save() async {
     if (!_isValid || _isSaving) return;
     setState(() => _isSaving = true);
-    final Tender tender = Tender(
-      amountCents: _amountCents,
-      bank: _bankController.text.trim().toUpperCase(),
-      chequeNumber: _chequeNumberController.text.trim().toUpperCase(),
-      reference: _referenceController.text.trim().toUpperCase(),
-      chequeDate: _method == PaymentMethod.cheque ? _chequeDate : null,
-      method: _method,
-    );
+    final Tender tender = Tender(amountCents: _amountCents, bank: _bankController.text.trim().toUpperCase(), chequeNumber: _chequeNumberController.text.trim().toUpperCase(), reference: _referenceController.text.trim().toUpperCase(), chequeDate: _method == PaymentMethod.cheque ? _chequeDate : null, method: _method);
     final bool isDone = await widget.onReceive(tender);
     if (!mounted) return;
     if (isDone) {
@@ -79,8 +72,7 @@ class _ReceivePaymentSheetState extends State<ReceivePaymentSheet> {
     setState(() => _isSaving = false);
   }
 
-  Widget _textField(TextEditingController controller, String label) =>
-      AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
+  Widget _textField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
 
   @override
   void dispose() {
@@ -100,19 +92,7 @@ class _ReceivePaymentSheetState extends State<ReceivePaymentSheet> {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _amountController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Amount Received',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _amountController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Amount Received', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
             Expanded(child: _method == PaymentMethod.cheque ? _textField(_chequeNumberController, 'Cheque Number') : _textField(_referenceController, 'Reference (Optional)')),
           ],
@@ -123,13 +103,7 @@ class _ReceivePaymentSheetState extends State<ReceivePaymentSheet> {
             children: <Widget>[
               Expanded(child: _textField(_bankController, 'Bank and Branch')),
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton),
-                  label: Text(_dateFormat.format(_chequeDate).toUpperCase(), maxLines: 1),
-                  onPressed: () => unawaited(_pickDate()),
-                ),
-              ),
+              Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton), label: Text(_dateFormat.format(_chequeDate).toUpperCase(), maxLines: 1), onPressed: () => unawaited(_pickDate()))),
             ],
           ),
         const SizedBox(height: AppSpacing.sm),

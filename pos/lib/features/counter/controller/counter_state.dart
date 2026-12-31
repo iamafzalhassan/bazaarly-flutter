@@ -42,8 +42,7 @@ class CounterState {
     return null;
   }
 
-  CounterState copyWith({List<CartLine>? lines, PriceTier? tier}) =>
-      CounterState(exchangeCreditOwedCents: exchangeCreditOwedCents, lines: lines ?? this.lines, account: account, tier: tier ?? this.tier, quote: quote, exchange: exchange, lastSale: lastSale);
+  CounterState copyWith({List<CartLine>? lines, PriceTier? tier}) => CounterState(exchangeCreditOwedCents: exchangeCreditOwedCents, lines: lines ?? this.lines, account: account, tier: tier ?? this.tier, quote: quote, exchange: exchange, lastSale: lastSale);
 
   int exchangeToAccountCents(int totalCents) => min(max(0, exchangeCents - totalCents), exchangeCreditOwedCents);
 

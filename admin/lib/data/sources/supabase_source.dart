@@ -22,8 +22,7 @@ class SupabaseSession {
 
   const SupabaseSession({required this.expiresAt, required this.accessToken, required this.email, required this.refreshToken});
 
-  factory SupabaseSession.fromJson(Map<String, dynamic> json) =>
-      SupabaseSession(expiresAt: json['expiresAt'] as int? ?? 0, accessToken: json['accessToken'] as String? ?? '', email: json['email'] as String? ?? '', refreshToken: json['refreshToken'] as String? ?? '');
+  factory SupabaseSession.fromJson(Map<String, dynamic> json) => SupabaseSession(expiresAt: json['expiresAt'] as int? ?? 0, accessToken: json['accessToken'] as String? ?? '', email: json['email'] as String? ?? '', refreshToken: json['refreshToken'] as String? ?? '');
 
   bool get isExpiring => DateTime.now().millisecondsSinceEpoch > expiresAt - 60000;
 
@@ -37,8 +36,7 @@ class SupabaseSource {
 
   void close() => _client.close();
 
-  Future<SupabaseSession> refresh({required String anonKey, required SupabaseSession session, required String url}) =>
-      _auth(anonKey: anonKey, body: <String, String>{'refresh_token': session.refreshToken}, email: session.email, path: '/auth/v1/token?grant_type=refresh_token', url: url);
+  Future<SupabaseSession> refresh({required String anonKey, required SupabaseSession session, required String url}) => _auth(anonKey: anonKey, body: <String, String>{'refresh_token': session.refreshToken}, email: session.email, path: '/auth/v1/token?grant_type=refresh_token', url: url);
 
   Future<Object?> rpc({required String anonKey, required String function, Map<String, Object?> params = const <String, Object?>{}, required SupabaseSession session, required String url}) async {
     final http.Response response = await _client.post(Uri.parse('$url/rest/v1/rpc/$function'), body: jsonEncode(params), headers: _headers(anonKey, session)).timeout(timeout);
@@ -52,8 +50,7 @@ class SupabaseSource {
     return (jsonDecode(response.body) as List<dynamic>).cast<Map<String, dynamic>>();
   }
 
-  Future<SupabaseSession> signIn({required String anonKey, required String email, required String password, required String url}) =>
-      _auth(anonKey: anonKey, body: <String, String>{'email': email, 'password': password}, email: email, path: '/auth/v1/token?grant_type=password', url: url);
+  Future<SupabaseSession> signIn({required String anonKey, required String email, required String password, required String url}) => _auth(anonKey: anonKey, body: <String, String>{'email': email, 'password': password}, email: email, path: '/auth/v1/token?grant_type=password', url: url);
 
   Future<SupabaseSession> _auth({required String anonKey, required Map<String, String> body, required String email, required String path, required String url}) async {
     final http.Response response = await _client.post(Uri.parse('$url$path'), body: jsonEncode(body), headers: <String, String>{'Content-Type': 'application/json', 'apikey': anonKey}).timeout(timeout);

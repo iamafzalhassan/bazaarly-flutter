@@ -63,9 +63,7 @@ class CloudRepository {
 
   Future<void> connect({required String anonKey, required String email, required bool isNewAccount, required String password, required String url}) async {
     final String cleanUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
-    final SupabaseSession session = isNewAccount
-        ? await _supabase.signUp(anonKey: anonKey.trim(), email: email.trim(), password: password, url: cleanUrl)
-        : await _supabase.signIn(anonKey: anonKey.trim(), email: email.trim(), password: password, url: cleanUrl);
+    final SupabaseSession session = isNewAccount ? await _supabase.signUp(anonKey: anonKey.trim(), email: email.trim(), password: password, url: cleanUrl) : await _supabase.signIn(anonKey: anonKey.trim(), email: email.trim(), password: password, url: cleanUrl);
     await _preferences.setString(PreferencesSource.keySyncUrl, cleanUrl);
     await _preferences.setString(PreferencesSource.keySyncAnonKey, anonKey.trim());
     await _secure.write(SecureStorageSource.keySupabaseSession, jsonEncode(session.toJson()));
@@ -86,12 +84,7 @@ class CloudRepository {
   Future<List<CloudDevice>> readDevices() async {
     final SupabaseSession session = await _freshSession();
     final List<Map<String, dynamic>> rows = await _supabase.select(anonKey: anonKey, path: 'devices?select=id,name,revoked,last_seen&order=last_seen.desc', session: session, url: url);
-    return rows
-        .map(
-          (Map<String, dynamic> row) =>
-              CloudDevice(isRevoked: row['revoked'] == true, id: row['id'] as String? ?? '', name: row['name'] as String? ?? '', lastSeen: DateTime.tryParse(row['last_seen'] as String? ?? '')?.toLocal() ?? DateTime.now()),
-        )
-        .toList();
+    return rows.map((Map<String, dynamic> row) => CloudDevice(isRevoked: row['revoked'] == true, id: row['id'] as String? ?? '', name: row['name'] as String? ?? '', lastSeen: DateTime.tryParse(row['last_seen'] as String? ?? '')?.toLocal() ?? DateTime.now())).toList();
   }
 
   Future<void> setRevoked(String id, {required bool isRevoked}) async {
@@ -110,10 +103,7 @@ class CloudRepository {
     final Database db = await _source.open();
     final List<Map<String, Object?>> rows = await db.rawQuery("SELECT DISTINCT RTRIM(${DatabaseSchema.columnNumber}, '0123456789') AS head FROM ${DatabaseSchema.tableSales}");
     final RegExp billHead = RegExp(r'-([A-Z])-$');
-    final Set<String> letters = <String>{
-      for (final Map<String, Object?> row in rows)
-        if (billHead.firstMatch(row['head'] as String? ?? '') case final RegExpMatch match) match.group(1)!,
-    };
+    final Set<String> letters = <String>{for (final Map<String, Object?> row in rows) if (billHead.firstMatch(row['head'] as String? ?? '') case final RegExpMatch match) match.group(1)!};
     if (!isConfigured || await _session() == null) return letters;
     try {
       for (final CloudDevice device in await readDevices()) {
@@ -159,10 +149,7 @@ class CloudRepository {
           for (int start = 0; start < rows.length; start += batchSize) {
             final Batch batch = txn.batch();
             for (final Map<String, dynamic> row in rows.skip(start).take(batchSize)) {
-              batch.insert(table, <String, Object?>{
-                for (final MapEntry<String, dynamic> entry in row.entries)
-                  if (known.contains(entry.key)) entry.key: _sqlValue(entry.value),
-              }, conflictAlgorithm: ConflictAlgorithm.replace);
+              batch.insert(table, <String, Object?>{for (final MapEntry<String, dynamic> entry in row.entries) if (known.contains(entry.key)) entry.key: _sqlValue(entry.value)}, conflictAlgorithm: ConflictAlgorithm.replace);
             }
             await batch.commit(noResult: true);
           }
@@ -185,16 +172,7 @@ class CloudRepository {
   Future<SyncResult> _sync(String deviceName) async {
     final SupabaseSession session = await _freshSession();
     if (await _readAccount(session)) return const SyncResult(isRevoked: false, isSuspended: true, pulled: 0, pushed: 0);
-    await _supabase.upsert(
-      anonKey: anonKey,
-      conflict: 'shop_id,id',
-      rows: <Map<String, dynamic>>[
-        <String, dynamic>{'id': deviceId, 'last_seen': DateTime.now().toUtc().toIso8601String(), 'name': deviceName},
-      ],
-      session: session,
-      table: 'devices',
-      url: url,
-    );
+    await _supabase.upsert(anonKey: anonKey, conflict: 'shop_id,id', rows: <Map<String, dynamic>>[<String, dynamic>{'id': deviceId, 'last_seen': DateTime.now().toUtc().toIso8601String(), 'name': deviceName}], session: session, table: 'devices', url: url);
     final List<Map<String, dynamic>> devices = await _supabase.select(anonKey: anonKey, path: 'devices?select=*&id=eq.$deviceId', session: session, url: url);
     final bool isRevoked = devices.isNotEmpty && (devices.first['revoked'] == true || devices.first['admin_locked'] == true);
     await _preferences.setBool(PreferencesSource.keyDeviceRevoked, isRevoked);
@@ -249,13 +227,7 @@ class CloudRepository {
       final List<Map<String, Object?>> queued = await db.query(SyncSchema.tableOutbox, limit: batchSize, orderBy: SyncSchema.columnSeq);
       if (queued.isEmpty) return pushed;
       final Map<String, Map<String, Map<String, Object?>>> rowsByTable = await _readQueuedRows(db, queued);
-      final List<Map<String, dynamic>> records = <Map<String, dynamic>>[
-        for (final Map<String, Object?> entry in queued)
-          if (rowsByTable[entry[SyncSchema.columnTableName]]?[entry[SyncSchema.columnRowId]] case final Map<String, Object?> row)
-            _record(entry[SyncSchema.columnTableName] as String, entry[SyncSchema.columnRowId] as String, Map<String, dynamic>.of(row), false)
-          else
-            _record(entry[SyncSchema.columnTableName] as String, entry[SyncSchema.columnRowId] as String, <String, dynamic>{}, true),
-      ];
+      final List<Map<String, dynamic>> records = <Map<String, dynamic>>[for (final Map<String, Object?> entry in queued) if (rowsByTable[entry[SyncSchema.columnTableName]]?[entry[SyncSchema.columnRowId]] case final Map<String, Object?> row) _record(entry[SyncSchema.columnTableName] as String, entry[SyncSchema.columnRowId] as String, Map<String, dynamic>.of(row), false) else _record(entry[SyncSchema.columnTableName] as String, entry[SyncSchema.columnRowId] as String, <String, dynamic>{}, true)];
       await _supabase.upsert(anonKey: anonKey, conflict: 'shop_id,table_name,id', rows: records, session: session, table: 'records', url: url);
       final Batch batch = db.batch();
       for (final Map<String, Object?> entry in queued) {
@@ -272,28 +244,15 @@ class CloudRepository {
       if (entry[SyncSchema.columnOp] == SyncSchema.opDelete) continue;
       idsByTable.putIfAbsent(entry[SyncSchema.columnTableName] as String, () => <String>[]).add(entry[SyncSchema.columnRowId] as String);
     }
-    return <String, Map<String, Map<String, Object?>>>{
-      for (final MapEntry<String, List<String>> group in idsByTable.entries)
-        group.key: <String, Map<String, Object?>>{
-          for (final Map<String, Object?> row in await db.query(group.key, where: '${DatabaseSchema.columnId} IN (${List<String>.filled(group.value.length, '?').join(', ')})', whereArgs: group.value))
-            row[DatabaseSchema.columnId] as String: row,
-        },
-    };
+    return <String, Map<String, Map<String, Object?>>>{for (final MapEntry<String, List<String>> group in idsByTable.entries) group.key: <String, Map<String, Object?>>{for (final Map<String, Object?> row in await db.query(group.key, where: '${DatabaseSchema.columnId} IN (${List<String>.filled(group.value.length, '?').join(', ')})', whereArgs: group.value)) row[DatabaseSchema.columnId] as String: row}};
   }
 
   Future<int> _pull(SupabaseSession session) async {
     final Database db = await _source.open();
-    final Map<String, Set<String>> columns = <String, Set<String>>{
-      for (final String table in SyncSchema.allSyncedTables) table: (await db.rawQuery('PRAGMA table_info($table)')).map((Map<String, Object?> row) => row['name'] as String).toSet(),
-    };
+    final Map<String, Set<String>> columns = <String, Set<String>>{for (final String table in SyncSchema.allSyncedTables) table: (await db.rawQuery('PRAGMA table_info($table)')).map((Map<String, Object?> row) => row['name'] as String).toSet()};
     int pulled = 0;
     while (true) {
-      final List<Map<String, dynamic>> rows = await _supabase.select(
-        anonKey: anonKey,
-        path: 'records?select=table_name,id,payload,deleted,updated_at&device_id=neq.$deviceId${_cursorFilter()}&order=updated_at.asc,table_name.asc,id.asc&limit=$batchSize',
-        session: session,
-        url: url,
-      );
+      final List<Map<String, dynamic>> rows = await _supabase.select(anonKey: anonKey, path: 'records?select=table_name,id,payload,deleted,updated_at&device_id=neq.$deviceId${_cursorFilter()}&order=updated_at.asc,table_name.asc,id.asc&limit=$batchSize', session: session, url: url);
       if (rows.isEmpty) return pulled;
       await db.execute('PRAGMA foreign_keys = OFF');
       try {
@@ -345,27 +304,14 @@ class CloudRepository {
       return;
     }
     if (table == DatabaseSchema.tableSales) {
-      final List<Map<String, Object?>> clash = await txn.query(
-        DatabaseSchema.tableSales,
-        columns: <String>[DatabaseSchema.columnId],
-        limit: 1,
-        where: '${DatabaseSchema.columnNumber} = ? AND ${DatabaseSchema.columnId} != ?',
-        whereArgs: <Object>[payload[DatabaseSchema.columnNumber] as String? ?? '', id],
-      );
+      final List<Map<String, Object?>> clash = await txn.query(DatabaseSchema.tableSales, columns: <String>[DatabaseSchema.columnId], limit: 1, where: '${DatabaseSchema.columnNumber} = ? AND ${DatabaseSchema.columnId} != ?', whereArgs: <Object>[payload[DatabaseSchema.columnNumber] as String? ?? '', id]);
       if (clash.isNotEmpty) {
         _hasNumberClash = true;
-        await txn.insert(table, <String, Object?>{
-          for (final MapEntry<String, dynamic> entry in payload.entries)
-            if (known.contains(entry.key)) entry.key: _sqlValue(entry.value),
-          DatabaseSchema.columnNumber: '${payload[DatabaseSchema.columnNumber]}-${id.length > clashSuffixLength ? id.substring(0, clashSuffixLength) : id}'.toUpperCase(),
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(table, <String, Object?>{for (final MapEntry<String, dynamic> entry in payload.entries) if (known.contains(entry.key)) entry.key: _sqlValue(entry.value), DatabaseSchema.columnNumber: '${payload[DatabaseSchema.columnNumber]}-${id.length > clashSuffixLength ? id.substring(0, clashSuffixLength) : id}'.toUpperCase()}, conflictAlgorithm: ConflictAlgorithm.replace);
         return;
       }
     }
-    await txn.insert(table, <String, Object?>{
-      for (final MapEntry<String, dynamic> entry in payload.entries)
-        if (known.contains(entry.key)) entry.key: _sqlValue(entry.value),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await txn.insert(table, <String, Object?>{for (final MapEntry<String, dynamic> entry in payload.entries) if (known.contains(entry.key)) entry.key: _sqlValue(entry.value)}, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Object? _sqlValue(Object? value) => switch (value) {

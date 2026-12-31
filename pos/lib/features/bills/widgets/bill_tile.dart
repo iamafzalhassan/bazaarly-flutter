@@ -30,10 +30,7 @@ class BillTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider, width: isSelected ? AppSpacing.borderFocus : AppSpacing.hairline),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider, width: isSelected ? AppSpacing.borderFocus : AppSpacing.hairline), borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Row(
           children: <Widget>[
@@ -42,19 +39,9 @@ class BillTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(
-                    _isReturn ? '${summary.number}  ·  RETURN' : summary.number,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.listPrimary.copyWith(color: _isReturn ? AppColors.danger : AppColors.textPrimary),
-                  ),
+                  Text(_isReturn ? '${summary.number}  ·  RETURN' : summary.number, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary.copyWith(color: _isReturn ? AppColors.danger : AppColors.textPrimary)),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    summary.customerName.isEmpty ? _dateFormat.format(summary.createdAt).toUpperCase() : '${_dateFormat.format(summary.createdAt).toUpperCase()}  ·  ${summary.customerName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.listSecondary,
-                  ),
+                  Text(summary.customerName.isEmpty ? _dateFormat.format(summary.createdAt).toUpperCase() : '${_dateFormat.format(summary.createdAt).toUpperCase()}  ·  ${summary.customerName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
                 ],
               ),
             ),

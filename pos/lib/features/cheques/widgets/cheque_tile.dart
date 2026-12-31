@@ -25,31 +25,17 @@ class ChequeTile extends StatelessWidget {
     ChequeStatus.holding => FilledButton(onPressed: isBusy ? null : () => onStatus(ChequeStatus.deposited), child: const Text('Deposited', maxLines: 1)),
     ChequeStatus.deposited => Row(
       children: <Widget>[
-        Expanded(
-          child: OutlinedButton(onPressed: isBusy ? null : () => onStatus(ChequeStatus.bounced), style: AppTheme.dangerButton, child: const Text('Bounced', maxLines: 1)),
-        ),
+        Expanded(child: OutlinedButton(onPressed: isBusy ? null : () => onStatus(ChequeStatus.bounced), style: AppTheme.dangerButton, child: const Text('Bounced', maxLines: 1))),
         const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: FilledButton(onPressed: isBusy ? null : () => onStatus(ChequeStatus.cleared), child: const Text('Cleared', maxLines: 1)),
-        ),
+        Expanded(child: FilledButton(onPressed: isBusy ? null : () => onStatus(ChequeStatus.cleared), child: const Text('Cleared', maxLines: 1))),
       ],
     ),
-    ChequeStatus.cleared || ChequeStatus.bounced => Text(
-      cheque.status.label.toUpperCase(),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTextStyles.overline.copyWith(color: cheque.status == ChequeStatus.bounced ? AppColors.danger : AppColors.success),
-      textAlign: TextAlign.end,
-    ),
+    ChequeStatus.cleared || ChequeStatus.bounced => Text(cheque.status.label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline.copyWith(color: cheque.status == ChequeStatus.bounced ? AppColors.danger : AppColors.success), textAlign: TextAlign.end),
   };
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      border: Border.all(color: isDue ? AppColors.warning : AppColors.divider, width: isDue ? AppSpacing.borderFocus : AppSpacing.hairline),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-      color: AppColors.surfaceCard,
-    ),
+    decoration: BoxDecoration(border: Border.all(color: isDue ? AppColors.warning : AppColors.divider, width: isDue ? AppSpacing.borderFocus : AppSpacing.hairline), borderRadius: BorderRadius.circular(AppSpacing.radiusCard), color: AppColors.surfaceCard),
     padding: const EdgeInsets.all(AppSpacing.cardPadding),
     child: Row(
       children: <Widget>[
@@ -61,12 +47,7 @@ class ChequeTile extends StatelessWidget {
             children: <Widget>[
               Text(_dateFormat.format(cheque.chequeDate).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                isDue ? 'DEPOSIT NOW' : 'CHEQUE DATE',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: isDue ? AppTextStyles.overline.copyWith(color: AppColors.warning) : AppTextStyles.overline,
-              ),
+              Text(isDue ? 'DEPOSIT NOW' : 'CHEQUE DATE', maxLines: 1, overflow: TextOverflow.ellipsis, style: isDue ? AppTextStyles.overline.copyWith(color: AppColors.warning) : AppTextStyles.overline),
             ],
           ),
         ),

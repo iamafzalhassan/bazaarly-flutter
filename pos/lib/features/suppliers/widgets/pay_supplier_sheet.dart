@@ -78,8 +78,7 @@ class _PaySupplierSheetState extends State<PaySupplierSheet> {
     setState(() => _isSaving = false);
   }
 
-  Widget _textField(TextEditingController controller, String label) =>
-      AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
+  Widget _textField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
 
   @override
   void dispose() {
@@ -99,31 +98,9 @@ class _PaySupplierSheetState extends State<PaySupplierSheet> {
         if (!widget.isBill) const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _amountController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: widget.isBill ? 'Amount You Owe' : 'Amount Paid',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _amountController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: widget.isBill ? 'Amount You Owe' : 'Amount Paid', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _isCheque
-                  ? _textField(_chequeNumberController, 'Cheque Number')
-                  : AppTextField(
-                      controller: _referenceController,
-                      inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                      label: widget.isBill ? 'What For, like Invoice Number' : 'Reference (Optional)',
-                      textCapitalization: TextCapitalization.characters,
-                      textInputAction: TextInputAction.done,
-                    ),
-            ),
+            Expanded(child: _isCheque ? _textField(_chequeNumberController, 'Cheque Number') : AppTextField(controller: _referenceController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: widget.isBill ? 'What For, like Invoice Number' : 'Reference (Optional)', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done)),
           ],
         ),
         if (_isCheque) const SizedBox(height: AppSpacing.md),
@@ -132,13 +109,7 @@ class _PaySupplierSheetState extends State<PaySupplierSheet> {
             children: <Widget>[
               Expanded(child: _textField(_bankController, 'Your Bank')),
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton),
-                  label: Text(_dateFormat.format(_chequeDate).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  onPressed: () => unawaited(_pickDate()),
-                ),
-              ),
+              Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton), label: Text(_dateFormat.format(_chequeDate).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_pickDate()))),
             ],
           ),
         const SizedBox(height: AppSpacing.lg),

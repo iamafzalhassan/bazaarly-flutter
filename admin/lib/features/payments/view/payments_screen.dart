@@ -48,12 +48,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
               children: <Widget>[
                 Text(shopName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
                 const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  '${payment.months} ${payment.months == 1 ? 'MONTH' : 'MONTHS'}  ·  ${payment.method}  ·  PAID TO ${_dateFormat.format(payment.paidUntil).toUpperCase()}${payment.note.isEmpty ? '' : '  ·  ${payment.note}'}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.listSecondary,
-                ),
+                Text('${payment.months} ${payment.months == 1 ? 'MONTH' : 'MONTHS'}  ·  ${payment.method}  ·  PAID TO ${_dateFormat.format(payment.paidUntil).toUpperCase()}${payment.note.isEmpty ? '' : '  ·  ${payment.note}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
               ],
             ),
           ),
@@ -83,16 +78,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
             ],
           ),
         ),
-        Expanded(
-          child: visible.isEmpty
-              ? const EmptyState(icon: Icons.payments_outlined, message: 'Record a payment from a shop on the Shops screen.', title: 'No payments in this period')
-              : ListView.separated(
-                  itemBuilder: (BuildContext context, int index) => _row(visible[index], shopsById[visible[index].shopId]?.displayName ?? 'REMOVED SHOP'),
-                  itemCount: visible.length,
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                  separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider),
-                ),
-        ),
+        Expanded(child: visible.isEmpty ? const EmptyState(icon: Icons.payments_outlined, message: 'Record a payment from a shop on the Shops screen.', title: 'No payments in this period') : ListView.separated(itemBuilder: (BuildContext context, int index) => _row(visible[index], shopsById[visible[index].shopId]?.displayName ?? 'REMOVED SHOP'), itemCount: visible.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider))),
       ],
     );
   }
@@ -109,11 +95,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
           title: 'Payments',
           trailing: SizedBox(
             width: AppSpacing.actionButtonWidth,
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.download_outlined, size: AppSpacing.iconButton),
-              label: const Text('Export CSV', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: visible.isEmpty ? null : () => ref.read(paymentsControllerProvider.notifier).exportPayments(visible, shopsById, _period.label),
-            ),
+            child: OutlinedButton.icon(icon: const Icon(Icons.download_outlined, size: AppSpacing.iconButton), label: const Text('Export CSV', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: visible.isEmpty ? null : () => ref.read(paymentsControllerProvider.notifier).exportPayments(visible, shopsById, _period.label)),
           ),
         ),
         Padding(
@@ -126,15 +108,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
             ),
           ),
         ),
-        Expanded(
-          child: ref
-              .watch(paymentsProvider(_period))
-              .when(
-                data: (List<ShopPayment> payments) => _body(payments, shopsById),
-                error: (Object error, StackTrace stackTrace) => EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'Payments could not be loaded'),
-                loading: () => const Center(child: AppLoader()),
-              ),
-        ),
+        Expanded(child: ref.watch(paymentsProvider(_period)).when(data: (List<ShopPayment> payments) => _body(payments, shopsById), error: (Object error, StackTrace stackTrace) => EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'Payments could not be loaded'), loading: () => const Center(child: AppLoader()))),
       ],
     );
   }

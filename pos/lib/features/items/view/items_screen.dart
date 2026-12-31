@@ -67,18 +67,11 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   });
 
   Future<void> _share(List<CatalogueEntry> visible) async {
-    final bool isOpened = _filter == ItemFilter.lowStock
-        ? await ref.read(itemsControllerProvider.notifier).shareReorderList(visible)
-        : await ref.read(itemsControllerProvider.notifier).sharePriceList(visible.map((CatalogueEntry entry) => entry.item).toList(), isWholesale: ref.read(counterControllerProvider).tier == PriceTier.wholesale);
+    final bool isOpened = _filter == ItemFilter.lowStock ? await ref.read(itemsControllerProvider.notifier).shareReorderList(visible) : await ref.read(itemsControllerProvider.notifier).sharePriceList(visible.map((CatalogueEntry entry) => entry.item).toList(), isWholesale: ref.read(counterControllerProvider).tier == PriceTier.wholesale);
     if (!isOpened && mounted) context.showErrorSnackBar('WhatsApp could not be opened on this tablet.');
   }
 
-  Future<void> _changePrices(List<Item> items) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => BulkPriceSheet(itemCount: items.length, onApply: (int basisPoints) => _applyPrices(items, basisPoints)),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _changePrices(List<Item> items) => showModalBottomSheet<void>(builder: (BuildContext context) => BulkPriceSheet(itemCount: items.length, onApply: (int basisPoints) => _applyPrices(items, basisPoints)), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _applyPrices(List<Item> items, int basisPoints) async {
     try {
@@ -114,30 +107,18 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           title: 'Items',
           trailing: SizedBox(
             width: AppSpacing.actionButtonWidth,
-            child: FilledButton.icon(
-              icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-              label: const Text('New Item', maxLines: 1),
-              onPressed: _startNew,
-            ),
+            child: FilledButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('New Item', maxLines: 1), onPressed: _startNew),
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-          child: AppTextField(
-            controller: _searchController,
-            inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-            label: 'Search by Name or Code',
-            textCapitalization: TextCapitalization.characters,
-            textInputAction: TextInputAction.search,
-          ),
+          child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search by Name or Code', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
           child: SegmentedChoice<ItemFilter>(labelOf: (ItemFilter filter) => filter.label, onSelected: (ItemFilter filter) => setState(() => _filter = filter), options: ItemFilter.values, selected: _filter),
         ),
-        Expanded(
-          child: ValueListenableBuilder<TextEditingValue>(builder: (BuildContext context, TextEditingValue search, Widget? child) => _results(entries, search.text), valueListenable: _searchController),
-        ),
+        Expanded(child: ValueListenableBuilder<TextEditingValue>(builder: (BuildContext context, TextEditingValue search, Widget? child) => _results(entries, search.text), valueListenable: _searchController)),
       ],
     ),
   );
@@ -145,20 +126,10 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   Widget _results(List<CatalogueEntry> entries, String query) {
     final List<CatalogueEntry> visible = entries.where((CatalogueEntry entry) => _filter.accepts(entry) && entry.item.matches(query)).toList();
     if (visible.isEmpty) {
-      return EmptyState(
-        icon: entries.isEmpty ? Icons.inventory_2_outlined : Icons.search_off_outlined,
-        message: entries.isEmpty ? 'Add the things you sell, with their units and prices.' : 'Nothing matches that search.',
-        title: entries.isEmpty ? 'No items yet' : 'No matching items',
-      );
+      return EmptyState(icon: entries.isEmpty ? Icons.inventory_2_outlined : Icons.search_off_outlined, message: entries.isEmpty ? 'Add the things you sell, with their units and prices.' : 'Nothing matches that search.', title: entries.isEmpty ? 'No items yet' : 'No matching items');
     }
     final List<ItemRow> rows = ItemRow.build(visible);
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) => index == 0 ? _listActions(visible) : _row(rows[index - 1]),
-      itemCount: rows.length + 1,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => index == 0 ? _listActions(visible) : _row(rows[index - 1]), itemCount: rows.length + 1, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm));
   }
 
   Widget _listActions(List<CatalogueEntry> visible) => Column(
@@ -166,53 +137,22 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     children: <Widget>[
       Row(
         children: <Widget>[
-          Expanded(
-            child: TextButton.icon(
-              icon: const Icon(Icons.percent, size: AppSpacing.iconButton),
-              label: Text('Prices of These ${visible.length}', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_changePrices(visible.map((CatalogueEntry entry) => entry.item).toList())),
-            ),
-          ),
-          Expanded(
-            child: TextButton.icon(
-              icon: const Icon(Icons.share_outlined, size: AppSpacing.iconButton),
-              label: Text(_filter == ItemFilter.lowStock ? 'Share Order List' : 'Share Price List', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_share(visible)),
-            ),
-          ),
+          Expanded(child: TextButton.icon(icon: const Icon(Icons.percent, size: AppSpacing.iconButton), label: Text('Prices of These ${visible.length}', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_changePrices(visible.map((CatalogueEntry entry) => entry.item).toList())))),
+          Expanded(child: TextButton.icon(icon: const Icon(Icons.share_outlined, size: AppSpacing.iconButton), label: Text(_filter == ItemFilter.lowStock ? 'Share Order List' : 'Share Price List', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_share(visible)))),
         ],
       ),
       Row(
         children: <Widget>[
-          Expanded(
-            child: TextButton.icon(
-              icon: const Icon(Icons.qr_code_2_outlined, size: AppSpacing.iconButton),
-              label: Text('Labels for These ${visible.length}', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_printLabels(visible.map((CatalogueEntry entry) => entry.item).toList())),
-            ),
-          ),
-          Expanded(
-            child: TextButton.icon(
-              icon: const Icon(Icons.fact_check_outlined, size: AppSpacing.iconButton),
-              label: Text('Count These ${visible.where((CatalogueEntry entry) => !entry.item.isArchived).length}', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: visible.any((CatalogueEntry entry) => !entry.item.isArchived) ? () => unawaited(_stockTake(visible)) : null,
-            ),
-          ),
+          Expanded(child: TextButton.icon(icon: const Icon(Icons.qr_code_2_outlined, size: AppSpacing.iconButton), label: Text('Labels for These ${visible.length}', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_printLabels(visible.map((CatalogueEntry entry) => entry.item).toList())))),
+          Expanded(child: TextButton.icon(icon: const Icon(Icons.fact_check_outlined, size: AppSpacing.iconButton), label: Text('Count These ${visible.where((CatalogueEntry entry) => !entry.item.isArchived).length}', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: visible.any((CatalogueEntry entry) => !entry.item.isArchived) ? () => unawaited(_stockTake(visible)) : null)),
         ],
       ),
     ],
   );
 
-  Future<void> _stockTake(List<CatalogueEntry> visible) =>
-      Navigator.of(context)
-          .push<void>(MaterialPageRoute<void>(builder: (BuildContext context) => StockTakeScreen(itemIds: visible.where((CatalogueEntry entry) => !entry.item.isArchived).map((CatalogueEntry entry) => entry.item.id).toList())));
+  Future<void> _stockTake(List<CatalogueEntry> visible) => Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (BuildContext context) => StockTakeScreen(itemIds: visible.where((CatalogueEntry entry) => !entry.item.isArchived).map((CatalogueEntry entry) => entry.item.id).toList())));
 
-  Future<void> _printLabels(List<Item> items) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => LabelSheet(items: items),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _printLabels(List<Item> items) => showModalBottomSheet<void>(builder: (BuildContext context) => LabelSheet(items: items), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Widget _row(ItemRow row) {
     final CatalogueEntry? entry = row.entry;
@@ -232,9 +172,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       children: <Widget>[
         const Icon(Icons.layers_outlined, color: AppColors.textSecondary, size: AppSpacing.iconInline),
         const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: Text(row.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
-        ),
+        Expanded(child: Text(row.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)),
         const SizedBox(width: AppSpacing.sm),
         ItemTag(label: '${row.variantCount} VARIANTS'),
       ],
@@ -246,40 +184,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     final bool isVatRegistered = profile.taxMode == TaxMode.vat;
     final String? draftId = _draftId;
     if (draftId != null) {
-      return ItemEditor(
-        key: ValueKey<String>('new-$draftId'),
-        allowsDecimal: profile.allowsDecimalQuantity,
-        isVatRegistered: isVatRegistered,
-        itemId: draftId,
-        itemsByCode: _codeIndex(entries),
-        onCancel: _close,
-        onSave: _save,
-        template: _template,
-      );
+      return ItemEditor(key: ValueKey<String>('new-$draftId'), allowsDecimal: profile.allowsDecimalQuantity, isVatRegistered: isVatRegistered, itemId: draftId, itemsByCode: _codeIndex(entries), onCancel: _close, onSave: _save, template: _template);
     }
     final CatalogueEntry? selected = entries.where((CatalogueEntry entry) => entry.item.id == _selectedId).firstOrNull;
     if (selected == null) return const EmptyState(icon: Icons.touch_app_outlined, message: 'Pick an item on the left to change its prices, or add a new one.', title: 'No item selected');
-    return ItemEditor(
-      key: ValueKey<String>(selected.item.id),
-      allowsDecimal: profile.allowsDecimalQuantity,
-      entry: selected,
-      isVatRegistered: isVatRegistered,
-      itemId: selected.item.id,
-      itemsByCode: _codeIndex(entries),
-      onCancel: _close,
-      onMakeVariant: () => unawaited(_startVariant(selected.item)),
-      onSave: _save,
-      variantCount: CatalogueEntry.variantsOf(entries, selected.item).length,
-    );
+    return ItemEditor(key: ValueKey<String>(selected.item.id), allowsDecimal: profile.allowsDecimalQuantity, entry: selected, isVatRegistered: isVatRegistered, itemId: selected.item.id, itemsByCode: _codeIndex(entries), onCancel: _close, onMakeVariant: () => unawaited(_startVariant(selected.item)), onSave: _save, variantCount: CatalogueEntry.variantsOf(entries, selected.item).length);
   }
 
   Map<String, Item> _codeIndex(List<CatalogueEntry> entries) {
     if (identical(entries, _indexedEntries)) return _itemsByCode;
     _indexedEntries = entries;
-    return _itemsByCode = <String, Item>{
-      for (final CatalogueEntry entry in entries)
-        if (entry.item.code.isNotEmpty) entry.item.code: entry.item,
-    };
+    return _itemsByCode = <String, Item>{for (final CatalogueEntry entry in entries) if (entry.item.code.isNotEmpty) entry.item.code: entry.item};
   }
 
   Future<void> _startVariant(Item item) async {
@@ -314,11 +229,5 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(itemsControllerProvider)
-      .when(
-        data: _layout,
-        error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The item list could not be read from this tablet.', title: 'Something went wrong'),
-        loading: () => const Center(child: AppLoader()),
-      );
+  Widget build(BuildContext context) => ref.watch(itemsControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The item list could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()));
 }

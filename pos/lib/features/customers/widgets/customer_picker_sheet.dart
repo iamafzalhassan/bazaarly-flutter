@@ -54,18 +54,9 @@ class _CustomerPickerSheetState extends ConsumerState<CustomerPickerSheet> {
   Widget _list(List<CustomerAccount> accounts) {
     final List<CustomerAccount> visible = accounts.where((CustomerAccount account) => !account.customer.isArchived && account.customer.matches(_searchController.text)).toList();
     if (visible.isEmpty) {
-      return EmptyState(
-        icon: Icons.person_search_outlined,
-        message: accounts.isEmpty ? 'Add the shops and people who buy from you regularly.' : 'Nobody matches that search.',
-        title: accounts.isEmpty ? 'No customers yet' : 'No matching customers',
-      );
+      return EmptyState(icon: Icons.person_search_outlined, message: accounts.isEmpty ? 'Add the shops and people who buy from you regularly.' : 'Nobody matches that search.', title: accounts.isEmpty ? 'No customers yet' : 'No matching customers');
     }
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) => AccountTile(account: visible[index], isSelected: visible[index].customer.id == widget.selectedId, onTap: () => _pick(visible[index])),
-      itemCount: visible.length,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => AccountTile(account: visible[index], isSelected: visible[index].customer.id == widget.selectedId, onTap: () => _pick(visible[index])), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm));
   }
 
   Widget _picker() => Column(
@@ -73,38 +64,18 @@ class _CustomerPickerSheetState extends ConsumerState<CustomerPickerSheet> {
     children: <Widget>[
       Row(
         children: <Widget>[
-          Expanded(
-            child: AppTextField(
-              autofocus: true,
-              controller: _searchController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Search by Name or Phone',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-            ),
-          ),
+          Expanded(child: AppTextField(autofocus: true, controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search by Name or Phone', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search)),
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             width: AppSpacing.actionButtonWidth,
-            child: FilledButton.icon(
-              icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-              label: const Text('New', maxLines: 1),
-              onPressed: _startNew,
-            ),
+            child: FilledButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('New', maxLines: 1), onPressed: _startNew),
           ),
         ],
       ),
       const SizedBox(height: AppSpacing.md),
       SizedBox(
         height: AppSpacing.pickerListHeight,
-        child: ref
-            .watch(customersControllerProvider)
-            .when(
-              data: _list,
-              error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Customers could not be read from this tablet.', title: 'Something went wrong'),
-              loading: () => const Center(child: AppLoader()),
-            ),
+        child: ref.watch(customersControllerProvider).when(data: _list, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Customers could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader())),
       ),
       if (widget.selectedId != null) const SizedBox(height: AppSpacing.md),
       if (widget.selectedId != null) OutlinedButton(onPressed: () => _pick(null), child: const Text('Remove Customer from Bill', maxLines: 1)),

@@ -66,20 +66,9 @@ class _BulkPriceSheetState extends State<BulkPriceSheet> {
       children: <Widget>[
         SegmentedChoice<bool>(labelOf: (bool isRaise) => isRaise ? 'Raise' : 'Lower', onSelected: (bool value) => setState(() => _isRaise = value), options: const <bool>[true, false], selected: _isRaise),
         const SizedBox(height: AppSpacing.md),
-        AppTextField(
-          autofocus: true,
-          controller: _percentController,
-          inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          label: 'By What Percent',
-          onChanged: _refresh,
-          onSubmitted: (String _) => unawaited(_apply()),
-          textInputAction: TextInputAction.done,
-        ),
+        AppTextField(autofocus: true, controller: _percentController, inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'By What Percent', onChanged: _refresh, onSubmitted: (String _) => unawaited(_apply()), textInputAction: TextInputAction.done),
         const SizedBox(height: AppSpacing.sm),
-        _isTooLow
-            ? const Text('Prices cannot be lowered by 100% or more.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint)
-            : const Text('Retail, wholesale and lowest prices of every unit change, rounded to the nearest rupee. Cost prices stay the same.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
+        _isTooLow ? const Text('Prices cannot be lowered by 100% or more.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint) : const Text('Retail, wholesale and lowest prices of every unit change, rounded to the nearest rupee. Cost prices stay the same.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.lg),
         SheetActions(
           primary: FilledButton(

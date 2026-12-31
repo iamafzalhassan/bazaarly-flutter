@@ -11,12 +11,7 @@ import '../../../core/widgets/pin_boxes.dart';
 import '../../../core/widgets/sheet_frame.dart';
 
 Future<bool> requestManagerApproval(BuildContext context, String reason) async {
-  final bool? isApproved = await showModalBottomSheet<bool>(
-    builder: (BuildContext context) => ManagerApprovalSheet(reason: reason),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  final bool? isApproved = await showModalBottomSheet<bool>(builder: (BuildContext context) => ManagerApprovalSheet(reason: reason), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
   return isApproved ?? false;
 }
 
@@ -71,9 +66,7 @@ class _ManagerApprovalSheetState extends ConsumerState<ManagerApprovalSheet> {
       children: <Widget>[
         Text(widget.reason, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.lg),
-        Center(
-          child: PinBoxes(autofocus: true, controller: _controller, enabled: !_isChecking, hasError: _hasError, onChanged: _clearError, onCompleted: (String pin) => unawaited(_check(pin))),
-        ),
+        Center(child: PinBoxes(autofocus: true, controller: _controller, enabled: !_isChecking, hasError: _hasError, onChanged: _clearError, onCompleted: (String pin) => unawaited(_check(pin)))),
         if (_isChecking) const SizedBox(height: AppSpacing.md),
         if (_isChecking) const Center(child: AppLoader()),
         if (_lockSeconds > 0) const SizedBox(height: AppSpacing.md),

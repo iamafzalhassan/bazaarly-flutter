@@ -16,20 +16,7 @@ import '../../../printing/print_outcome.dart';
 import 'quotes_providers.dart';
 
 class QuotesController extends AsyncNotifier<List<Quote>> {
-  static Sale asSale(Quote quote, ShopProfile profile) => Sale(
-    discountCents: 0,
-    subtotalCents: quote.totalCents,
-    totalCents: quote.totalCents,
-    vatCents: profile.taxMode == TaxMode.vat ? Sale.vatOf(lines: quote.lines, subtotalCents: quote.totalCents, totalCents: quote.totalCents) : 0,
-    id: quote.id,
-    number: quote.number,
-    lines: quote.lines,
-    tenders: const <Tender>[],
-    customer: quote.customer,
-    createdAt: quote.createdAt,
-    tier: quote.tier,
-    kind: SaleKind.sale,
-  );
+  static Sale asSale(Quote quote, ShopProfile profile) => Sale(discountCents: 0, subtotalCents: quote.totalCents, totalCents: quote.totalCents, vatCents: profile.taxMode == TaxMode.vat ? Sale.vatOf(lines: quote.lines, subtotalCents: quote.totalCents, totalCents: quote.totalCents) : 0, id: quote.id, number: quote.number, lines: quote.lines, tenders: const <Tender>[], customer: quote.customer, createdAt: quote.createdAt, tier: quote.tier, kind: SaleKind.sale);
 
   Future<Quote> create({required String label, required List<CartLine> lines, Customer? customer, required int validDays, required PriceTier tier}) async {
     final Quote quote = await ref.read(quotesRepositoryProvider).create(label: label, lines: lines, customer: customer, validDays: validDays, tier: tier);

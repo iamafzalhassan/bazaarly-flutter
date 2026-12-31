@@ -38,14 +38,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   });
 
   Future<void> _signOut() async {
-    final bool isConfirmed = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Stay Signed In',
-      confirmLabel: 'Sign Out',
-      isDanger: true,
-      message: 'You will need the admin email and password to come back.',
-      title: 'Sign out of Bazaarly Admin?',
-    );
+    final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Stay Signed In', confirmLabel: 'Sign Out', isDanger: true, message: 'You will need the admin email and password to come back.', title: 'Sign out of Bazaarly Admin?');
     if (isConfirmed) await ref.read(authControllerProvider.notifier).signOut();
   }
 

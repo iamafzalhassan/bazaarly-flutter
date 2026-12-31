@@ -87,9 +87,7 @@ final Provider<AuthRepository> authRepositoryProvider = Provider<AuthRepository>
 
 final Provider<ChequesRepository> chequesRepositoryProvider = Provider<ChequesRepository>((Ref ref) => ChequesRepository(ref.watch(sqfliteSourceProvider)));
 
-final Provider<CloudRepository> cloudRepositoryProvider = Provider<CloudRepository>(
-  (Ref ref) => CloudRepository(ref.watch(preferencesSourceProvider), ref.watch(secureStorageSourceProvider), ref.watch(sqfliteSourceProvider), ref.watch(supabaseSourceProvider)),
-);
+final Provider<CloudRepository> cloudRepositoryProvider = Provider<CloudRepository>((Ref ref) => CloudRepository(ref.watch(preferencesSourceProvider), ref.watch(secureStorageSourceProvider), ref.watch(sqfliteSourceProvider), ref.watch(supabaseSourceProvider)));
 
 final Provider<CustomersRepository> customersRepositoryProvider = Provider<CustomersRepository>((Ref ref) => CustomersRepository(ref.watch(sqfliteSourceProvider)));
 
@@ -127,9 +125,7 @@ final AsyncNotifierProvider<CustomersController, List<CustomerAccount>> customer
 
 final AsyncNotifierProvider<HeldBillsController, List<HeldBill>> heldBillsControllerProvider = AsyncNotifierProvider<HeldBillsController, List<HeldBill>>(HeldBillsController.new);
 
-final AutoDisposeFutureProviderFamily<List<LedgerEntry>, String> supplierLedgerProvider = FutureProvider.autoDispose.family<List<LedgerEntry>, String>(
-  (Ref ref, String supplierId) => ref.read(suppliersRepositoryProvider).readLedger(supplierId),
-);
+final AutoDisposeFutureProviderFamily<List<LedgerEntry>, String> supplierLedgerProvider = FutureProvider.autoDispose.family<List<LedgerEntry>, String>((Ref ref, String supplierId) => ref.read(suppliersRepositoryProvider).readLedger(supplierId));
 
 final AutoDisposeFutureProviderFamily<Map<String, int>, String> returnedProvider = FutureProvider.autoDispose.family<Map<String, int>, String>((Ref ref, String saleId) => ref.read(salesRepositoryProvider).returnedQuantities(saleId));
 

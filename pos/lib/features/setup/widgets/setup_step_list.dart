@@ -23,19 +23,10 @@ class SetupStepList extends StatelessWidget {
             decoration: BoxDecoration(color: isCurrent || isDone ? AppColors.primary : AppColors.surfaceField, shape: BoxShape.circle),
             height: AppSpacing.indexColumn,
             width: AppSpacing.indexColumn,
-            child: isDone
-                ? const Icon(Icons.check, color: AppColors.primaryOn, size: AppSpacing.iconHint)
-                : Text(
-                    '${index + 1}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.overline.copyWith(color: isCurrent ? AppColors.primaryOn : AppColors.textSecondary),
-                  ),
+            child: isDone ? const Icon(Icons.check, color: AppColors.primaryOn, size: AppSpacing.iconHint) : Text('${index + 1}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline.copyWith(color: isCurrent ? AppColors.primaryOn : AppColors.textSecondary)),
           ),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(titles[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: isCurrent ? AppTextStyles.listPrimary : AppTextStyles.listSecondary),
-          ),
+          Expanded(child: Text(titles[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: isCurrent ? AppTextStyles.listPrimary : AppTextStyles.listSecondary)),
         ],
       ),
     );

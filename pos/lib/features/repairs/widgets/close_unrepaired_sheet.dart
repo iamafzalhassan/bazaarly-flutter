@@ -67,23 +67,9 @@ class _CloseUnrepairedSheetState extends State<CloseUnrepairedSheet> {
     child: SheetFrame(
       title: 'Close ${widget.job.number} Without Repair',
       children: <Widget>[
-        SegmentedChoice<RepairStatus>(
-          labelOf: (RepairStatus status) => status == RepairStatus.cancelled ? 'Customer Cancelled' : 'Could Not Repair',
-          onSelected: (RepairStatus status) => setState(() => _status = status),
-          options: const <RepairStatus>[RepairStatus.cancelled, RepairStatus.returnedUnrepaired],
-          selected: _status,
-        ),
+        SegmentedChoice<RepairStatus>(labelOf: (RepairStatus status) => status == RepairStatus.cancelled ? 'Customer Cancelled' : 'Could Not Repair', onSelected: (RepairStatus status) => setState(() => _status = status), options: const <RepairStatus>[RepairStatus.cancelled, RepairStatus.returnedUnrepaired], selected: _status),
         const SizedBox(height: AppSpacing.md),
-        AppTextField(
-          controller: _keptController,
-          inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          label: 'Checking Charge to Keep (Optional)',
-          onChanged: _refresh,
-          prefixText: 'Rs. ',
-          selectAllOnFocus: true,
-          textInputAction: TextInputAction.done,
-        ),
+        AppTextField(controller: _keptController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Checking Charge to Keep (Optional)', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.done),
         const SizedBox(height: AppSpacing.sm),
         Text('$_outcome Any parts used go back into shop stock.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.lg),

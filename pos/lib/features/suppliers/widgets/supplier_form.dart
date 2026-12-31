@@ -70,42 +70,16 @@ class _SupplierFormState extends State<SupplierForm> {
         children: <Widget>[
           Expanded(
             flex: 2,
-            child: AppTextField(
-              autofocus: _isNew,
-              controller: _nameController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Supplier Name',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-            ),
+            child: AppTextField(autofocus: _isNew, controller: _nameController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Supplier Name', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
           ),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: AppTextField(
-              controller: _phoneController,
-              inputFormatters: const <TextInputFormatter>[SriLankaPhoneFormatter()],
-              keyboardType: TextInputType.phone,
-              label: 'Phone (Optional)',
-              onChanged: _refresh,
-              textInputAction: _isNew ? TextInputAction.next : TextInputAction.done,
-            ),
-          ),
+          Expanded(child: AppTextField(controller: _phoneController, inputFormatters: const <TextInputFormatter>[SriLankaPhoneFormatter()], keyboardType: TextInputType.phone, label: 'Phone (Optional)', onChanged: _refresh, textInputAction: _isNew ? TextInputAction.next : TextInputAction.done)),
         ],
       ),
       if (_hasPhoneError) const SizedBox(height: AppSpacing.sm),
       if (_hasPhoneError) const Text('The phone must be 10 digits starting with 0', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
       if (_isNew) const SizedBox(height: AppSpacing.md),
-      if (_isNew)
-        AppTextField(
-          controller: _openingController,
-          inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          label: 'You Already Owe Them (Optional)',
-          prefixText: 'Rs. ',
-          selectAllOnFocus: true,
-          textInputAction: TextInputAction.done,
-        ),
+      if (_isNew) AppTextField(controller: _openingController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'You Already Owe Them (Optional)', prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.done),
       const SizedBox(height: AppSpacing.lg),
       SheetActions(
         primary: FilledButton(

@@ -21,7 +21,6 @@ Claude runs these:
 
 ```bash
 flutter analyze
-dart format lib
 ```
 
 The developer runs these. Claude never does:
@@ -46,17 +45,19 @@ formatting or ordering change.
 - **Claude never runs or tests the app. The developer does all testing.**
   Do not run `flutter test`, `flutter run`, `flutter build`, `flutter drive`,
   `adb`, gradle, or an emulator, not to "verify", not to "check it works", not
-  once at the end. Claude runs `flutter analyze` and `dart format` only, and
+  once at the end. Claude runs `flutter analyze` only, and
   nothing else. Report what was changed and let the developer run it.
 - **No tests.** The project has no `test/` folder and no test files. Do not
   write unit, widget or integration tests, and do not add test packages.
-- **Avoid line breaks.** In code, keep a statement on one line wherever
-  `dart format` at `page_width: 240` allows. Never hand-join past 240, because
-  `dart format` splits it straight back. Never hand-split either: the tall
-  formatter ignores trailing commas and rejoins anything that fits, so a
-  trailing comma is not a way to force a break. If a construct genuinely needs
-  more room, raise `page_width`; do not fight the formatter line by line.
-  SQL queries live in `lib/data/queries/` (one `abstract final class XQueries`
+- **Never break a statement across lines.** Every statement, call, parameter
+  list, collection and string stays on one line, however long it gets. There is
+  no page width limit. Only widgets that hold other widgets open up, with one
+  property or child per line; a simple widget stays on one line. Function
+  bodies, `switch` cases and `..` calls that stand as their own statement keep
+  one item per line.
+- **Do not run `dart format`** or the IDE's reformat. It splits short widgets
+  whatever the width is. Indent with 2 spaces by hand.
+- SQL queries live in `lib/data/queries/` (one `abstract final class XQueries`
   per repository), one query per line on its declaration line, never split
   into adjacent pieces. That folder has its own `analysis_options.yaml` with a
   wide `page_width`, so the formatter never breaks a query. Repositories call
@@ -239,13 +240,11 @@ way to satisfy the tool in code.
 
 - Methods, getters, setters, and functions whose body is a single expression or
   `return` always use `=>` — including `build`.
-- Function literals use `=>` when their single expression fits on one line;
+- Function literals use `=>` when their body is a single expression;
   otherwise they keep a block body.
-- Multi-statement bodies stay expanded — `dart format` re-expands them anyway.
-- Introduce no line break that `dart format` would not require at 240 columns
-  (§9). Never hand-join past 240 — `dart format` splits it straight back. Never
-  hand-split either: the Dart 3.8 tall formatter ignores trailing commas and
-  rejoins anything that fits, so a trailing comma is not a way to force a break.
+- Multi-statement bodies stay expanded.
+- Never break a statement across lines, and do not run `dart format`. See the
+  hard constraint above.
 
 ## 6. Widget properties at call sites
 
@@ -319,7 +318,7 @@ parameters never changes a call site, so this is always safe to correct.
 
 ```yaml
 formatter:
-  page_width: 240
+  page_width: 100000
 
 linter:
   rules:

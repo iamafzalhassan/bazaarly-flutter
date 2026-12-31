@@ -17,15 +17,6 @@ extension ContextSnackBars on BuildContext {
   void _showSnackBar(String message, Color background, SnackBarAction? action) {
     ScaffoldMessenger.of(this)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          action: action,
-          backgroundColor: background,
-          behavior: SnackBarBehavior.fixed,
-          content: Text(message, maxLines: _maxLines, overflow: TextOverflow.ellipsis, style: AppTextStyles.snack),
-          duration: const Duration(seconds: _visibleSeconds),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding, vertical: AppSpacing.lg),
-        ),
-      );
+      ..showSnackBar(SnackBar(action: action, backgroundColor: background, behavior: SnackBarBehavior.fixed, content: Text(message, maxLines: _maxLines, overflow: TextOverflow.ellipsis, style: AppTextStyles.snack), duration: const Duration(seconds: _visibleSeconds), padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding, vertical: AppSpacing.lg)));
   }
 }

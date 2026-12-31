@@ -74,29 +74,11 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _amountController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Amount from the Drawer',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _amountController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Amount from the Drawer', onChanged: _refresh, prefixText: 'Rs. ', textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               flex: 2,
-              child: AppTextField(
-                controller: _noteController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: 'Note (Optional)',
-                onSubmitted: (String _) => unawaited(_save()),
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.done,
-              ),
+              child: AppTextField(controller: _noteController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Note (Optional)', onSubmitted: (String _) => unawaited(_save()), textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
             ),
           ],
         ),

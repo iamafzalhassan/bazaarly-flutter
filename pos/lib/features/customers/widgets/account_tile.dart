@@ -30,10 +30,7 @@ class AccountTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider, width: isSelected ? AppSpacing.borderFocus : AppSpacing.hairline),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider, width: isSelected ? AppSpacing.borderFocus : AppSpacing.hairline), borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Row(
           children: <Widget>[
@@ -55,23 +52,9 @@ class AccountTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(
-                    account.balanceCents.asLkr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.amount.copyWith(color: account.balanceCents > 0 ? AppColors.danger : AppColors.textPrimary),
-                  ),
+                  Text(account.balanceCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: account.balanceCents > 0 ? AppColors.danger : AppColors.textPrimary)),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    account.balanceCents > 0
-                        ? 'OWES'
-                        : account.balanceCents < 0
-                        ? 'ADVANCE'
-                        : 'SETTLED',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.listSecondary,
-                  ),
+                  Text(account.balanceCents > 0 ? 'OWES' : account.balanceCents < 0 ? 'ADVANCE' : 'SETTLED', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
                 ],
               ),
             ),

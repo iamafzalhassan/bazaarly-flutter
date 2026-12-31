@@ -13,22 +13,10 @@ import 'data/sources/sqflite_source.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final PreferencesSource preferences = PreferencesSource();
-  await Future.wait(<Future<void>>[
-    preferences.init(),
-    SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]),
-  ]);
+  await Future.wait(<Future<void>>[preferences.init(), SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight])]);
   final SqfliteSource database = SqfliteSource();
   if (kIsWeb && !await _opens(database)) {
-    runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: const Scaffold(
-          body: EmptyState(icon: Icons.storage_outlined, message: 'The browser database files are missing. In the pos folder run: dart run sqflite_common_ffi_web:setup, then start the app again.', title: 'Web preview is not set up'),
-        ),
-        theme: AppTheme.light,
-        title: 'Bazaarly',
-      ),
-    );
+    runApp(MaterialApp(debugShowCheckedModeBanner: false, home: const Scaffold(body: EmptyState(icon: Icons.storage_outlined, message: 'The browser database files are missing. In the pos folder run: dart run sqflite_common_ffi_web:setup, then start the app again.', title: 'Web preview is not set up')), theme: AppTheme.light, title: 'Bazaarly'));
     return;
   }
   runApp(ProviderScope(overrides: <Override>[preferencesSourceProvider.overrideWithValue(preferences), sqfliteSourceProvider.overrideWithValue(database)], child: const BazaarlyApp()));

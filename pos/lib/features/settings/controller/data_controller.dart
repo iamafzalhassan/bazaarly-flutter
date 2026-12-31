@@ -43,49 +43,18 @@ class DataController extends Notifier<bool> {
 
   ItemsRepository get _items => ref.read(itemsRepositoryProvider);
 
-  Map<String, int> backupSummary(BackupFile backup) => <String, int>{
-    'ITEMS': backup.countOf(DatabaseSchema.tableItems),
-    'CUSTOMERS': backup.countOf(DatabaseSchema.tableCustomers),
-    'SUPPLIERS': backup.countOf(DatabaseSchema.tableSuppliers),
-    'BILLS AND RETURNS': backup.countOf(DatabaseSchema.tableSales),
-    'CHEQUES': backup.countOf(DatabaseSchema.tableCheques),
-    'EXPENSES': backup.countOf(DatabaseSchema.tableExpenses),
-    'REPAIRS': backup.countOf(DatabaseSchema.tableRepairs),
-    'PURCHASES': backup.countOf(DatabaseSchema.tablePurchases),
-    'QUOTES': backup.countOf(DatabaseSchema.tableQuotes),
-    'STAFF': backup.countOf(DatabaseSchema.tableStaff),
-    'ALL RECORDS': backup.rowCount,
-  };
+  Map<String, int> backupSummary(BackupFile backup) => <String, int>{'ITEMS': backup.countOf(DatabaseSchema.tableItems), 'CUSTOMERS': backup.countOf(DatabaseSchema.tableCustomers), 'SUPPLIERS': backup.countOf(DatabaseSchema.tableSuppliers), 'BILLS AND RETURNS': backup.countOf(DatabaseSchema.tableSales), 'CHEQUES': backup.countOf(DatabaseSchema.tableCheques), 'EXPENSES': backup.countOf(DatabaseSchema.tableExpenses), 'REPAIRS': backup.countOf(DatabaseSchema.tableRepairs), 'PURCHASES': backup.countOf(DatabaseSchema.tablePurchases), 'QUOTES': backup.countOf(DatabaseSchema.tableQuotes), 'STAFF': backup.countOf(DatabaseSchema.tableStaff), 'ALL RECORDS': backup.rowCount};
 
   Future<String?> exportItemsCsv() async {
     final List<CatalogueEntry> entries = await _items.readCatalogue();
-    final List<List<Object?>> rows = <List<Object?>>[
-      header,
-      for (final CatalogueEntry entry in entries)
-        if (!entry.item.isArchived)
-          <Object?>[
-            entry.item.name,
-            entry.item.code,
-            entry.item.baseUnit.name,
-            CsvCodec.cents(entry.item.baseUnit.retailCents),
-            CsvCodec.cents(entry.item.baseUnit.wholesaleCents),
-            CsvCodec.cents(entry.item.baseUnit.costCents),
-            CsvCodec.milli(entry.stockMilli),
-            CsvCodec.milli(entry.item.reorderMilli),
-            entry.item.isDecimal ? 'YES' : 'NO',
-            entry.item.isVatExempt ? 'YES' : 'NO',
-            entry.item.tracksSerials ? 'YES' : 'NO',
-          ],
-    ];
+    final List<List<Object?>> rows = <List<Object?>>[header, for (final CatalogueEntry entry in entries) if (!entry.item.isArchived) <Object?>[entry.item.name, entry.item.code, entry.item.baseUnit.name, CsvCodec.cents(entry.item.baseUnit.retailCents), CsvCodec.cents(entry.item.baseUnit.wholesaleCents), CsvCodec.cents(entry.item.baseUnit.costCents), CsvCodec.milli(entry.stockMilli), CsvCodec.milli(entry.item.reorderMilli), entry.item.isDecimal ? 'YES' : 'NO', entry.item.isVatExempt ? 'YES' : 'NO', entry.item.tracksSerials ? 'YES' : 'NO']];
     return ref.read(fileExportSourceProvider).saveCsv(csv: await CsvCodec.encodeInBackground(rows), fileName: 'bazaarly-items-${DateTime.now().toIso8601String().substring(0, 10)}.csv');
   }
 
   Future<void> importItems(ItemImportPlan plan) async {
     state = true;
     try {
-      await _items.saveAll(<({int adjustmentMilli, int openingStockMilli, Item item})>[
-        for (final ItemImportRow row in plan.rows) (adjustmentMilli: row.isNew ? 0 : row.stockChangeMilli, openingStockMilli: row.isNew ? row.stockChangeMilli : 0, item: row.item),
-      ]);
+      await _items.saveAll(<({int adjustmentMilli, int openingStockMilli, Item item})>[for (final ItemImportRow row in plan.rows) (adjustmentMilli: row.isNew ? 0 : row.stockChangeMilli, openingStockMilli: row.isNew ? row.stockChangeMilli : 0, item: row.item)]);
       logActivity(ref, 'ITEMS IMPORTED', '${plan.newCount} NEW, ${plan.updatedCount} UPDATED');
     } finally {
       ref.invalidate(itemsControllerProvider);
@@ -127,10 +96,7 @@ class DataController extends Notifier<bool> {
     if (!columns.containsKey(columnName) || !columns.containsKey(columnRetail)) {
       return _headerProblem('THE FIRST ROW MUST NAME THE COLUMNS, WITH AT LEAST NAME AND RETAIL');
     }
-    final Map<String, CatalogueEntry> byCode = <String, CatalogueEntry>{
-      for (final CatalogueEntry entry in catalogue)
-        if (entry.item.code.isNotEmpty) entry.item.code.toUpperCase(): entry,
-    };
+    final Map<String, CatalogueEntry> byCode = <String, CatalogueEntry>{for (final CatalogueEntry entry in catalogue) if (entry.item.code.isNotEmpty) entry.item.code.toUpperCase(): entry};
     final Map<String, CatalogueEntry> byName = <String, CatalogueEntry>{for (final CatalogueEntry entry in catalogue) entry.item.name.toUpperCase(): entry};
     final Map<String, int> seen = <String, int>{};
     final List<ItemImportError> errors = <ItemImportError>[];
@@ -165,10 +131,7 @@ class DataController extends Notifier<bool> {
     return BackupFile.fromJson(json);
   }
 
-  static ItemImportPlan _headerProblem(String message) => ItemImportPlan(
-    errors: <ItemImportError>[ItemImportError(line: 1, message: message)],
-    rows: const <ItemImportRow>[],
-  );
+  static ItemImportPlan _headerProblem(String message) => ItemImportPlan(errors: <ItemImportError>[ItemImportError(line: 1, message: message)], rows: const <ItemImportRow>[]);
 
   ItemImportRow _planRow(String Function(String column) cell, int line, Map<String, CatalogueEntry> byCode, Map<String, CatalogueEntry> byName) {
     final String name = cell(columnName).toUpperCase();
@@ -189,26 +152,8 @@ class DataController extends Notifier<bool> {
     if (isDecimal && tracksSerialsFlag == true) throw const FormatException('A DECIMAL ITEM CANNOT TRACK SERIALS');
     final bool tracksSerials = !isDecimal && (tracksSerialsFlag ?? existing?.item.tracksSerials ?? false);
     final String unitName = cell(columnUnit).toUpperCase();
-    final ItemUnit unit = ItemUnit(
-      costCents: costCents,
-      factor: 1,
-      minCents: base == null || base.minCents > wholesaleCents ? 0 : base.minCents,
-      retailCents: retailCents,
-      wholesaleCents: wholesaleCents,
-      name: unitName.isNotEmpty ? unitName : base?.name ?? defaultUnit,
-    );
-    final Item item = Item(
-      isArchived: existing?.item.isArchived ?? false,
-      isDecimal: isDecimal,
-      isVatExempt: _flag(cell(columnVatExempt)) ?? existing?.item.isVatExempt ?? false,
-      tracksSerials: tracksSerials,
-      reorderMilli: reorderMilli,
-      code: code.isNotEmpty ? code : existing?.item.code ?? '',
-      groupId: existing?.item.groupId ?? '',
-      id: existing?.item.id ?? _items.newId(),
-      name: name,
-      units: <ItemUnit>[unit, ...?existing?.item.packUnits],
-    );
+    final ItemUnit unit = ItemUnit(costCents: costCents, factor: 1, minCents: base == null || base.minCents > wholesaleCents ? 0 : base.minCents, retailCents: retailCents, wholesaleCents: wholesaleCents, name: unitName.isNotEmpty ? unitName : base?.name ?? defaultUnit);
+    final Item item = Item(isArchived: existing?.item.isArchived ?? false, isDecimal: isDecimal, isVatExempt: _flag(cell(columnVatExempt)) ?? existing?.item.isVatExempt ?? false, tracksSerials: tracksSerials, reorderMilli: reorderMilli, code: code.isNotEmpty ? code : existing?.item.code ?? '', groupId: existing?.item.groupId ?? '', id: existing?.item.id ?? _items.newId(), name: name, units: <ItemUnit>[unit, ...?existing?.item.packUnits]);
     return ItemImportRow(isNew: existing == null, line: line, stockChangeMilli: stockMilli == null ? 0 : stockMilli - (existing?.stockMilli ?? 0), item: item);
   }
 

@@ -23,19 +23,7 @@ import 'stock_sheet.dart';
 import 'unit_card.dart';
 
 class ItemEditor extends StatefulWidget {
-  const ItemEditor({
-    super.key,
-    required this.allowsDecimal,
-    this.isVatRegistered = false,
-    this.variantCount = 0,
-    required this.itemId,
-    this.itemsByCode = const <String, Item>{},
-    this.entry,
-    required this.onSave,
-    this.template,
-    required this.onCancel,
-    this.onMakeVariant,
-  });
+  const ItemEditor({super.key, required this.allowsDecimal, this.isVatRegistered = false, this.variantCount = 0, required this.itemId, this.itemsByCode = const <String, Item>{}, this.entry, required this.onSave, this.template, required this.onCancel, this.onMakeVariant});
 
   final bool allowsDecimal;
   final bool isVatRegistered;
@@ -113,27 +101,10 @@ class _ItemEditorState extends State<ItemEditor> {
         children: <Widget>[
           Expanded(
             flex: 2,
-            child: AppTextField(
-              autofocus: _isNew,
-              controller: _fields.nameController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Item Name',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-            ),
+            child: AppTextField(autofocus: _isNew, controller: _fields.nameController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Item Name', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
           ),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: AppTextField(
-              controller: _fields.codeController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Code or Barcode (Optional)',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-            ),
-          ),
+          Expanded(child: AppTextField(controller: _fields.codeController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Code or Barcode (Optional)', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next)),
         ],
       ),
       if (widget.allowsDecimal) const SizedBox(height: AppSpacing.md),
@@ -143,21 +114,12 @@ class _ItemEditorState extends State<ItemEditor> {
       if (!_fields.isDecimal) const SizedBox(height: AppSpacing.md),
       if (!_fields.isDecimal) _optionCard('Track Serial / IMEI', 'Each unit sold needs its serial or IMEI before the bill is charged', Switch(onChanged: _setTracksSerials, value: _fields.tracksSerials)),
       if (!_isNew && _fields.groupId.isNotEmpty) const SizedBox(height: AppSpacing.md),
-      if (!_isNew && _fields.groupId.isNotEmpty)
-        _optionCard(
-          'Variant Group',
-          widget.variantCount > 1 ? 'One of ${widget.variantCount} variants of the same item' : 'No other variants left in this group',
-          TextButton(onPressed: _isSaving ? null : () => unawaited(_removeFromGroup()), child: const Text('Remove From Group', maxLines: 1)),
-        ),
+      if (!_isNew && _fields.groupId.isNotEmpty) _optionCard('Variant Group', widget.variantCount > 1 ? 'One of ${widget.variantCount} variants of the same item' : 'No other variants left in this group', TextButton(onPressed: _isSaving ? null : () => unawaited(_removeFromGroup()), child: const Text('Remove From Group', maxLines: 1))),
     ],
   );
 
   Widget _optionCard(String title, String subtitle, Widget trailing) => Container(
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.divider),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-      color: AppColors.surfaceCard,
-    ),
+    decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard), color: AppColors.surfaceCard),
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding, vertical: AppSpacing.sm),
     child: Row(
       children: <Widget>[
@@ -191,23 +153,12 @@ class _ItemEditorState extends State<ItemEditor> {
     children: <Widget>[
       const SectionHeader(label: 'UNITS AND PRICES'),
       for (int index = 0; index < _fields.units.length; index++) ...<Widget>[
-        UnitCard(
-          key: ObjectKey(_fields.units[index]),
-          baseUnitName: _fields.baseUnitName,
-          fields: _fields.units[index],
-          label: index == 0 ? 'BASE UNIT' : 'PACK UNIT $index',
-          onChanged: _refresh,
-          onRemove: index == 0 ? null : () => _removeUnit(_fields.units[index]),
-        ),
+        UnitCard(key: ObjectKey(_fields.units[index]), baseUnitName: _fields.baseUnitName, fields: _fields.units[index], label: index == 0 ? 'BASE UNIT' : 'PACK UNIT $index', onChanged: _refresh, onRemove: index == 0 ? null : () => _removeUnit(_fields.units[index])),
         const SizedBox(height: AppSpacing.md),
       ],
       Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-          label: const Text('Add Pack Unit', maxLines: 1),
-          onPressed: _addUnit,
-        ),
+        child: TextButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('Add Pack Unit', maxLines: 1), onPressed: _addUnit),
       ),
     ],
   );
@@ -221,13 +172,11 @@ class _ItemEditorState extends State<ItemEditor> {
       Row(
         children: <Widget>[
           Expanded(
-            child: _isNew
-                ? _quantityField(_fields.openingController, 'Opening Stock in ${_fields.baseUnitName} (Optional)')
-                : OutlinedButton(
-                    onPressed: problem == null && !_isSaving ? () => unawaited(_toggleArchive()) : null,
-                    style: _fields.isArchived ? null : AppTheme.dangerButton,
-                    child: Text(_fields.isArchived ? 'Bring Back to Counter' : 'Archive Item', maxLines: 1),
-                  ),
+            child: _isNew ? _quantityField(_fields.openingController, 'Opening Stock in ${_fields.baseUnitName} (Optional)') : OutlinedButton(
+              onPressed: problem == null && !_isSaving ? () => unawaited(_toggleArchive()) : null,
+              style: _fields.isArchived ? null : AppTheme.dangerButton,
+              child: Text(_fields.isArchived ? 'Bring Back to Counter' : 'Archive Item', maxLines: 1),
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(child: _quantityField(_fields.reorderController, 'Warn When Below (${_fields.baseUnitName})')),
@@ -236,15 +185,7 @@ class _ItemEditorState extends State<ItemEditor> {
     ],
   );
 
-  Widget _quantityField(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: _fields.isDecimal ? 3 : 0)],
-    keyboardType: TextInputType.numberWithOptions(decimal: _fields.isDecimal),
-    label: label,
-    onChanged: _refresh,
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.done,
-  );
+  Widget _quantityField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: _fields.isDecimal ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: _fields.isDecimal), label: label, onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.done);
 
   Future<void> _toggleArchive() async {
     if (_isSaving) return;
@@ -257,12 +198,7 @@ class _ItemEditorState extends State<ItemEditor> {
   Widget _stockActions(CatalogueEntry entry) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      Text(
-        '${entry.stockMilli.asQuantity} ${entry.item.baseUnit.name} in the shop  ·  ${entry.godownMilli.asQuantity} in the godown',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.fieldValue.copyWith(color: entry.stockMilli > 0 ? AppColors.textPrimary : AppColors.danger),
-      ),
+      Text('${entry.stockMilli.asQuantity} ${entry.item.baseUnit.name} in the shop  ·  ${entry.godownMilli.asQuantity} in the godown', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.fieldValue.copyWith(color: entry.stockMilli > 0 ? AppColors.textPrimary : AppColors.danger)),
       const SizedBox(height: AppSpacing.md),
       Row(
         children: <Widget>[
@@ -284,19 +220,9 @@ class _ItemEditorState extends State<ItemEditor> {
     ],
   );
 
-  Future<void> _openStock(CatalogueEntry entry, StockAction action) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => StockSheet(action: action, entry: entry),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _openStock(CatalogueEntry entry, StockAction action) => showModalBottomSheet<void>(builder: (BuildContext context) => StockSheet(action: action, entry: entry), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
-  Future<void> _openLabels(Item item) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => LabelSheet(items: <Item>[item]),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _openLabels(Item item) => showModalBottomSheet<void>(builder: (BuildContext context) => LabelSheet(items: <Item>[item]), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Widget _actions(String? problem) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -341,18 +267,9 @@ class _ItemEditorState extends State<ItemEditor> {
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    TextButton.icon(
-                      icon: const Icon(Icons.qr_code_2_outlined, size: AppSpacing.iconButton),
-                      label: const Text('Print Labels', maxLines: 1),
-                      onPressed: () => unawaited(_openLabels(widget.entry!.item)),
-                    ),
+                    TextButton.icon(icon: const Icon(Icons.qr_code_2_outlined, size: AppSpacing.iconButton), label: const Text('Print Labels', maxLines: 1), onPressed: () => unawaited(_openLabels(widget.entry!.item))),
                     if (widget.onMakeVariant != null) const SizedBox(width: AppSpacing.md),
-                    if (widget.onMakeVariant != null)
-                      TextButton.icon(
-                        icon: const Icon(Icons.copy_all_outlined, size: AppSpacing.iconButton),
-                        label: const Text('Make Variant', maxLines: 1),
-                        onPressed: widget.onMakeVariant,
-                      ),
+                    if (widget.onMakeVariant != null) TextButton.icon(icon: const Icon(Icons.copy_all_outlined, size: AppSpacing.iconButton), label: const Text('Make Variant', maxLines: 1), onPressed: widget.onMakeVariant),
                   ],
                 ),
         ),

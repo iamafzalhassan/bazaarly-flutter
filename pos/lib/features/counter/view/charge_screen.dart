@@ -26,18 +26,7 @@ import '../../customers/widgets/customer_picker_sheet.dart';
 import '../widgets/totals_row.dart';
 
 class ChargeScreen extends StatefulWidget {
-  const ChargeScreen({
-    super.key,
-    required this.takesDeliveryNote,
-    this.exchangeCents = 0,
-    this.exchangeCreditOwedCents = 0,
-    required this.subtotalCents,
-    required this.billNumber,
-    this.account,
-    this.onApproveDiscount,
-    required this.onCharge,
-    required this.onAccountChanged,
-  });
+  const ChargeScreen({super.key, required this.takesDeliveryNote, this.exchangeCents = 0, this.exchangeCreditOwedCents = 0, required this.subtotalCents, required this.billNumber, this.account, this.onApproveDiscount, required this.onCharge, required this.onAccountChanged});
 
   final bool takesDeliveryNote;
 
@@ -119,16 +108,7 @@ class _ChargeScreenState extends State<ChargeScreen> {
     return (amounts.where((int amount) => amount > 0).toList()..sort()).take(_maxSuggestions).toList();
   }
 
-  Tender? get _pendingTender => _entryCents <= 0 || _entryProblem != null
-      ? null
-      : Tender(
-          amountCents: _entryCents,
-          bank: _bankController.text.trim().toUpperCase(),
-          chequeNumber: _chequeNumberController.text.trim().toUpperCase(),
-          reference: _referenceController.text.trim().toUpperCase(),
-          chequeDate: _method == PaymentMethod.cheque ? _chequeDate : null,
-          method: _method,
-        );
+  Tender? get _pendingTender => _entryCents <= 0 || _entryProblem != null ? null : Tender(amountCents: _entryCents, bank: _bankController.text.trim().toUpperCase(), chequeNumber: _chequeNumberController.text.trim().toUpperCase(), reference: _referenceController.text.trim().toUpperCase(), chequeDate: _method == PaymentMethod.cheque ? _chequeDate : null, method: _method);
 
   void _refresh(String _) => setState(() {});
 
@@ -158,12 +138,7 @@ class _ChargeScreenState extends State<ChargeScreen> {
     _amountController.text = _dueCents > 0 ? _dueCents.asAmount : '';
   });
 
-  Future<void> _pickCustomer() => showModalBottomSheet<void>(
-    builder: (BuildContext context) => CustomerPickerSheet(onSelected: _setAccount, selectedId: _account?.customer.id),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _pickCustomer() => showModalBottomSheet<void>(builder: (BuildContext context) => CustomerPickerSheet(onSelected: _setAccount, selectedId: _account?.customer.id), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   void _setAccount(CustomerAccount? account) {
     setState(() => _account = account);
@@ -197,28 +172,15 @@ class _ChargeScreenState extends State<ChargeScreen> {
     setState(() => _isCharging = false);
   }
 
-  Widget _moneyField({required TextEditingController controller, bool autofocus = false, required String label, required ValueChanged<String> onChanged}) => AppTextField(
-    autofocus: autofocus,
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: onChanged,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.done,
-  );
+  Widget _moneyField({required TextEditingController controller, bool autofocus = false, required String label, required ValueChanged<String> onChanged}) => AppTextField(autofocus: autofocus, controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: onChanged, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.done);
 
-  Widget _textField(TextEditingController controller, String label) =>
-      AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
+  Widget _textField(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
 
   Widget _exchangeRow(String label, int cents) => SizedBox(
     height: AppSpacing.touchTarget,
     child: Row(
       children: <Widget>[
-        Expanded(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-        ),
+        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
         const SizedBox(width: AppSpacing.md),
         Text(cents.asLkr, maxLines: 1, style: AppTextStyles.totalsValue),
       ],
@@ -231,16 +193,10 @@ class _ChargeScreenState extends State<ChargeScreen> {
       height: AppSpacing.touchTarget,
       child: Row(
         children: <Widget>[
-          Expanded(
-            child: Text(tender.detail.isEmpty ? tender.method.label : '${tender.method.label}  ·  ${tender.detail}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-          ),
+          Expanded(child: Text(tender.detail.isEmpty ? tender.method.label : '${tender.method.label}  ·  ${tender.detail}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
           const SizedBox(width: AppSpacing.md),
           Text(tender.amountCents.asLkr, maxLines: 1, style: AppTextStyles.totalsValue),
-          IconButton(
-            icon: const Icon(Icons.close, size: AppSpacing.iconButton),
-            onPressed: _isCharging ? null : () => _removeTender(index),
-            tooltip: 'Remove payment',
-          ),
+          IconButton(icon: const Icon(Icons.close, size: AppSpacing.iconButton), onPressed: _isCharging ? null : () => _removeTender(index), tooltip: 'Remove payment'),
         ],
       ),
     );
@@ -294,9 +250,7 @@ class _ChargeScreenState extends State<ChargeScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: <Widget>[
-                    Expanded(
-                      child: Text(_changeCents > 0 ? 'Change to Give' : 'Still Due', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sectionHeading),
-                    ),
+                    Expanded(child: Text(_changeCents > 0 ? 'Change to Give' : 'Still Due', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sectionHeading)),
                     const SizedBox(width: AppSpacing.md),
                     Text((_changeCents > 0 ? _changeCents : max(0, _dueCents - _entryCents)).asLkr, maxLines: 1, style: AppTextStyles.totalsValueBold.copyWith(color: _changeCents > 0 ? AppColors.success : AppColors.textPrimary)),
                   ],
@@ -347,19 +301,10 @@ class _ChargeScreenState extends State<ChargeScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton),
-          label: Text('Cheque Date  ${_dateFormat.format(_chequeDate).toUpperCase()}', maxLines: 1),
-          onPressed: () => unawaited(_pickChequeDate()),
-        ),
+        OutlinedButton.icon(icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton), label: Text('Cheque Date  ${_dateFormat.format(_chequeDate).toUpperCase()}', maxLines: 1), onPressed: () => unawaited(_pickChequeDate())),
       ],
     ),
-    PaymentMethod.credit => Text(
-      _account == null ? 'Choose a customer on the right to sell on credit.' : 'The amount is added to what ${_account!.customer.name} owes.',
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: AppTextStyles.listSecondary,
-    ),
+    PaymentMethod.credit => Text(_account == null ? 'Choose a customer on the right to sell on credit.' : 'The amount is added to what ${_account!.customer.name} owes.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
     _ => _textField(_referenceController, 'Reference (Optional)'),
   };
 
@@ -391,11 +336,7 @@ class _ChargeScreenState extends State<ChargeScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.call_split, size: AppSpacing.iconButton),
-                        label: const Text('Add and Split the Rest', maxLines: 1),
-                        onPressed: _pendingTender != null && _entryCents < _dueCents ? _addPayment : null,
-                      ),
+                      child: TextButton.icon(icon: const Icon(Icons.call_split, size: AppSpacing.iconButton), label: const Text('Add and Split the Rest', maxLines: 1), onPressed: _pendingTender != null && _entryCents < _dueCents ? _addPayment : null),
                     ),
                   ],
                 ),

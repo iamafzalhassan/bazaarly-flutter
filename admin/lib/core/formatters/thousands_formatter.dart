@@ -23,9 +23,6 @@ class ThousandsFormatter extends TextInputFormatter {
     final String grouped = whole.isEmpty ? '' : _groups.format(value);
     final String formatted = dot < 0 ? grouped : '$grouped.$fraction';
     final int cursorFromEnd = newValue.text.length - newValue.selection.baseOffset;
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: (formatted.length - cursorFromEnd).clamp(0, formatted.length)),
-    );
+    return TextEditingValue(text: formatted, selection: TextSelection.collapsed(offset: (formatted.length - cursorFromEnd).clamp(0, formatted.length)));
   }
 }

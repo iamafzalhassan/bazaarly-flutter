@@ -50,11 +50,7 @@ class _PinBoxesState extends State<PinBoxes> {
     final Color border = widget.hasError ? AppColors.danger : (isActive ? AppColors.primary : Colors.transparent);
     return Container(
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        border: Border.all(color: border, width: AppSpacing.borderFocus),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusField),
-        color: AppColors.surfaceField,
-      ),
+      decoration: BoxDecoration(border: Border.all(color: border, width: AppSpacing.borderFocus), borderRadius: BorderRadius.circular(AppSpacing.radiusField), color: AppColors.surfaceField),
       height: AppSpacing.pinBox,
       width: AppSpacing.pinBox,
       child: index < filled ? const _PinDot() : const SizedBox.shrink(),
@@ -99,36 +95,7 @@ class _PinBoxesState extends State<PinBoxes> {
             Positioned.fill(
               child: Semantics(
                 label: semanticsLabel,
-                child: TextField(
-                  autocorrect: false,
-                  contextMenuBuilder: (BuildContext context, EditableTextState state) => const SizedBox.shrink(),
-                  controller: widget.controller,
-                  cursorColor: Colors.transparent,
-                  cursorWidth: 0,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    counterText: '',
-                    disabledBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    fillColor: Colors.transparent,
-                    filled: false,
-                    focusedBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    isDense: true,
-                  ),
-                  enabled: widget.enabled,
-                  enableInteractiveSelection: false,
-                  enableSuggestions: false,
-                  focusNode: _focusNode,
-                  inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                  keyboardType: TextInputType.number,
-                  maxLength: length,
-                  onChanged: _handleChanged,
-                  showCursor: false,
-                  style: _hiddenInput,
-                ),
+                child: TextField(autocorrect: false, contextMenuBuilder: (BuildContext context, EditableTextState state) => const SizedBox.shrink(), controller: widget.controller, cursorColor: Colors.transparent, cursorWidth: 0, decoration: const InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.zero, counterText: '', disabledBorder: InputBorder.none, enabledBorder: InputBorder.none, errorBorder: InputBorder.none, fillColor: Colors.transparent, filled: false, focusedBorder: InputBorder.none, focusedErrorBorder: InputBorder.none, isDense: true), enabled: widget.enabled, enableInteractiveSelection: false, enableSuggestions: false, focusNode: _focusNode, inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly], keyboardType: TextInputType.number, maxLength: length, onChanged: _handleChanged, showCursor: false, style: _hiddenInput),
               ),
             ),
           ],
@@ -144,9 +111,5 @@ class _PinDot extends StatelessWidget {
   const _PinDot();
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(color: AppColors.textPrimary, shape: BoxShape.circle),
-    height: AppSpacing.md,
-    width: AppSpacing.md,
-  );
+  Widget build(BuildContext context) => Container(decoration: const BoxDecoration(color: AppColors.textPrimary, shape: BoxShape.circle), height: AppSpacing.md, width: AppSpacing.md);
 }

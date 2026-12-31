@@ -57,23 +57,7 @@ class Report {
   final Map<PaymentMethod, int> byMethod;
   final Map<String, int> byStaff;
 
-  const Report({
-    this.badDebtCents = 0,
-    required this.billCount,
-    required this.discountCents,
-    required this.expensesCents,
-    required this.linesWithoutCost,
-    required this.owedCents,
-    required this.profitCents,
-    required this.returnsCents,
-    required this.salesCents,
-    required this.vatCents,
-    required this.yearSalesCents,
-    required this.byDay,
-    required this.topItems,
-    required this.byMethod,
-    required this.byStaff,
-  });
+  const Report({this.badDebtCents = 0, required this.billCount, required this.discountCents, required this.expensesCents, required this.linesWithoutCost, required this.owedCents, required this.profitCents, required this.returnsCents, required this.salesCents, required this.vatCents, required this.yearSalesCents, required this.byDay, required this.topItems, required this.byMethod, required this.byStaff});
 
   int get averageBillCents => billCount == 0 ? 0 : salesCents ~/ billCount;
   int get netAfterExpensesCents => profitCents - expensesCents - badDebtCents;

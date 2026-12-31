@@ -76,24 +76,11 @@ class _StaffSheetState extends State<StaffSheet> {
     child: SheetFrame(
       title: _isNew ? 'Add Staff' : 'Edit ${widget.member!.name}',
       children: <Widget>[
-        AppTextField(
-          autofocus: _isNew,
-          controller: _nameController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Name',
-          onChanged: _refresh,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.next,
-        ),
+        AppTextField(autofocus: _isNew, controller: _nameController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Name', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next),
         const SizedBox(height: AppSpacing.md),
         SegmentedChoice<StaffRole>(labelOf: (StaffRole role) => role.label, onSelected: (StaffRole role) => setState(() => _role = role), options: _roles, selected: _role),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          _role == StaffRole.manager ? 'Managers can bill, take returns and payments, and change items and stock.' : 'Cashiers use the counter and repairs. Discounts and selling below price need a manager PIN.',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.listSecondary,
-        ),
+        Text(_role == StaffRole.manager ? 'Managers can bill, take returns and payments, and change items and stock.' : 'Cashiers use the counter and repairs. Discounts and selling below price need a manager PIN.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.lg),
         Text(_isNew ? 'THEIR 4-DIGIT PIN' : 'NEW PIN (LEAVE EMPTY TO KEEP)', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
         const SizedBox(height: AppSpacing.sm),

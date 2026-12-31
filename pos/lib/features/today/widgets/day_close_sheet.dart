@@ -52,9 +52,7 @@ class _DayCloseSheetState extends State<DayCloseSheet> {
 
   Widget _countRow(String label, int count) => Row(
     children: <Widget>[
-      Expanded(
-        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-      ),
+      Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
       const SizedBox(width: AppSpacing.md),
       Text('$count', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValue),
     ],
@@ -72,16 +70,9 @@ class _DayCloseSheetState extends State<DayCloseSheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: Text('Counted ${summary.cashCountedCents.asLkr} at ${_timeFormat.format(cashUpAt).toUpperCase()} against ${summary.cashUpExpectedCents.asLkr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-            ),
+            Expanded(child: Text('Counted ${summary.cashCountedCents.asLkr} at ${_timeFormat.format(cashUpAt).toUpperCase()} against ${summary.cashUpExpectedCents.asLkr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
             const SizedBox(width: AppSpacing.md),
-            Text(
-              difference == 0 ? 'MATCHED' : '${difference.abs().asLkr} ${difference > 0 ? 'OVER' : 'SHORT'}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.totalsValueBold.copyWith(color: difference == 0 ? AppColors.success : AppColors.danger),
-            ),
+            Text(difference == 0 ? 'MATCHED' : '${difference.abs().asLkr} ${difference > 0 ? 'OVER' : 'SHORT'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValueBold.copyWith(color: difference == 0 ? AppColors.success : AppColors.danger)),
           ],
         ),
         if (summary.cashUpExpectedCents != summary.expectedCashCents) ...<Widget>[
@@ -109,11 +100,7 @@ class _DayCloseSheetState extends State<DayCloseSheet> {
       );
     }
     return SheetActions(
-      primary: FilledButton.icon(
-        icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-        label: const Text('Print Z-Report', maxLines: 1, overflow: TextOverflow.ellipsis),
-        onPressed: onPrint == null ? null : () => unawaited(onPrint()),
-      ),
+      primary: FilledButton.icon(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), label: const Text('Print Z-Report', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: onPrint == null ? null : () => unawaited(onPrint())),
       secondary: OutlinedButton(
         onPressed: onSend == null ? null : () => unawaited(onSend()),
         child: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -143,8 +130,7 @@ class _DayCloseSheetState extends State<DayCloseSheet> {
           const SizedBox(height: AppSpacing.md),
           const DottedDivider(),
           const SizedBox(height: AppSpacing.md),
-          for (final PaymentMethod method in PaymentMethod.values)
-            if (summary.byMethod.containsKey(method)) ...<Widget>[TotalsRow(cents: summary.byMethod[method] ?? 0, label: method == PaymentMethod.credit ? 'Sold on Credit' : method.label), _gap()],
+          for (final PaymentMethod method in PaymentMethod.values) if (summary.byMethod.containsKey(method)) ...<Widget>[TotalsRow(cents: summary.byMethod[method] ?? 0, label: method == PaymentMethod.credit ? 'Sold on Credit' : method.label), _gap()],
           const SizedBox(height: AppSpacing.md),
           const DottedDivider(),
           const SizedBox(height: AppSpacing.md),

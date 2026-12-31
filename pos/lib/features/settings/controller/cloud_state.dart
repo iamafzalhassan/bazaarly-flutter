@@ -25,27 +25,5 @@ class CloudState {
     return until.isBefore(DateTime(now.year, now.month, now.day));
   }
 
-  CloudState copyWith({
-    bool clearError = false,
-    bool clearPaidUntil = false,
-    bool? isConnected,
-    bool? isRevoked,
-    bool? isSuspended,
-    bool? isSyncing,
-    String? email,
-    String? error,
-    List<CloudDevice>? devices,
-    DateTime? lastSyncAt,
-    DateTime? paidUntil,
-  }) => CloudState(
-    isConnected: isConnected ?? this.isConnected,
-    isRevoked: isRevoked ?? this.isRevoked,
-    isSuspended: isSuspended ?? this.isSuspended,
-    isSyncing: isSyncing ?? this.isSyncing,
-    email: email ?? this.email,
-    error: clearError ? null : error ?? this.error,
-    devices: devices ?? this.devices,
-    lastSyncAt: lastSyncAt ?? this.lastSyncAt,
-    paidUntil: clearPaidUntil ? null : paidUntil ?? this.paidUntil,
-  );
+  CloudState copyWith({bool clearError = false, bool clearPaidUntil = false, bool? isConnected, bool? isRevoked, bool? isSuspended, bool? isSyncing, String? email, String? error, List<CloudDevice>? devices, DateTime? lastSyncAt, DateTime? paidUntil}) => CloudState(isConnected: isConnected ?? this.isConnected, isRevoked: isRevoked ?? this.isRevoked, isSuspended: isSuspended ?? this.isSuspended, isSyncing: isSyncing ?? this.isSyncing, email: email ?? this.email, error: clearError ? null : error ?? this.error, devices: devices ?? this.devices, lastSyncAt: lastSyncAt ?? this.lastSyncAt, paidUntil: clearPaidUntil ? null : paidUntil ?? this.paidUntil);
 }

@@ -17,22 +17,7 @@ class IssuedChequesRepository {
   Future<List<IssuedCheque>> readAll() async {
     final Database db = await _source.open();
     final List<Map<String, Object?>> rows = await db.rawQuery(IssuedChequesQueries.all);
-    return rows
-        .map(
-          (Map<String, Object?> row) => IssuedCheque(
-            amountCents: row[DatabaseSchema.columnAmountCents] as int? ?? 0,
-            bank: row[DatabaseSchema.columnBank] as String? ?? '',
-            id: row[DatabaseSchema.columnId] as String,
-            number: row[DatabaseSchema.columnNumber] as String? ?? '',
-            supplierId: row[DatabaseSchema.columnSupplierId] as String? ?? '',
-            supplierName: row[DatabaseSchema.columnCustomerName] as String? ?? '',
-            chequeDate: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnChequeDate] as int? ?? 0),
-            createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-            updatedAt: DateTime.fromMillisecondsSinceEpoch(row['current_at'] as int? ?? 0),
-            status: IssuedChequeStatus.fromName(row['current_status'] as String? ?? ''),
-          ),
-        )
-        .toList();
+    return rows.map((Map<String, Object?> row) => IssuedCheque(amountCents: row[DatabaseSchema.columnAmountCents] as int? ?? 0, bank: row[DatabaseSchema.columnBank] as String? ?? '', id: row[DatabaseSchema.columnId] as String, number: row[DatabaseSchema.columnNumber] as String? ?? '', supplierId: row[DatabaseSchema.columnSupplierId] as String? ?? '', supplierName: row[DatabaseSchema.columnCustomerName] as String? ?? '', chequeDate: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnChequeDate] as int? ?? 0), createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0), updatedAt: DateTime.fromMillisecondsSinceEpoch(row['current_at'] as int? ?? 0), status: IssuedChequeStatus.fromName(row['current_status'] as String? ?? ''))).toList();
   }
 
   Future<void> setStatus(IssuedCheque cheque, IssuedChequeStatus status) async {

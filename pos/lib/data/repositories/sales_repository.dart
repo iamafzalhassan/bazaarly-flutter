@@ -51,19 +51,7 @@ class SalesRepository {
   Future<List<SaleSummary>> readHistory() async {
     final Database db = await _source.open();
     final List<Map<String, Object?>> rows = await db.rawQuery(SalesQueries.history);
-    return rows
-        .map(
-          (Map<String, Object?> row) => SaleSummary(
-            totalCents: row[DatabaseSchema.columnTotalCents] as int? ?? 0,
-            customerName: row[DatabaseSchema.columnCustomerName] as String? ?? '',
-            id: row[DatabaseSchema.columnId] as String,
-            number: row[DatabaseSchema.columnNumber] as String? ?? '',
-            searchText: row['search_text'] as String? ?? '',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-            kind: SaleKind.fromName(row[DatabaseSchema.columnKind] as String? ?? ''),
-          ),
-        )
-        .toList();
+    return rows.map((Map<String, Object?> row) => SaleSummary(totalCents: row[DatabaseSchema.columnTotalCents] as int? ?? 0, customerName: row[DatabaseSchema.columnCustomerName] as String? ?? '', id: row[DatabaseSchema.columnId] as String, number: row[DatabaseSchema.columnNumber] as String? ?? '', searchText: row['search_text'] as String? ?? '', createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0), kind: SaleKind.fromName(row[DatabaseSchema.columnKind] as String? ?? ''))).toList();
   }
 
   Future<Sale?> readSale(String id) async {
@@ -77,32 +65,13 @@ class SalesRepository {
     final String? customerId = row[DatabaseSchema.columnCustomerId] as String?;
     final List<Map<String, Object?>> customers = customerId == null ? <Map<String, Object?>>[] : await db.query(DatabaseSchema.tableCustomers, where: '${DatabaseSchema.columnId} = ?', whereArgs: <Object>[customerId]);
     final int changeCents = row[DatabaseSchema.columnChangeCents] as int? ?? 0;
-    return Sale(
-      discountCents: row[DatabaseSchema.columnDiscountCents] as int? ?? 0,
-      subtotalCents: row[DatabaseSchema.columnSubtotalCents] as int? ?? 0,
-      totalCents: row[DatabaseSchema.columnTotalCents] as int? ?? 0,
-      vatCents: row[DatabaseSchema.columnVatCents] as int? ?? 0,
-      id: id,
-      note: row[DatabaseSchema.columnNote] as String? ?? '',
-      number: row[DatabaseSchema.columnNumber] as String? ?? '',
-      staffName: row[DatabaseSchema.columnStaffName] as String? ?? '',
-      originalSaleId: row[DatabaseSchema.columnOriginalSaleId] as String?,
-      lines: _withSerials(lines.map(_toLine).toList(), serials),
-      tenders: _toTenders(payments, changeCents),
-      customer: customers.isEmpty ? null : CustomersRepository.toCustomer(customers.first),
-      createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-      tier: PriceTier.fromName(row[DatabaseSchema.columnTier] as String? ?? ''),
-      kind: SaleKind.fromName(row[DatabaseSchema.columnKind] as String? ?? ''),
-    );
+    return Sale(discountCents: row[DatabaseSchema.columnDiscountCents] as int? ?? 0, subtotalCents: row[DatabaseSchema.columnSubtotalCents] as int? ?? 0, totalCents: row[DatabaseSchema.columnTotalCents] as int? ?? 0, vatCents: row[DatabaseSchema.columnVatCents] as int? ?? 0, id: id, note: row[DatabaseSchema.columnNote] as String? ?? '', number: row[DatabaseSchema.columnNumber] as String? ?? '', staffName: row[DatabaseSchema.columnStaffName] as String? ?? '', originalSaleId: row[DatabaseSchema.columnOriginalSaleId] as String?, lines: _withSerials(lines.map(_toLine).toList(), serials), tenders: _toTenders(payments, changeCents), customer: customers.isEmpty ? null : CustomersRepository.toCustomer(customers.first), createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0), tier: PriceTier.fromName(row[DatabaseSchema.columnTier] as String? ?? ''), kind: SaleKind.fromName(row[DatabaseSchema.columnKind] as String? ?? ''));
   }
 
   Future<Map<String, int>> returnedQuantities(String saleId) async {
     final Database db = await _source.open();
     final List<Map<String, Object?>> rows = await db.rawQuery(SalesQueries.returned, <Object>[saleId]);
-    return <String, int>{
-      for (final Map<String, Object?> row in rows)
-        returnKey(row[DatabaseSchema.columnItemId] as String?, row[DatabaseSchema.columnDescription] as String? ?? '', row[DatabaseSchema.columnUnitName] as String? ?? ''): row['returned'] as int? ?? 0,
-    };
+    return <String, int>{for (final Map<String, Object?> row in rows) returnKey(row[DatabaseSchema.columnItemId] as String?, row[DatabaseSchema.columnDescription] as String? ?? '', row[DatabaseSchema.columnUnitName] as String? ?? ''): row['returned'] as int? ?? 0};
   }
 
   Future<Set<String>> returnedSerials(String saleId) async {
@@ -148,18 +117,7 @@ class SalesRepository {
         if (records.isNotEmpty) records.last = _returned(records.last);
         continue;
       }
-      records.add(
-        SerialRecord(
-          isReturned: false,
-          warrantyMonths: warranty,
-          customerName: row['customer_name'] as String? ?? '',
-          itemName: row['item_name'] as String? ?? '',
-          saleId: row[DatabaseSchema.columnSaleId] as String? ?? '',
-          saleNumber: row['sale_number'] as String? ?? '',
-          serial: row[DatabaseSchema.columnSerial] as String? ?? '',
-          soldAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-        ),
-      );
+      records.add(SerialRecord(isReturned: false, warrantyMonths: warranty, customerName: row['customer_name'] as String? ?? '', itemName: row['item_name'] as String? ?? '', saleId: row[DatabaseSchema.columnSaleId] as String? ?? '', saleNumber: row['sale_number'] as String? ?? '', serial: row[DatabaseSchema.columnSerial] as String? ?? '', soldAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0)));
     }
     return records.reversed.toList();
   }
@@ -212,14 +170,7 @@ class SalesRepository {
         final SerialSoldException? sold = await _soldSerial(txn, serial);
         if (sold != null) throw sold;
       }
-      await txn.insert(DatabaseSchema.tableSerials, <String, Object?>{
-        DatabaseSchema.columnCreatedAt: createdAt,
-        DatabaseSchema.columnId: LedgerWrites.newId(),
-        DatabaseSchema.columnItemId: itemId,
-        DatabaseSchema.columnSaleId: sale.id,
-        DatabaseSchema.columnSerial: serial,
-        DatabaseSchema.columnWarrantyMonths: sale.isReturn ? returnedWarrantyMonths : max(0, line.warrantyMonths),
-      });
+      await txn.insert(DatabaseSchema.tableSerials, <String, Object?>{DatabaseSchema.columnCreatedAt: createdAt, DatabaseSchema.columnId: LedgerWrites.newId(), DatabaseSchema.columnItemId: itemId, DatabaseSchema.columnSaleId: sale.id, DatabaseSchema.columnSerial: serial, DatabaseSchema.columnWarrantyMonths: sale.isReturn ? returnedWarrantyMonths : max(0, line.warrantyMonths)});
     }
   }
 
@@ -229,74 +180,19 @@ class SalesRepository {
     return SerialSoldException(saleNumber: rows.first['sale_number'] as String? ?? '', serial: serial.trim().toUpperCase());
   }
 
-  Map<String, Object?> _saleRow(Sale sale, int createdAt) => <String, Object?>{
-    DatabaseSchema.columnChangeCents: sale.changeCents,
-    DatabaseSchema.columnCreatedAt: createdAt,
-    DatabaseSchema.columnCustomerId: sale.customer?.id,
-    DatabaseSchema.columnCustomerName: sale.customerName,
-    DatabaseSchema.columnDiscountCents: sale.discountCents,
-    DatabaseSchema.columnId: sale.id,
-    DatabaseSchema.columnKind: sale.kind.name,
-    DatabaseSchema.columnNote: sale.note,
-    DatabaseSchema.columnNumber: sale.number,
-    DatabaseSchema.columnOriginalSaleId: sale.originalSaleId,
-    DatabaseSchema.columnStaffName: sale.staffName,
-    DatabaseSchema.columnSubtotalCents: sale.subtotalCents,
-    DatabaseSchema.columnTenderedCents: sale.tenderedCents,
-    DatabaseSchema.columnTier: sale.tier.name,
-    DatabaseSchema.columnTotalCents: sale.totalCents,
-    DatabaseSchema.columnVatCents: sale.vatCents,
-  };
+  Map<String, Object?> _saleRow(Sale sale, int createdAt) => <String, Object?>{DatabaseSchema.columnChangeCents: sale.changeCents, DatabaseSchema.columnCreatedAt: createdAt, DatabaseSchema.columnCustomerId: sale.customer?.id, DatabaseSchema.columnCustomerName: sale.customerName, DatabaseSchema.columnDiscountCents: sale.discountCents, DatabaseSchema.columnId: sale.id, DatabaseSchema.columnKind: sale.kind.name, DatabaseSchema.columnNote: sale.note, DatabaseSchema.columnNumber: sale.number, DatabaseSchema.columnOriginalSaleId: sale.originalSaleId, DatabaseSchema.columnStaffName: sale.staffName, DatabaseSchema.columnSubtotalCents: sale.subtotalCents, DatabaseSchema.columnTenderedCents: sale.tenderedCents, DatabaseSchema.columnTier: sale.tier.name, DatabaseSchema.columnTotalCents: sale.totalCents, DatabaseSchema.columnVatCents: sale.vatCents};
 
-  Map<String, Object?> _lineRow(String saleId, int lineNo, CartLine line) => <String, Object?>{
-    DatabaseSchema.columnAmountCents: line.amountCents,
-    DatabaseSchema.columnCostCents: line.unit.costCents,
-    DatabaseSchema.columnDescription: line.description,
-    DatabaseSchema.columnFactor: line.unit.factor,
-    DatabaseSchema.columnId: LedgerWrites.newId(),
-    DatabaseSchema.columnItemId: line.item?.id,
-    DatabaseSchema.columnLineNo: lineNo,
-    DatabaseSchema.columnNote: line.note,
-    DatabaseSchema.columnQtyMilli: line.qtyMilli,
-    DatabaseSchema.columnSaleId: saleId,
-    DatabaseSchema.columnUnitName: line.unit.name,
-    DatabaseSchema.columnUnitPriceCents: line.unitPriceCents,
-  };
+  Map<String, Object?> _lineRow(String saleId, int lineNo, CartLine line) => <String, Object?>{DatabaseSchema.columnAmountCents: line.amountCents, DatabaseSchema.columnCostCents: line.unit.costCents, DatabaseSchema.columnDescription: line.description, DatabaseSchema.columnFactor: line.unit.factor, DatabaseSchema.columnId: LedgerWrites.newId(), DatabaseSchema.columnItemId: line.item?.id, DatabaseSchema.columnLineNo: lineNo, DatabaseSchema.columnNote: line.note, DatabaseSchema.columnQtyMilli: line.qtyMilli, DatabaseSchema.columnSaleId: saleId, DatabaseSchema.columnUnitName: line.unit.name, DatabaseSchema.columnUnitPriceCents: line.unitPriceCents};
 
-  Map<String, Object?> _stockRow(CartLine line, int createdAt, bool isReturn) => <String, Object?>{
-    DatabaseSchema.columnCreatedAt: createdAt,
-    DatabaseSchema.columnId: LedgerWrites.newId(),
-    DatabaseSchema.columnItemId: line.item!.id,
-    DatabaseSchema.columnQtyMilli: isReturn ? line.baseQtyMilli : -line.baseQtyMilli,
-    DatabaseSchema.columnReason: isReturn ? StockReason.saleReturn.name : StockReason.sale.name,
-  };
+  Map<String, Object?> _stockRow(CartLine line, int createdAt, bool isReturn) => <String, Object?>{DatabaseSchema.columnCreatedAt: createdAt, DatabaseSchema.columnId: LedgerWrites.newId(), DatabaseSchema.columnItemId: line.item!.id, DatabaseSchema.columnQtyMilli: isReturn ? line.baseQtyMilli : -line.baseQtyMilli, DatabaseSchema.columnReason: isReturn ? StockReason.saleReturn.name : StockReason.sale.name};
 
   CartLine _toLine(Map<String, Object?> row) {
     final String? itemId = row[DatabaseSchema.columnItemId] as String?;
     final String unitName = row[DatabaseSchema.columnUnitName] as String? ?? '';
     final int unitPriceCents = row[DatabaseSchema.columnUnitPriceCents] as int? ?? 0;
-    final Item? item = itemId == null || row['item_units'] == null
-        ? null
-        : Item(
-            isDecimal: row['item_decimal'] == 1,
-            isVatExempt: row['item_vat_exempt'] == 1,
-            code: row['item_code'] as String? ?? '',
-            id: itemId,
-            name: row['item_name'] as String? ?? '',
-            units: (jsonDecode(row['item_units'] as String) as List<dynamic>).map((dynamic e) => ItemUnit.fromJson(e as Map<String, dynamic>)).toList(),
-          );
-    final ItemUnit unit =
-        item?.units.where((ItemUnit candidate) => candidate.name == unitName).firstOrNull ??
-        ItemUnit(factor: row[DatabaseSchema.columnFactor] as int? ?? 1, minCents: 0, retailCents: unitPriceCents, wholesaleCents: unitPriceCents, name: unitName);
-    return CartLine(
-      isPriceOverridden: false,
-      qtyMilli: row[DatabaseSchema.columnQtyMilli] as int? ?? 0,
-      unitPriceCents: unitPriceCents,
-      description: row[DatabaseSchema.columnDescription] as String? ?? '',
-      note: row[DatabaseSchema.columnNote] as String? ?? '',
-      item: item,
-      unit: unit,
-    );
+    final Item? item = itemId == null || row['item_units'] == null ? null : Item(isDecimal: row['item_decimal'] == 1, isVatExempt: row['item_vat_exempt'] == 1, code: row['item_code'] as String? ?? '', id: itemId, name: row['item_name'] as String? ?? '', units: (jsonDecode(row['item_units'] as String) as List<dynamic>).map((dynamic e) => ItemUnit.fromJson(e as Map<String, dynamic>)).toList());
+    final ItemUnit unit = item?.units.where((ItemUnit candidate) => candidate.name == unitName).firstOrNull ?? ItemUnit(factor: row[DatabaseSchema.columnFactor] as int? ?? 1, minCents: 0, retailCents: unitPriceCents, wholesaleCents: unitPriceCents, name: unitName);
+    return CartLine(isPriceOverridden: false, qtyMilli: row[DatabaseSchema.columnQtyMilli] as int? ?? 0, unitPriceCents: unitPriceCents, description: row[DatabaseSchema.columnDescription] as String? ?? '', note: row[DatabaseSchema.columnNote] as String? ?? '', item: item, unit: unit);
   }
 
   List<CartLine> _withSerials(List<CartLine> lines, List<Map<String, Object?>> rows) {
@@ -305,10 +201,7 @@ class SalesRepository {
     for (final Map<String, Object?> row in rows) {
       byItem.putIfAbsent(row[DatabaseSchema.columnItemId] as String? ?? '', () => <Map<String, Object?>>[]).add(row);
     }
-    return <CartLine>[
-      for (final CartLine line in lines)
-        if (line.item == null || !byItem.containsKey(line.item!.id)) line else _takeSerials(line, byItem[line.item!.id]!),
-    ];
+    return <CartLine>[for (final CartLine line in lines) if (line.item == null || !byItem.containsKey(line.item!.id)) line else _takeSerials(line, byItem[line.item!.id]!)];
   }
 
   CartLine _takeSerials(CartLine line, List<Map<String, Object?>> pool) {
@@ -320,15 +213,11 @@ class SalesRepository {
   }
 
   List<Tender> _toTenders(List<Map<String, Object?>> rows, int changeCents) {
-    final List<Tender> tenders = <Tender>[
-      for (final Map<String, Object?> row in rows)
-        Tender(amountCents: (row[DatabaseSchema.columnAmountCents] as int? ?? 0).abs(), reference: row[DatabaseSchema.columnReference] as String? ?? '', method: PaymentMethod.fromName(row[DatabaseSchema.columnMethod] as String? ?? '')),
-    ];
+    final List<Tender> tenders = <Tender>[for (final Map<String, Object?> row in rows) Tender(amountCents: (row[DatabaseSchema.columnAmountCents] as int? ?? 0).abs(), reference: row[DatabaseSchema.columnReference] as String? ?? '', method: PaymentMethod.fromName(row[DatabaseSchema.columnMethod] as String? ?? ''))];
     final int lastCash = tenders.lastIndexWhere((Tender tender) => tender.method.isCash);
     if (lastCash >= 0) tenders[lastCash] = tenders[lastCash].withAmount(tenders[lastCash].amountCents + changeCents);
     return tenders;
   }
 
-  SerialRecord _returned(SerialRecord record) =>
-      SerialRecord(isReturned: true, warrantyMonths: record.warrantyMonths, customerName: record.customerName, itemName: record.itemName, saleId: record.saleId, saleNumber: record.saleNumber, serial: record.serial, soldAt: record.soldAt);
+  SerialRecord _returned(SerialRecord record) => SerialRecord(isReturned: true, warrantyMonths: record.warrantyMonths, customerName: record.customerName, itemName: record.itemName, saleId: record.saleId, saleNumber: record.saleNumber, serial: record.serial, soldAt: record.soldAt);
 }

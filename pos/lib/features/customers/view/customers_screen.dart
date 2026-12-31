@@ -82,12 +82,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     _select(customer.id);
   }
 
-  Future<void> _receive(CustomerAccount account) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => ReceivePaymentSheet(account: account, onReceive: (Tender tender) => _confirmReceive(account, tender)),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _receive(CustomerAccount account) => showModalBottomSheet<void>(builder: (BuildContext context) => ReceivePaymentSheet(account: account, onReceive: (Tender tender) => _confirmReceive(account, tender)), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _confirmReceive(CustomerAccount account, Tender tender) async {
     final DateTime receivedAt = DateTime.now();
@@ -103,10 +98,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     }
     unawaited(HapticFeedback.mediumImpact());
     if (mounted) {
-      context.showBriefSnackBar(
-        '${tender.amountCents.asLkr} received from ${account.customer.name}',
-        action: SnackBarAction(label: 'PRINT RECEIPT', onPressed: () => unawaited(_printReceipt(updated, tender, receivedAt))),
-      );
+      context.showBriefSnackBar('${tender.amountCents.asLkr} received from ${account.customer.name}', action: SnackBarAction(label: 'PRINT RECEIPT', onPressed: () => unawaited(_printReceipt(updated, tender, receivedAt))));
     }
     return true;
   }
@@ -133,12 +125,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
       context.showErrorSnackBar('Only the owner can write off a bad debt. Sign in with the owner PIN.');
       return Future<void>.value();
     }
-    return showModalBottomSheet<void>(
-      builder: (BuildContext context) => WriteOffSheet(account: account, onWriteOff: (int amountCents, String note) => _confirmWriteOff(account, amountCents, note)),
-      constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-      context: context,
-      isScrollControlled: true,
-    );
+    return showModalBottomSheet<void>(builder: (BuildContext context) => WriteOffSheet(account: account, onWriteOff: (int amountCents, String note) => _confirmWriteOff(account, amountCents, note)), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
   }
 
   Future<bool> _confirmWriteOff(CustomerAccount account, int amountCents, String note) async {
@@ -152,12 +139,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     return true;
   }
 
-  Future<void> _openReminders() => showModalBottomSheet<void>(
-    builder: (BuildContext context) => OverdueRemindersSheet(loadOverdue: ref.read(customersControllerProvider.notifier).readOverdue, onSend: _sendReminder),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _openReminders() => showModalBottomSheet<void>(builder: (BuildContext context) => OverdueRemindersSheet(loadOverdue: ref.read(customersControllerProvider.notifier).readOverdue, onSend: _sendReminder), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _sendReminder(OverdueAccount overdue) async {
     final bool isOpened = await ref.read(customersControllerProvider.notifier).sendReminder(overdue);
@@ -178,23 +160,12 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             title: 'Customers',
             trailing: SizedBox(
               width: AppSpacing.actionButtonWidth,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-                label: const Text('New', maxLines: 1),
-                onPressed: _startNew,
-              ),
+              child: FilledButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('New', maxLines: 1), onPressed: _startNew),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-            child: AppTextField(
-              controller: _searchController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Search by Name or Phone',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-            ),
+            child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search by Name or Phone', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
@@ -203,27 +174,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
           if (owed > 0)
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.notifications_active_outlined, size: AppSpacing.iconButton),
-                label: const Text('Send Overdue Reminders', maxLines: 1, overflow: TextOverflow.ellipsis),
-                onPressed: () => unawaited(_openReminders()),
-              ),
+              child: OutlinedButton.icon(icon: const Icon(Icons.notifications_active_outlined, size: AppSpacing.iconButton), label: const Text('Send Overdue Reminders', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_openReminders())),
             ),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(
-                    icon: Icons.people_outline,
-                    message: accounts.isEmpty ? 'Add the shops and people who buy on credit or pay by cheque.' : 'Nobody matches that search.',
-                    title: accounts.isEmpty ? 'No customers yet' : 'No matching customers',
-                  )
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) => AccountTile(account: visible[index], isSelected: visible[index].customer.id == _selectedId, onTap: () => _select(visible[index].customer.id)),
-                    itemCount: visible.length,
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: Icons.people_outline, message: accounts.isEmpty ? 'Add the shops and people who buy on credit or pay by cheque.' : 'Nobody matches that search.', title: accounts.isEmpty ? 'No customers yet' : 'No matching customers') : ListView.separated(itemBuilder: (BuildContext context, int index) => AccountTile(account: visible[index], isSelected: visible[index].customer.id == _selectedId, onTap: () => _select(visible[index].customer.id)), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
@@ -281,31 +234,15 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                           if (account.hasBouncedCheque) const SizedBox(height: AppSpacing.sm),
                           if (account.hasBouncedCheque) const Text('This customer has a bounced cheque. Take cash before giving more credit.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
                           const SizedBox(height: AppSpacing.md),
-                          StatRow(
-                            children: <Widget>[
-                              for (int index = 0; index < Aging.labels.length; index++)
-                                StatTile(label: Aging.labels[index], value: aging.bucketsCents[index].asAmount, valueColor: index > 0 && aging.bucketsCents[index] > 0 ? AppColors.danger : AppColors.textPrimary),
-                            ],
-                          ),
+                          StatRow(children: <Widget>[for (int index = 0; index < Aging.labels.length; index++) StatTile(label: Aging.labels[index], value: aging.bucketsCents[index].asAmount, valueColor: index > 0 && aging.bucketsCents[index] > 0 ? AppColors.danger : AppColors.textPrimary)]),
                           const SizedBox(height: AppSpacing.md),
                           Row(
                             children: <Widget>[
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-                                  label: const Text('Print Statement', maxLines: 1),
-                                  onPressed: () => unawaited(_printStatement(account, entries)),
-                                ),
-                              ),
+                              Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), label: const Text('Print Statement', maxLines: 1), onPressed: () => unawaited(_printStatement(account, entries)))),
                               if (account.customer.phone.isNotEmpty) const SizedBox(width: AppSpacing.md),
-                              if (account.customer.phone.isNotEmpty)
-                                Expanded(
-                                  child: OutlinedButton(onPressed: () => unawaited(_sendStatement(account, entries)), child: const Text('WhatsApp', maxLines: 1)),
-                                ),
+                              if (account.customer.phone.isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => unawaited(_sendStatement(account, entries)), child: const Text('WhatsApp', maxLines: 1))),
                               const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: FilledButton(onPressed: () => unawaited(_receive(account)), child: const Text('Receive Payment', maxLines: 1)),
-                              ),
+                              Expanded(child: FilledButton(onPressed: () => unawaited(_receive(account)), child: const Text('Receive Payment', maxLines: 1))),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -328,21 +265,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                         ],
                       ),
                     ),
-                    ledger.when(
-                      data: (List<LedgerEntry> rows) => rows.isEmpty
-                          ? const SliverToBoxAdapter(
-                              child: Text('No credit sales or payments yet.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
-                            )
-                          : SliverList.separated(
-                              itemBuilder: (BuildContext context, int index) => LedgerRow(entry: rows[index]),
-                              itemCount: rows.length,
-                              separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider),
-                            ),
-                      error: (Object error, StackTrace stackTrace) => const SliverToBoxAdapter(
-                        child: Text('The account history could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                      ),
-                      loading: () => const SliverToBoxAdapter(child: Center(child: AppLoader())),
-                    ),
+                    ledger.when(data: (List<LedgerEntry> rows) => rows.isEmpty ? const SliverToBoxAdapter(child: Text('No credit sales or payments yet.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)) : SliverList.separated(itemBuilder: (BuildContext context, int index) => LedgerRow(entry: rows[index]), itemCount: rows.length, separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider)), error: (Object error, StackTrace stackTrace) => const SliverToBoxAdapter(child: Text('The account history could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint)), loading: () => const SliverToBoxAdapter(child: Center(child: AppLoader()))),
                   ],
                 ),
               ),
@@ -386,11 +309,5 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(customersControllerProvider)
-      .when(
-        data: _layout,
-        error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Customers could not be read from this tablet.', title: 'Something went wrong'),
-        loading: () => const Center(child: AppLoader()),
-      );
+  Widget build(BuildContext context) => ref.watch(customersControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Customers could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()));
 }

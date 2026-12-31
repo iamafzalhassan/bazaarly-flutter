@@ -16,14 +16,7 @@ abstract final class CostWrites {
     if (unit == null) return;
     final List<Map<String, Object?>> stock = await txn.rawQuery('SELECT COALESCE(SUM(${DatabaseSchema.columnQtyMilli}), 0) AS stock FROM ${DatabaseSchema.tableStockMovements} WHERE ${DatabaseSchema.columnItemId} = ?', <Object>[itemId]);
     final int existingBaseMilli = (stock.first['stock'] as int? ?? 0) - receivedBaseMilli;
-    final int averagedCents = existingBaseMilli <= 0 || unit.costCents <= 0 || receivedBaseMilli <= 0
-        ? landedUnitCents
-        : ((existingBaseMilli * unit.costCents + receivedBaseMilli * landedUnitCents) * 2 + existingBaseMilli + receivedBaseMilli) ~/ ((existingBaseMilli + receivedBaseMilli) * 2);
-    await txn.update(
-      DatabaseSchema.tableItems,
-      <String, Object?>{DatabaseSchema.columnUnits: jsonEncode(SuppliersRepository.costedUnits(units, unit, averagedCents).map((ItemUnit current) => current.toJson()).toList()), DatabaseSchema.columnUpdatedAt: createdAt},
-      where: '${DatabaseSchema.columnId} = ?',
-      whereArgs: <Object>[itemId],
-    );
+    final int averagedCents = existingBaseMilli <= 0 || unit.costCents <= 0 || receivedBaseMilli <= 0 ? landedUnitCents : ((existingBaseMilli * unit.costCents + receivedBaseMilli * landedUnitCents) * 2 + existingBaseMilli + receivedBaseMilli) ~/ ((existingBaseMilli + receivedBaseMilli) * 2);
+    await txn.update(DatabaseSchema.tableItems, <String, Object?>{DatabaseSchema.columnUnits: jsonEncode(SuppliersRepository.costedUnits(units, unit, averagedCents).map((ItemUnit current) => current.toJson()).toList()), DatabaseSchema.columnUpdatedAt: createdAt}, where: '${DatabaseSchema.columnId} = ?', whereArgs: <Object>[itemId]);
   }
 }

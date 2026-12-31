@@ -30,12 +30,7 @@ class SegmentedChoice<T> extends StatelessWidget {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: Text(
-                  labelOf(option),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.button.copyWith(color: isSelected ? AppColors.primaryOn : AppColors.textSecondary),
-                ),
+                child: Text(labelOf(option), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.button.copyWith(color: isSelected ? AppColors.primaryOn : AppColors.textSecondary)),
               ),
             ),
           ),

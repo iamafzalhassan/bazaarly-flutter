@@ -53,10 +53,7 @@ class ItemCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.divider),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,14 +61,7 @@ class ItemCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 if (_isGroup) ...<Widget>[const Icon(Icons.layers_outlined, color: AppColors.textSecondary, size: AppSpacing.iconInline), const SizedBox(width: AppSpacing.xs)],
-                Expanded(
-                  child: Text(
-                    _title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: isDimmed ? AppTextStyles.listPrimary.copyWith(color: AppColors.textDisabled) : AppTextStyles.listPrimary,
-                  ),
-                ),
+                Expanded(child: Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis, style: isDimmed ? AppTextStyles.listPrimary.copyWith(color: AppColors.textDisabled) : AppTextStyles.listPrimary)),
               ],
             ),
             const SizedBox(height: AppSpacing.xxs),
@@ -79,14 +69,7 @@ class ItemCard extends StatelessWidget {
             const Spacer(),
             Row(
               children: <Widget>[
-                Expanded(
-                  child: Text(
-                    _price,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: isDimmed ? AppTextStyles.amount.copyWith(color: AppColors.textDisabled) : AppTextStyles.amount,
-                  ),
-                ),
+                Expanded(child: Text(_price, maxLines: 1, overflow: TextOverflow.ellipsis, style: isDimmed ? AppTextStyles.amount.copyWith(color: AppColors.textDisabled) : AppTextStyles.amount)),
                 const SizedBox(width: AppSpacing.sm),
                 Text((_isGroup ? _groupStockMilli : entry.stockMilli).asQuantity, maxLines: 1, style: _stockStyle),
               ],

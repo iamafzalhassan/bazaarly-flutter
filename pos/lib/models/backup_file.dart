@@ -10,18 +10,7 @@ class BackupFile {
   factory BackupFile.fromJson(Map<String, dynamic> json) {
     final Object? tables = json['tables'];
     if (tables is! Map<String, dynamic>) throw const FormatException('No tables in this file');
-    return BackupFile(
-      shop: json['shop'] as Map<String, dynamic>?,
-      tables: <String, List<Map<String, dynamic>>>{
-        for (final MapEntry<String, dynamic> entry in tables.entries)
-          if (entry.value is List<dynamic>)
-            entry.key: <Map<String, dynamic>>[
-              for (final dynamic row in entry.value as List<dynamic>)
-                if (row is Map<String, dynamic>) row,
-            ],
-      },
-      exportedAt: DateTime.tryParse(json['exportedAt'] as String? ?? ''),
-    );
+    return BackupFile(shop: json['shop'] as Map<String, dynamic>?, tables: <String, List<Map<String, dynamic>>>{for (final MapEntry<String, dynamic> entry in tables.entries) if (entry.value is List<dynamic>) entry.key: <Map<String, dynamic>>[for (final dynamic row in entry.value as List<dynamic>) if (row is Map<String, dynamic>) row]}, exportedAt: DateTime.tryParse(json['exportedAt'] as String? ?? ''));
   }
 
   int get rowCount => tables.values.fold(0, (int sum, List<Map<String, dynamic>> rows) => sum + rows.length);

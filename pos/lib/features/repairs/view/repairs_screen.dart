@@ -89,23 +89,9 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
     if (!isOpened && mounted) context.showErrorSnackBar('WhatsApp could not be opened on this tablet.');
   }
 
-  Future<void> _collect(RepairJob job, int partsCents) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => CollectSheet(
-      job: job,
-      onCollect: (int finalCents, int warrantyMonths) => _advance(job, finalCents: finalCents, warrantyMonths: warrantyMonths),
-      partsCents: partsCents,
-    ),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _collect(RepairJob job, int partsCents) => showModalBottomSheet<void>(builder: (BuildContext context) => CollectSheet(job: job, onCollect: (int finalCents, int warrantyMonths) => _advance(job, finalCents: finalCents, warrantyMonths: warrantyMonths), partsCents: partsCents), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
-  Future<void> _closeUnrepaired(RepairJob job) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => CloseUnrepairedSheet(job: job, onClose: (RepairStatus status, int keptCents) => _confirmClose(job, status, keptCents)),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _closeUnrepaired(RepairJob job) => showModalBottomSheet<void>(builder: (BuildContext context) => CloseUnrepairedSheet(job: job, onClose: (RepairStatus status, int keptCents) => _confirmClose(job, status, keptCents)), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _confirmClose(RepairJob job, RepairStatus status, int keptCents) async {
     try {
@@ -123,12 +109,7 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
     return true;
   }
 
-  Future<void> _addPart(RepairJob job) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => AddPartSheet(jobNumber: job.number, onAdd: (Item item, int qtyMilli, int unitPriceCents) => _confirmPart(job, item, qtyMilli, unitPriceCents)),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _addPart(RepairJob job) => showModalBottomSheet<void>(builder: (BuildContext context) => AddPartSheet(jobNumber: job.number, onAdd: (Item item, int qtyMilli, int unitPriceCents) => _confirmPart(job, item, qtyMilli, unitPriceCents)), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _confirmPart(RepairJob job, Item item, int qtyMilli, int unitPriceCents) async {
     try {
@@ -220,34 +201,13 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-            child: AppTextField(
-              controller: _searchController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Search Job, Name, Phone or Device',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-            ),
+            child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search Job, Name, Phone or Device', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
             child: SegmentedChoice<RepairFilter>(labelOf: (RepairFilter filter) => filter.label, onSelected: (RepairFilter filter) => setState(() => _filter = filter), options: RepairFilter.values, selected: _filter),
           ),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(
-                    icon: _searchController.text.trim().isEmpty ? Icons.build_outlined : Icons.search_off_outlined,
-                    message: _searchController.text.trim().isEmpty ? 'Take in a device with New Job and print a slip for the customer.' : 'Nothing matches that search.',
-                    title: _searchController.text.trim().isEmpty ? 'No ${_filter.label.toLowerCase()} jobs' : 'No matching jobs',
-                  )
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) => _tile(visible[index]),
-                    itemCount: visible.length,
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: _searchController.text.trim().isEmpty ? Icons.build_outlined : Icons.search_off_outlined, message: _searchController.text.trim().isEmpty ? 'Take in a device with New Job and print a slip for the customer.' : 'Nothing matches that search.', title: _searchController.text.trim().isEmpty ? 'No ${_filter.label.toLowerCase()} jobs' : 'No matching jobs') : ListView.separated(itemBuilder: (BuildContext context, int index) => _tile(visible[index]), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
@@ -273,12 +233,7 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
           width: AppSpacing.amountColumn,
           child: Text(part.amountCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount, textAlign: TextAlign.end),
         ),
-        if (!job.status.isClosed)
-          IconButton(
-            icon: const Icon(Icons.close, size: AppSpacing.iconButton),
-            onPressed: () => unawaited(_removePart(job, part)),
-            tooltip: 'Put ${part.description} back into stock',
-          ),
+        if (!job.status.isClosed) IconButton(icon: const Icon(Icons.close, size: AppSpacing.iconButton), onPressed: () => unawaited(_removePart(job, part)), tooltip: 'Put ${part.description} back into stock'),
       ],
     ),
   );
@@ -292,11 +247,7 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
         const SizedBox(height: AppSpacing.sm),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-            label: const Text('Add Part Used', maxLines: 1, overflow: TextOverflow.ellipsis),
-            onPressed: () => unawaited(_addPart(job)),
-          ),
+          child: TextButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('Add Part Used', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_addPart(job))),
         ),
       ],
     ],
@@ -331,12 +282,7 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
                 Text(job.fault.isEmpty ? 'No fault noted' : job.fault, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
                 if (warranty.isNotEmpty) ...<Widget>[
                   const SizedBox(height: AppSpacing.md),
-                  Text(
-                    warranty,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: job.isUnderWarranty ? AppTextStyles.overline.copyWith(color: AppColors.success) : AppTextStyles.overline,
-                  ),
+                  Text(warranty, maxLines: 1, overflow: TextOverflow.ellipsis, style: job.isUnderWarranty ? AppTextStyles.overline.copyWith(color: AppColors.success) : AppTextStyles.overline),
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 StatRow(
@@ -350,13 +296,7 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-                        label: const Text('Print Slip', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        onPressed: () => unawaited(_print(job)),
-                      ),
-                    ),
+                    Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), label: const Text('Print Slip', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_print(job)))),
                     if (job.phone.isNotEmpty) const SizedBox(width: AppSpacing.md),
                     if (job.phone.isNotEmpty)
                       Expanded(
@@ -430,18 +370,16 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(repairsControllerProvider)
-      .when(
-        data: (List<RepairJob> jobs) => Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            _listPane(jobs),
-            const VerticalDivider(color: AppColors.divider, thickness: AppSpacing.hairline, width: AppSpacing.hairline),
-            Expanded(child: _rightPane(jobs)),
-          ],
-        ),
-        error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Repair jobs could not be read from this tablet.', title: 'Something went wrong'),
-        loading: () => const Center(child: AppLoader()),
-      );
+  Widget build(BuildContext context) => ref.watch(repairsControllerProvider).when(
+    data: (List<RepairJob> jobs) => Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _listPane(jobs),
+        const VerticalDivider(color: AppColors.divider, thickness: AppSpacing.hairline, width: AppSpacing.hairline),
+        Expanded(child: _rightPane(jobs)),
+      ],
+    ),
+    error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Repair jobs could not be read from this tablet.', title: 'Something went wrong'),
+    loading: () => const Center(child: AppLoader()),
+  );
 }

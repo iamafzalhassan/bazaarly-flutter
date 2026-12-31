@@ -52,14 +52,7 @@ class _AdminsScreenState extends ConsumerState<AdminsScreen> {
   }
 
   Future<void> _remove(AdminAccount admin) async {
-    final bool isConfirmed = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Keep',
-      confirmLabel: 'Remove Admin',
-      isDanger: true,
-      message: '${admin.email} will no longer be able to sign in here. The account itself stays in Supabase.',
-      title: 'Remove ${admin.email}?',
-    );
+    final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Keep', confirmLabel: 'Remove Admin', isDanger: true, message: '${admin.email} will no longer be able to sign in here. The account itself stays in Supabase.', title: 'Remove ${admin.email}?');
     if (!isConfirmed || !mounted) return;
     final String? problem = await ref.read(adminsControllerProvider.notifier).remove(admin);
     if (!mounted) return;
@@ -98,9 +91,7 @@ class _AdminsScreenState extends ConsumerState<AdminsScreen> {
     final String me = (ref.watch(authControllerProvider).valueOrNull ?? '').toLowerCase();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (int index = 0; index < admins.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _row(admins[index], admins[index].email.toLowerCase() == me)],
-      ],
+      children: <Widget>[for (int index = 0; index < admins.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _row(admins[index], admins[index].email.toLowerCase() == me)]],
     );
   }
 
@@ -130,16 +121,7 @@ class _AdminsScreenState extends ConsumerState<AdminsScreen> {
                     constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
                     child: Row(
                       children: <Widget>[
-                        Expanded(
-                          child: AppTextField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            label: 'Email of an Existing Account',
-                            onChanged: _refresh,
-                            onSubmitted: (String _) => unawaited(_add()),
-                            textInputAction: TextInputAction.done,
-                          ),
-                        ),
+                        Expanded(child: AppTextField(controller: _emailController, keyboardType: TextInputType.emailAddress, label: 'Email of an Existing Account', onChanged: _refresh, onSubmitted: (String _) => unawaited(_add()), textInputAction: TextInputAction.done)),
                         const SizedBox(width: AppSpacing.md),
                         SizedBox(
                           width: AppSpacing.actionButtonWidth,
@@ -156,11 +138,7 @@ class _AdminsScreenState extends ConsumerState<AdminsScreen> {
                 const Text('Create the account first in Supabase under Authentication, Add user. Shop accounts cannot become admins.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
                 const SizedBox(height: AppSpacing.xl),
                 const SectionHeader(label: 'PLATFORM ADMINS'),
-                admins.when(
-                  data: _list,
-                  error: (Object error, StackTrace stackTrace) => Text(problemOf(error), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                  loading: () => const Center(child: AppLoader()),
-                ),
+                admins.when(data: _list, error: (Object error, StackTrace stackTrace) => Text(problemOf(error), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint), loading: () => const Center(child: AppLoader())),
               ],
             ),
           ),

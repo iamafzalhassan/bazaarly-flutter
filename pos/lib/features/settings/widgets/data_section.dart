@@ -66,12 +66,7 @@ class _DataSectionState extends ConsumerState<DataSection> {
       context.showErrorSnackBar('There are no items in this file.');
       return;
     }
-    await showModalBottomSheet<void>(
-      builder: (BuildContext context) => ItemImportSheet(onImport: () => _confirmImport(plan!), plan: plan!),
-      constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-      context: context,
-      isScrollControlled: true,
-    );
+    await showModalBottomSheet<void>(builder: (BuildContext context) => ItemImportSheet(onImport: () => _confirmImport(plan!), plan: plan!), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
   }
 
   Future<bool> _confirmImport(ItemImportPlan plan) async {
@@ -113,9 +108,7 @@ class _DataSectionState extends ConsumerState<DataSection> {
           for (final MapEntry<String, int> entry in _data.backupSummary(backup).entries) ...<Widget>[
             Row(
               children: <Widget>[
-                Expanded(
-                  child: Text(entry.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-                ),
+                Expanded(child: Text(entry.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
                 const SizedBox(width: AppSpacing.md),
                 Text('${entry.value}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               ],
@@ -123,22 +116,13 @@ class _DataSectionState extends ConsumerState<DataSection> {
             const SizedBox(height: AppSpacing.xs),
           ],
           const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'If cloud sync is on, restored records are copied to the cloud and the other tablets are merged back in. Nothing is deleted from the cloud.',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.listSecondary,
-          ),
+          const Text('If cloud sync is on, restored records are copied to the cloud and the other tablets are merged back in. Nothing is deleted from the cloud.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         ],
       ),
     );
   }
 
-  Widget _button(String label, IconData icon, Future<void> Function() onPressed, {required bool isEnabled}) => OutlinedButton.icon(
-    icon: Icon(icon, size: AppSpacing.iconButton),
-    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-    onPressed: isEnabled ? () => unawaited(onPressed()) : null,
-  );
+  Widget _button(String label, IconData icon, Future<void> Function() onPressed, {required bool isEnabled}) => OutlinedButton.icon(icon: Icon(icon, size: AppSpacing.iconButton), label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: isEnabled ? () => unawaited(onPressed()) : null);
 
   @override
   Widget build(BuildContext context) {
@@ -147,12 +131,7 @@ class _DataSectionState extends ConsumerState<DataSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const SectionHeader(label: 'BACKUP FILES AND ITEM LISTS'),
-        const Text(
-          'Backup and item files are saved in Downloads, in the Bazaarly folder. The item CSV columns are NAME, CODE, UNIT, RETAIL, WHOLESALE, COST, STOCK, REORDER, DECIMAL, VAT EXEMPT and TRACK SERIALS.',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.listSecondary,
-        ),
+        const Text('Backup and item files are saved in Downloads, in the Bazaarly folder. The item CSV columns are NAME, CODE, UNIT, RETAIL, WHOLESALE, COST, STOCK, REORDER, DECIMAL, VAT EXEMPT and TRACK SERIALS.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[

@@ -40,12 +40,7 @@ class PurchaseOrderSheet extends StatelessWidget {
             children: <Widget>[
               Text(line.itemName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                line.unitCostCents > 0 ? '${line.qtyMilli.asQuantity} ${line.unitName}  ×  ${line.unitCostCents.asAmount}' : '${line.qtyMilli.asQuantity} ${line.unitName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.listSecondary,
-              ),
+              Text(line.unitCostCents > 0 ? '${line.qtyMilli.asQuantity} ${line.unitName}  ×  ${line.unitCostCents.asAmount}' : '${line.qtyMilli.asQuantity} ${line.unitName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ],
           ),
         ),

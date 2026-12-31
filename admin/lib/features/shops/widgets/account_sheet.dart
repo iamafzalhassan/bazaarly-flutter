@@ -63,40 +63,13 @@ class _AccountSheetState extends State<AccountSheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _planController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: 'Plan Name',
-                onChanged: _refresh,
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _planController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Plan Name', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _feeController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Monthly Fee',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _feeController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Monthly Fee', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next)),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        AppTextField(
-          controller: _noteController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Private Note (Optional)',
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
-        ),
+        AppTextField(controller: _noteController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Private Note (Optional)', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
         const SizedBox(height: AppSpacing.sm),
         const Text('A shop with no monthly fee is never marked overdue. The shop does not see this note.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.lg),

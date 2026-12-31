@@ -54,9 +54,7 @@ class PrinterSection extends StatelessWidget {
     height: AppSpacing.touchTarget,
     child: Row(
       children: <Widget>[
-        Expanded(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
-        ),
+        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline)),
         ?trailing,
       ],
     ),
@@ -70,14 +68,7 @@ class PrinterSection extends StatelessWidget {
       _subheading('PAPER WIDTH'),
       SegmentedChoice<ThermalPaper>(labelOf: (ThermalPaper paper) => paper.label, onSelected: onPaperChanged, options: ThermalPaper.values, selected: state.settings.paper),
       const SizedBox(height: AppSpacing.lg),
-      _subheading(
-        'PAIRED PRINTERS',
-        trailing: TextButton.icon(
-          icon: const Icon(Icons.refresh, size: AppSpacing.iconButton),
-          label: const Text('Refresh', maxLines: 1, overflow: TextOverflow.ellipsis),
-          onPressed: state.isLoading ? null : onRefresh,
-        ),
-      ),
+      _subheading('PAIRED PRINTERS', trailing: TextButton.icon(icon: const Icon(Icons.refresh, size: AppSpacing.iconButton), label: const Text('Refresh', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: state.isLoading ? null : onRefresh)),
       _devices(),
       const SizedBox(height: AppSpacing.lg),
       if (!state.settings.hasDevice) const Text('Choose a printer, or bills will be saved without printing.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),

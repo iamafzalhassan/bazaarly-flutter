@@ -88,50 +88,17 @@ class _PaymentSheetState extends State<PaymentSheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _monthsController,
-                inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                keyboardType: TextInputType.number,
-                label: 'Months Paid For',
-                onChanged: _onMonthsChanged,
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _monthsController, inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly], keyboardType: TextInputType.number, label: 'Months Paid For', onChanged: _onMonthsChanged, selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _amountController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Amount Received',
-                onChanged: _refresh,
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _amountController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Amount Received', onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next)),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
         SegmentedChoice<String>(labelOf: (String method) => method, onSelected: (String method) => setState(() => _method = method), options: _methods, selected: _method),
         const SizedBox(height: AppSpacing.md),
-        AppTextField(
-          controller: _noteController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Note, Like a Bank Reference (Optional)',
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
-        ),
+        AppTextField(controller: _noteController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Note, Like a Bank Reference (Optional)', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          _months > 0 ? 'Paid until moves to ${_dayFormat.format(_nextPaidUntil).toUpperCase()}. Payments are kept for good and cannot be edited.' : 'Enter at least one month.',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: _months > 0 ? AppTextStyles.listSecondary : AppTextStyles.errorHint,
-        ),
+        Text(_months > 0 ? 'Paid until moves to ${_dayFormat.format(_nextPaidUntil).toUpperCase()}. Payments are kept for good and cannot be edited.' : 'Enter at least one month.', maxLines: 2, overflow: TextOverflow.ellipsis, style: _months > 0 ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
         const SizedBox(height: AppSpacing.lg),
         SheetActions(
           primary: FilledButton(

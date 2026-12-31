@@ -29,12 +29,7 @@ class OverviewScreen extends ConsumerWidget {
 
   final ValueChanged<String> onOpenShop;
 
-  String _reasonOf(Shop shop) => <String>[
-    if (shop.isSuspended) 'SUSPENDED',
-    if (shop.isOverdue) 'PAYMENT OVERDUE SINCE ${_dateFormat.format(shop.paidUntil!).toUpperCase()}',
-    if (!shop.hasProfile) 'NO SHOP DETAILS SYNCED',
-    if (shop.isSilent) shop.lastSeen == null ? 'NEVER SYNCED' : 'NO SYNC SINCE ${_dateFormat.format(shop.lastSeen!).toUpperCase()}',
-  ].join('  ·  ');
+  String _reasonOf(Shop shop) => <String>[if (shop.isSuspended) 'SUSPENDED', if (shop.isOverdue) 'PAYMENT OVERDUE SINCE ${_dateFormat.format(shop.paidUntil!).toUpperCase()}', if (!shop.hasProfile) 'NO SHOP DETAILS SYNCED', if (shop.isSilent) shop.lastSeen == null ? 'NEVER SYNCED' : 'NO SYNC SINCE ${_dateFormat.format(shop.lastSeen!).toUpperCase()}'].join('  ·  ');
 
   Widget _attentionTile(Shop shop) => TapCard(
     onTap: () => onOpenShop(shop.id),
@@ -156,13 +151,7 @@ class OverviewScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         PaneHeader(subtitle: _dayFormat.format(DateTime.now()).toUpperCase(), title: 'Overview'),
-        Expanded(
-          child: error != null
-              ? EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'The overview could not be loaded')
-              : shops.hasValue && tablets.hasValue && payments.hasValue
-              ? _body(shops.requireValue, tablets.requireValue, payments.requireValue)
-              : const Center(child: AppLoader()),
-        ),
+        Expanded(child: error != null ? EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'The overview could not be loaded') : shops.hasValue && tablets.hasValue && payments.hasValue ? _body(shops.requireValue, tablets.requireValue, payments.requireValue) : const Center(child: AppLoader())),
       ],
     );
   }

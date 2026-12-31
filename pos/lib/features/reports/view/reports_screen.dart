@@ -187,16 +187,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final int percent = thresholdCents <= 0 ? 0 : turnoverCents * 100 ~/ thresholdCents;
     return Row(
       children: <Widget>[
-        Expanded(
-          child: Text('$label at ${thresholdCents.asLkr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-        ),
+        Expanded(child: Text('$label at ${thresholdCents.asLkr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
         const SizedBox(width: AppSpacing.md),
-        Text(
-          '$percent% REACHED',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.overline.copyWith(color: percent >= _warnPercent ? AppColors.danger : AppColors.textSecondary),
-        ),
+        Text('$percent% REACHED', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline.copyWith(color: percent >= _warnPercent ? AppColors.danger : AppColors.textSecondary)),
       ],
     );
   }
@@ -231,33 +224,37 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _section('SALES', <Widget>[
-                  TotalsRow(cents: report.salesCents, label: 'Sold'),
-                  TotalsRow(cents: -report.discountCents, label: 'Discounts Given'),
-                  TotalsRow(cents: -report.returnsCents, label: 'Returns'),
-                  if (report.vatCents != 0 || profile.taxMode == TaxMode.vat) TotalsRow(cents: report.vatCents, label: 'VAT Inside Net Sales'),
-                  TotalsRow(cents: report.owedCents, label: 'Customers Owe You Now'),
-                  if (report.badDebtCents > 0) TotalsRow(cents: -report.badDebtCents, label: 'Bad Debts Written Off'),
-                ]),
+                _section(
+                  'SALES',
+                  <Widget>[
+                    TotalsRow(cents: report.salesCents, label: 'Sold'),
+                    TotalsRow(cents: -report.discountCents, label: 'Discounts Given'),
+                    TotalsRow(cents: -report.returnsCents, label: 'Returns'),
+                    if (report.vatCents != 0 || profile.taxMode == TaxMode.vat) TotalsRow(cents: report.vatCents, label: 'VAT Inside Net Sales'),
+                    TotalsRow(cents: report.owedCents, label: 'Customers Owe You Now'),
+                    if (report.badDebtCents > 0) TotalsRow(cents: -report.badDebtCents, label: 'Bad Debts Written Off'),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 _section('MONEY IN BY METHOD', <Widget>[
                   if (report.byMethod.isEmpty) const Text('No payments in this period.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
-                  for (final PaymentMethod method in PaymentMethod.values)
-                    if (report.byMethod.containsKey(method)) TotalsRow(cents: report.byMethod[method] ?? 0, label: method == PaymentMethod.credit ? 'Sold on Credit' : method.label),
+                  for (final PaymentMethod method in PaymentMethod.values) if (report.byMethod.containsKey(method)) TotalsRow(cents: report.byMethod[method] ?? 0, label: method == PaymentMethod.credit ? 'Sold on Credit' : method.label),
                 ]),
                 if (report.byStaff.length > 1) ...<Widget>[
                   const SizedBox(height: AppSpacing.xl),
                   _section('SALES BY STAFF', <Widget>[for (final MapEntry<String, int> entry in report.byStaff.entries) TotalsRow(cents: entry.value, label: entry.key)]),
                 ],
                 const SizedBox(height: AppSpacing.xl),
-                _section('TAX REGISTRATION', <Widget>[
-                  TotalsRow(cents: report.yearSalesCents, isBold: true, label: 'Turnover, Last 12 Months'),
-                  _thresholdRow('SSCL', report.yearSalesCents, profile.ssclThresholdCents),
-                  _thresholdRow('VAT', report.yearSalesCents, profile.vatThresholdCents),
-                  Text('Registered as: ${profile.taxMode.label}. Check the current thresholds with the IRD and set them in Settings.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
-                  if (profile.taxMode == TaxMode.none && report.yearSalesCents >= profile.ssclThresholdCents)
-                    const Text('Your turnover is over the SSCL threshold. Talk to your accountant about registering.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                ]),
+                _section(
+                  'TAX REGISTRATION',
+                  <Widget>[
+                    TotalsRow(cents: report.yearSalesCents, isBold: true, label: 'Turnover, Last 12 Months'),
+                    _thresholdRow('SSCL', report.yearSalesCents, profile.ssclThresholdCents),
+                    _thresholdRow('VAT', report.yearSalesCents, profile.vatThresholdCents),
+                    Text('Registered as: ${profile.taxMode.label}. Check the current thresholds with the IRD and set them in Settings.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
+                    if (profile.taxMode == TaxMode.none && report.yearSalesCents >= profile.ssclThresholdCents) const Text('Your turnover is over the SSCL threshold. Talk to your accountant about registering.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
+                  ],
+                ),
               ],
             ),
           ),
@@ -273,20 +270,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 for (int index = 0; index < report.topItems.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _topItemRow(report.topItems[index], index + 1)],
                 const SizedBox(height: AppSpacing.xl),
                 const SectionHeader(label: 'ACTIVITY'),
-                ref
-                    .watch(rangeActivityProvider(_range))
-                    .when(
-                      data: (List<ActivityEntry> entries) => entries.isEmpty
-                          ? const Text('No discounts, bargains, removed lines or returns in this period.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                for (int index = 0; index < entries.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _activityRow(entries[index])],
-                              ],
-                            ),
-                      error: (Object error, StackTrace stackTrace) => const Text('The activity log could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                      loading: () => const Center(child: AppLoader()),
-                    ),
+                ref.watch(rangeActivityProvider(_range)).when(
+                  data: (List<ActivityEntry> entries) => entries.isEmpty
+                      ? const Text('No discounts, bargains, removed lines or returns in this period.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[for (int index = 0; index < entries.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), _activityRow(entries[index])]],
+                        ),
+                  error: (Object error, StackTrace stackTrace) => const Text('The activity log could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
+                  loading: () => const Center(child: AppLoader()),
+                ),
               ],
             ),
           ),
@@ -318,12 +311,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             children: <Widget>[
               Text(profit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                profit.hasCost ? '${profit.qtyMilli.asQuantity} ${profit.unitName} SOLD  ·  ${profit.marginPercent}% MARGIN' : '${profit.qtyMilli.asQuantity} ${profit.unitName} SOLD  ·  ${profit.linesWithoutCost} LINES WITHOUT COST',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: profit.hasCost ? AppTextStyles.listSecondary : AppTextStyles.errorHint,
-              ),
+              Text(profit.hasCost ? '${profit.qtyMilli.asQuantity} ${profit.unitName} SOLD  ·  ${profit.marginPercent}% MARGIN' : '${profit.qtyMilli.asQuantity} ${profit.unitName} SOLD  ·  ${profit.linesWithoutCost} LINES WITHOUT COST', maxLines: 1, overflow: TextOverflow.ellipsis, style: profit.hasCost ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
             ],
           ),
         ),
@@ -335,13 +323,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            profit.profitCents.asAmount,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: profit.profitCents >= 0 ? AppColors.success : AppColors.danger),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(profit.profitCents.asAmount, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: profit.profitCents >= 0 ? AppColors.success : AppColors.danger), textAlign: TextAlign.end),
         ),
       ],
     ),
@@ -402,14 +384,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               children: <Widget>[
                 Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
                 const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  item.kind == StockHealthKind.dead
-                      ? '${item.stockMilli.asQuantity} ${item.unitName} IN STOCK  ·  ${lastSoldAt == null ? 'NEVER SOLD' : 'LAST SOLD ${_dayFormat.format(lastSoldAt).toUpperCase()}'}'
-                      : '${item.stockMilli.asQuantity} ${item.unitName} IN STOCK  ·  ${item.soldMilli.asQuantity} SOLD IN ${StockHealth.windowDays} DAYS  ·  ${item.coverDays} DAYS OF STOCK',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.listSecondary,
-                ),
+                Text(item.kind == StockHealthKind.dead ? '${item.stockMilli.asQuantity} ${item.unitName} IN STOCK  ·  ${lastSoldAt == null ? 'NEVER SOLD' : 'LAST SOLD ${_dayFormat.format(lastSoldAt).toUpperCase()}'}' : '${item.stockMilli.asQuantity} ${item.unitName} IN STOCK  ·  ${item.soldMilli.asQuantity} SOLD IN ${StockHealth.windowDays} DAYS  ·  ${item.coverDays} DAYS OF STOCK', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
               ],
             ),
           ),
@@ -453,30 +428,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget _scrolling(Widget child) => SingleChildScrollView(padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), child: child);
 
   Widget _body(ShopProfile profile) => switch (_view) {
-    ReportView.summary =>
-      ref
-          .watch(rangeReportProvider(_range))
-          .when(
-            data: (Report report) => _scrolling(_report(report, profile)),
-            error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The report could not be read from this tablet.', title: 'Something went wrong'),
-            loading: () => const Center(child: AppLoader()),
-          ),
-    ReportView.itemProfit =>
-      ref
-          .watch(itemProfitProvider(_range))
-          .when(
-            data: _itemProfit,
-            error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Profit by item could not be read from this tablet.', title: 'Something went wrong'),
-            loading: () => const Center(child: AppLoader()),
-          ),
-    ReportView.stockHealth =>
-      ref
-          .watch(stockHealthProvider)
-          .when(
-            data: _stockHealth,
-            error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Stock could not be read from this tablet.', title: 'Something went wrong'),
-            loading: () => const Center(child: AppLoader()),
-          ),
+    ReportView.summary => ref.watch(rangeReportProvider(_range)).when(data: (Report report) => _scrolling(_report(report, profile)), error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The report could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader())),
+    ReportView.itemProfit => ref.watch(itemProfitProvider(_range)).when(data: _itemProfit, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Profit by item could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader())),
+    ReportView.stockHealth => ref.watch(stockHealthProvider).when(data: _stockHealth, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Stock could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader())),
   };
 
   @override
@@ -518,9 +472,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   alignment: Alignment.centerLeft,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-                    child: _view.usesPeriod
-                        ? SegmentedChoice<ReportPeriod>(labelOf: (ReportPeriod period) => period.label, onSelected: _selectPeriod, options: ReportPeriod.values, selected: _period)
-                        : const SizedBox(height: AppSpacing.controlHeight),
+                    child: _view.usesPeriod ? SegmentedChoice<ReportPeriod>(labelOf: (ReportPeriod period) => period.label, onSelected: _selectPeriod, options: ReportPeriod.values, selected: _period) : const SizedBox(height: AppSpacing.controlHeight),
                   ),
                 ),
               ),

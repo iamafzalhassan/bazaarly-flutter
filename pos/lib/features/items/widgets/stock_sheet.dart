@@ -103,12 +103,7 @@ class _StockSheetState extends ConsumerState<StockSheet> {
     if (picked != null && mounted) setState(() => _expiry = picked);
   }
 
-  Future<void> _pickSupplier() => showModalBottomSheet<void>(
-    builder: (BuildContext context) => SupplierPickerSheet(onSelected: _setSupplier, selectedId: _supplier?.id),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _pickSupplier() => showModalBottomSheet<void>(builder: (BuildContext context) => SupplierPickerSheet(onSelected: _setSupplier, selectedId: _supplier?.id), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   void _setSupplier(Supplier? supplier) => setState(() {
     _isConsignment = supplier != null && _isConsignment;
@@ -121,21 +116,7 @@ class _StockSheetState extends ConsumerState<StockSheet> {
     setState(() => _isSaving = true);
     try {
       await switch (widget.action) {
-        StockAction.receive =>
-          ref
-              .read(suppliersControllerProvider.notifier)
-              .receive(
-                batch: _batchController.text.trim().toUpperCase(),
-                expiry: _expiry,
-                extrasCents: _extrasController.text.asCentsOrNull ?? 0,
-                isConsignment: _isConsignment,
-                item: widget.entry.item,
-                location: _location,
-                qtyMilli: _enteredMilli,
-                supplier: _supplier,
-                unit: _unit,
-                unitCostCents: _costController.text.asCentsOrNull ?? 0,
-              ),
+        StockAction.receive => ref.read(suppliersControllerProvider.notifier).receive(batch: _batchController.text.trim().toUpperCase(), expiry: _expiry, extrasCents: _extrasController.text.asCentsOrNull ?? 0, isConsignment: _isConsignment, item: widget.entry.item, location: _location, qtyMilli: _enteredMilli, supplier: _supplier, unit: _unit, unitCostCents: _costController.text.asCentsOrNull ?? 0),
         StockAction.count => ref.read(itemsControllerProvider.notifier).moveStock(widget.entry.item.id, _movementMilli, StockReason.adjustment, location: _location),
         StockAction.transfer => ref.read(itemsControllerProvider.notifier).transfer(widget.entry.item.id, _movementMilli, from: _location, to: _otherLocation),
       };
@@ -150,16 +131,7 @@ class _StockSheetState extends ConsumerState<StockSheet> {
     Navigator.of(context).pop();
   }
 
-  Widget _money(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: _refresh,
-    prefixText: 'Rs. ',
-    selectAllOnFocus: true,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _money(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: _refresh, prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.next);
 
   @override
   void dispose() {
@@ -178,12 +150,7 @@ class _StockSheetState extends ConsumerState<StockSheet> {
       child: SheetFrame(
         title: widget.action.title,
         children: <Widget>[
-          Text(
-            '${widget.entry.item.name}: ${widget.entry.stockMilli.asQuantity} $_baseName in the shop, ${widget.entry.godownMilli.asQuantity} in the godown',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.listSecondary,
-          ),
+          Text('${widget.entry.item.name}: ${widget.entry.stockMilli.asQuantity} $_baseName in the shop, ${widget.entry.godownMilli.asQuantity} in the godown', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
           const SizedBox(height: AppSpacing.md),
           Text(_locationLabel.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
           const SizedBox(height: AppSpacing.sm),
@@ -215,40 +182,16 @@ class _StockSheetState extends ConsumerState<StockSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.local_shipping_outlined, size: AppSpacing.iconButton),
-              label: Text(supplier == null ? 'Choose Supplier (Optional)' : 'FROM ${supplier.name}', maxLines: 1, overflow: TextOverflow.ellipsis),
-              onPressed: () => unawaited(_pickSupplier()),
-            ),
+            OutlinedButton.icon(icon: const Icon(Icons.local_shipping_outlined, size: AppSpacing.iconButton), label: Text(supplier == null ? 'Choose Supplier (Optional)' : 'FROM ${supplier.name}', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_pickSupplier())),
             if (supplier != null) const SizedBox(height: AppSpacing.md),
-            if (supplier != null)
-              SegmentedChoice<bool>(
-                labelOf: (bool isConsignment) => isConsignment ? 'On Consignment, Pay When Sold' : 'Bought, I Owe Now',
-                onSelected: (bool value) => setState(() => _isConsignment = value),
-                options: const <bool>[false, true],
-                selected: _isConsignment,
-              ),
+            if (supplier != null) SegmentedChoice<bool>(labelOf: (bool isConsignment) => isConsignment ? 'On Consignment, Pay When Sold' : 'Bought, I Owe Now', onSelected: (bool value) => setState(() => _isConsignment = value), options: const <bool>[false, true], selected: _isConsignment),
             if (ref.watch(settingsControllerProvider).hasPack(TradePack.expiryBatch)) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: <Widget>[
-                  Expanded(
-                    child: AppTextField(
-                      controller: _batchController,
-                      inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                      label: 'Batch Number',
-                      textCapitalization: TextCapitalization.characters,
-                      textInputAction: TextInputAction.done,
-                    ),
-                  ),
+                  Expanded(child: AppTextField(controller: _batchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Batch Number', textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done)),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton),
-                      label: Text(expiry == null ? 'Expiry Date' : 'EXPIRES ${_expiryFormat.format(expiry).toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                      onPressed: () => unawaited(_pickExpiry()),
-                    ),
-                  ),
+                  Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.event_outlined, size: AppSpacing.iconButton), label: Text(expiry == null ? 'Expiry Date' : 'EXPIRES ${_expiryFormat.format(expiry).toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_pickExpiry()))),
                 ],
               ),
             ],

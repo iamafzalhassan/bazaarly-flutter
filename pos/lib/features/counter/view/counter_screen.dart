@@ -108,32 +108,13 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
 
   List<CatalogueEntry> _variantsOf(CatalogueEntry entry) {
     final List<CatalogueEntry> entries = ref.read(itemsControllerProvider).valueOrNull ?? <CatalogueEntry>[];
-    final Set<String> ids = <String>{
-      for (final Item item in CatalogueEntry.variantsOf(entries, entry.item))
-        if (!item.isArchived) item.id,
-    };
+    final Set<String> ids = <String>{for (final Item item in CatalogueEntry.variantsOf(entries, entry.item)) if (!item.isArchived) item.id};
     return entries.where((CatalogueEntry candidate) => ids.contains(candidate.item.id)).toList();
   }
 
-  Future<void> _openSheet(Widget sheet) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => sheet,
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _openSheet(Widget sheet) => showModalBottomSheet<void>(builder: (BuildContext context) => sheet, constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
-  Future<void> _editLine(int index, CartLine line, PriceTier tier, {bool focusesSerials = false}) => _openSheet(
-    LineEditSheet(
-      focusesSerials: focusesSerials,
-      line: line,
-      noteLabel: ref.read(settingsControllerProvider).lineNoteLabel,
-      onApproveBargain: ref.read(ownerSessionControllerProvider.notifier).needsApproval ? () => requestManagerApproval(context, 'A cashier is selling below the price. A manager or the owner must approve.') : null,
-      onCheckSerials: ref.read(counterControllerProvider.notifier).serialProblem,
-      onRemove: () => ref.read(counterControllerProvider.notifier).removeLine(index),
-      onSave: (CartLine updated) => ref.read(counterControllerProvider.notifier).replaceLine(index, updated),
-      tier: tier,
-    ),
-  );
+  Future<void> _editLine(int index, CartLine line, PriceTier tier, {bool focusesSerials = false}) => _openSheet(LineEditSheet(focusesSerials: focusesSerials, line: line, noteLabel: ref.read(settingsControllerProvider).lineNoteLabel, onApproveBargain: ref.read(ownerSessionControllerProvider.notifier).needsApproval ? () => requestManagerApproval(context, 'A cashier is selling below the price. A manager or the owner must approve.') : null, onCheckSerials: ref.read(counterControllerProvider.notifier).serialProblem, onRemove: () => ref.read(counterControllerProvider.notifier).removeLine(index), onSave: (CartLine updated) => ref.read(counterControllerProvider.notifier).replaceLine(index, updated), tier: tier));
 
   Future<void> _quickSale() => _openSheet(QuickSaleSheet(onAdd: ref.read(counterControllerProvider.notifier).addQuickSale));
 
@@ -149,13 +130,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
     await ref.read(counterControllerProvider.notifier).resume(bill);
   }
 
-  Future<void> _hold(CounterState counter) => _openSheet(
-    HoldSheet(
-      canTakeAdvance: counter.account != null,
-      defaultLabel: counter.account?.customer.name ?? 'HELD AT ${_timeFormat.format(DateTime.now()).toUpperCase()}',
-      onHold: (String label, int advanceCents, PaymentMethod method) => _confirmHold(counter, label, advanceCents, method),
-    ),
-  );
+  Future<void> _hold(CounterState counter) => _openSheet(HoldSheet(canTakeAdvance: counter.account != null, defaultLabel: counter.account?.customer.name ?? 'HELD AT ${_timeFormat.format(DateTime.now()).toUpperCase()}', onHold: (String label, int advanceCents, PaymentMethod method) => _confirmHold(counter, label, advanceCents, method)));
 
   Future<bool> _confirmHold(CounterState counter, String label, int advanceCents, PaymentMethod method) async {
     final CustomerAccount? account = counter.account;
@@ -186,23 +161,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
     return _editLine(index, line, counter.tier, focusesSerials: true);
   }
 
-  Future<void> _charge(CounterState counter) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (BuildContext context) => Consumer(
-        builder: (BuildContext context, WidgetRef ref, Widget? child) => ChargeScreen(
-          account: counter.account,
-          billNumber: ref.read(counterControllerProvider.notifier).pendingBillNumber,
-          exchangeCents: counter.exchangeCents,
-          exchangeCreditOwedCents: counter.exchangeCreditOwedCents,
-          onAccountChanged: ref.read(counterControllerProvider.notifier).setAccount,
-          onApproveDiscount: ref.read(ownerSessionControllerProvider.notifier).needsApproval ? () => requestManagerApproval(context, 'A cashier is giving a discount. A manager or the owner must approve.') : null,
-          onCharge: _completeSale,
-          subtotalCents: ref.watch(counterControllerProvider.select((CounterState state) => state.subtotalCents)),
-          takesDeliveryNote: ref.read(settingsControllerProvider).takesDeliveryNote,
-        ),
-      ),
-    ),
-  );
+  Future<void> _charge(CounterState counter) => Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (BuildContext context) => Consumer(builder: (BuildContext context, WidgetRef ref, Widget? child) => ChargeScreen(account: counter.account, billNumber: ref.read(counterControllerProvider.notifier).pendingBillNumber, exchangeCents: counter.exchangeCents, exchangeCreditOwedCents: counter.exchangeCreditOwedCents, onAccountChanged: ref.read(counterControllerProvider.notifier).setAccount, onApproveDiscount: ref.read(ownerSessionControllerProvider.notifier).needsApproval ? () => requestManagerApproval(context, 'A cashier is giving a discount. A manager or the owner must approve.') : null, onCharge: _completeSale, subtotalCents: ref.watch(counterControllerProvider.select((CounterState state) => state.subtotalCents)), takesDeliveryNote: ref.read(settingsControllerProvider).takesDeliveryNote))));
 
   Future<bool> _completeSale(int discountCents, List<Tender> tenders, String note) async {
     final CounterController controller = ref.read(counterControllerProvider.notifier);
@@ -239,10 +198,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
   Future<void> _printWith(CounterController controller, BuildContext messenger, Sale sale) async {
     final PrintOutcome outcome = await controller.printSale(sale);
     if (outcome.isSent || !messenger.mounted) return;
-    messenger.showBriefSnackBar(
-      outcome.message(sale.number),
-      action: SnackBarAction(label: 'Print Again', onPressed: () => unawaited(_printWith(controller, messenger, sale))),
-    );
+    messenger.showBriefSnackBar(outcome.message(sale.number), action: SnackBarAction(label: 'Print Again', onPressed: () => unawaited(_printWith(controller, messenger, sale))));
   }
 
   Future<void> _print(Sale sale) => _printWith(ref.read(counterControllerProvider.notifier), ScaffoldMessenger.of(context).context, sale);
@@ -271,10 +227,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
   Future<void> _printSavedQuote(Quote quote) async {
     final PrintOutcome outcome = await ref.read(quotesControllerProvider.notifier).printQuote(quote);
     if (outcome.isSent || !mounted) return;
-    context.showBriefSnackBar(
-      outcome.message(quote.number),
-      action: SnackBarAction(label: 'Print Again', onPressed: () => unawaited(_printSavedQuote(quote))),
-    );
+    context.showBriefSnackBar(outcome.message(quote.number), action: SnackBarAction(label: 'Print Again', onPressed: () => unawaited(_printSavedQuote(quote))));
   }
 
   Future<void> _showQuotes() => _openSheet(QuotesSheet(onPrint: (Quote quote) => unawaited(_printSavedQuote(quote)), onReopen: (Quote quote) => unawaited(_reopenQuote(quote)), onShare: (Quote quote) => unawaited(_shareQuote(quote))));
@@ -297,19 +250,9 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
   Widget _catalogue(List<CatalogueEntry> entries, PriceTier tier) {
     final List<CounterTile> visible = _filter(entries);
     if (visible.isEmpty) {
-      return EmptyState(
-        icon: entries.isEmpty ? Icons.inventory_2_outlined : Icons.search_off_outlined,
-        message: entries.isEmpty ? 'Add items in the Items tab, or use Quick Sale for anything not listed.' : 'Nothing matches that search. Use Quick Sale for anything not listed.',
-        title: entries.isEmpty ? 'No items yet' : 'No matching items',
-      );
+      return EmptyState(icon: entries.isEmpty ? Icons.inventory_2_outlined : Icons.search_off_outlined, message: entries.isEmpty ? 'Add items in the Items tab, or use Quick Sale for anything not listed.' : 'Nothing matches that search. Use Quick Sale for anything not listed.', title: entries.isEmpty ? 'No items yet' : 'No matching items');
     }
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(crossAxisSpacing: AppSpacing.md, mainAxisExtent: AppSpacing.itemCardHeight, mainAxisSpacing: AppSpacing.md, maxCrossAxisExtent: AppSpacing.itemCardMaxWidth),
-      itemBuilder: (BuildContext context, int index) => ItemCard(entry: visible[index].entry, onTap: () => unawaited(_pick(visible[index].entry)), tier: tier, variants: visible[index].variants),
-      itemCount: visible.length,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-    );
+    return GridView.builder(gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(crossAxisSpacing: AppSpacing.md, mainAxisExtent: AppSpacing.itemCardHeight, mainAxisSpacing: AppSpacing.md, maxCrossAxisExtent: AppSpacing.itemCardMaxWidth), itemBuilder: (BuildContext context, int index) => ItemCard(entry: visible[index].entry, onTap: () => unawaited(_pick(visible[index].entry)), tier: tier, variants: visible[index].variants), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding));
   }
 
   List<CounterTile> _filter(List<CatalogueEntry> entries) {
@@ -329,52 +272,23 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
         title: 'Counter',
         trailing: SizedBox(
           width: AppSpacing.actionButtonWidth,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.bolt_outlined, size: AppSpacing.iconButton),
-            label: const Text('Quick Sale', maxLines: 1),
-            onPressed: () => unawaited(_quickSale()),
-          ),
+          child: OutlinedButton.icon(icon: const Icon(Icons.bolt_outlined, size: AppSpacing.iconButton), label: const Text('Quick Sale', maxLines: 1), onPressed: () => unawaited(_quickSale())),
         ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-        child: AppTextField(
-          controller: _searchController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          focusNode: _searchFocus,
-          label: 'Search or Scan a Code',
-          onChanged: _refresh,
-          onSubmitted: _addByCode,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.search,
-        ),
+        child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], focusNode: _searchFocus, label: 'Search or Scan a Code', onChanged: _refresh, onSubmitted: _addByCode, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
       ),
-      Expanded(
-        child: ref
-            .watch(itemsControllerProvider)
-            .when(
-              data: (List<CatalogueEntry> entries) => _catalogue(entries, counter.tier),
-              error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The item list could not be read from this tablet.', title: 'Something went wrong'),
-              loading: () => const Center(child: AppLoader()),
-            ),
-      ),
+      Expanded(child: ref.watch(itemsControllerProvider).when(data: (List<CatalogueEntry> entries) => _catalogue(entries, counter.tier), error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The item list could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()))),
     ],
   );
 
   Widget _lines(CounterState counter) {
     if (counter.isEmpty) {
-      return const SliverFillRemaining(
-        child: EmptyState(icon: Icons.receipt_long_outlined, message: 'Tap an item to add it. Tap a line to change the unit, quantity or price.', title: 'The bill is empty'),
-      );
+      return const SliverFillRemaining(child: EmptyState(icon: Icons.receipt_long_outlined, message: 'Tap an item to add it. Tap a line to change the unit, quantity or price.', title: 'The bill is empty'));
     }
     return SliverList.separated(
-      itemBuilder: (BuildContext context, int index) => CartLineTile(
-        line: counter.lines[index],
-        onDecrease: () => ref.read(counterControllerProvider.notifier).decreaseLine(index),
-        onIncrease: () => ref.read(counterControllerProvider.notifier).increaseLine(index),
-        onTap: () => unawaited(_editLine(index, counter.lines[index], counter.tier)),
-        position: index + 1,
-      ),
+      itemBuilder: (BuildContext context, int index) => CartLineTile(line: counter.lines[index], onDecrease: () => ref.read(counterControllerProvider.notifier).decreaseLine(index), onIncrease: () => ref.read(counterControllerProvider.notifier).increaseLine(index), onTap: () => unawaited(_editLine(index, counter.lines[index], counter.tier)), position: index + 1),
       itemCount: counter.lines.length,
       separatorBuilder: (BuildContext context, int index) => const Padding(
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
@@ -392,26 +306,18 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          PaneHeader(
-            subtitle: counter.isEmpty ? 'NO LINES YET' : '${counter.lines.length} ${counter.lines.length == 1 ? 'LINE' : 'LINES'}',
-            title: counter.isExchange ? 'Exchange' : counter.quote?.number ?? 'Bill',
-            trailing: _billAction(counter),
-          ),
+          PaneHeader(subtitle: counter.isEmpty ? 'NO LINES YET' : '${counter.lines.length} ${counter.lines.length == 1 ? 'LINE' : 'LINES'}', title: counter.isExchange ? 'Exchange' : counter.quote?.number ?? 'Bill', trailing: _billAction(counter)),
           Expanded(
             child: CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: <Widget>[
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: CustomerCard(account: counter.account, onTap: () => unawaited(_pickCustomer(counter.account))),
-                  ),
+                  sliver: SliverToBoxAdapter(child: CustomerCard(account: counter.account, onTap: () => unawaited(_pickCustomer(counter.account)))),
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.md, AppSpacing.screenPadding, AppSpacing.md),
-                  sliver: SliverToBoxAdapter(
-                    child: SegmentedChoice<PriceTier>(labelOf: (PriceTier tier) => tier.label, onSelected: ref.read(counterControllerProvider.notifier).setTier, options: PriceTier.values, selected: counter.tier),
-                  ),
+                  sliver: SliverToBoxAdapter(child: SegmentedChoice<PriceTier>(labelOf: (PriceTier tier) => tier.label, onSelected: ref.read(counterControllerProvider.notifier).setTier, options: PriceTier.values, selected: counter.tier)),
                 ),
                 _lines(counter),
               ],
@@ -435,11 +341,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
                 Row(
                   children: <Widget>[
                     if (!counter.isExchange) ...<Widget>[
-                      Expanded(
-                        child: counter.isEmpty
-                            ? OutlinedButton(onPressed: () => unawaited(_showQuotes()), child: const Text('Quotes', maxLines: 1))
-                            : OutlinedButton(onPressed: () => unawaited(_quote(counter)), child: const Text('Quote', maxLines: 1)),
-                      ),
+                      Expanded(child: counter.isEmpty ? OutlinedButton(onPressed: () => unawaited(_showQuotes()), child: const Text('Quotes', maxLines: 1)) : OutlinedButton(onPressed: () => unawaited(_quote(counter)), child: const Text('Quote', maxLines: 1))),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: counter.isEmpty
@@ -482,11 +384,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
     if (counter.isExchange) return TextButton(onPressed: () => unawaited(_confirmClear(counter)), child: const Text('Cancel Exchange', maxLines: 1));
     if (!counter.isEmpty) return TextButton(onPressed: () => unawaited(_confirmClear(counter)), child: const Text('Clear', maxLines: 1));
     if (lastSale == null) return null;
-    return TextButton.icon(
-      icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-      label: const Text('Reprint Last', maxLines: 1),
-      onPressed: () => unawaited(_print(lastSale)),
-    );
+    return TextButton.icon(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), label: const Text('Reprint Last', maxLines: 1), onPressed: () => unawaited(_print(lastSale)));
   }
 
   Future<void> _confirmClear(CounterState counter) async {
@@ -495,14 +393,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
       controller.cancelExchange();
       return;
     }
-    final bool isConfirmed = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Keep Bill',
-      confirmLabel: counter.isExchange ? 'Cancel Exchange' : 'Clear Bill',
-      isDanger: true,
-      message: '${counter.lines.length} ${counter.lines.length == 1 ? 'line' : 'lines'} for ${counter.subtotalCents.asLkr} will be removed. Nothing is saved.',
-      title: counter.isExchange ? 'Cancel this exchange?' : 'Clear this bill?',
-    );
+    final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Keep Bill', confirmLabel: counter.isExchange ? 'Cancel Exchange' : 'Clear Bill', isDanger: true, message: '${counter.lines.length} ${counter.lines.length == 1 ? 'line' : 'lines'} for ${counter.subtotalCents.asLkr} will be removed. Nothing is saved.', title: counter.isExchange ? 'Cancel this exchange?' : 'Clear this bill?');
     if (!isConfirmed) return;
     counter.isExchange ? controller.cancelExchange() : controller.clear();
   }

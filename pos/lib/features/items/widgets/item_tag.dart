@@ -15,11 +15,6 @@ class ItemTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppSpacing.radiusField), color: AppColors.surfaceSunken),
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
-    child: Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: color == null ? AppTextStyles.overline : AppTextStyles.overline.copyWith(color: color),
-    ),
+    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: color == null ? AppTextStyles.overline : AppTextStyles.overline.copyWith(color: color)),
   );
 }

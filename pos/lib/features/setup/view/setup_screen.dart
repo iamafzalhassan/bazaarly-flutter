@@ -134,16 +134,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget _shopNameStep() => _stepFrame(<Widget>[_field(autofocus: true, controller: _fields.nameController, focusNode: _fields.nameFocus, label: 'Shop Name')]);
 
   Widget _addressStep() => _stepFrame(<Widget>[
-    _pair(
-      _field(autofocus: true, controller: _fields.numberController, focusNode: _fields.numberFocus, label: 'No', nextFocus: _fields.streetFocus),
-      _field(controller: _fields.streetController, focusNode: _fields.streetFocus, label: 'Street', nextFocus: _fields.cityFocus),
-      secondFlex: 2,
-    ),
+    _pair(_field(autofocus: true, controller: _fields.numberController, focusNode: _fields.numberFocus, label: 'No', nextFocus: _fields.streetFocus), _field(controller: _fields.streetController, focusNode: _fields.streetFocus, label: 'Street', nextFocus: _fields.cityFocus), secondFlex: 2),
     const SizedBox(height: AppSpacing.md),
-    _pair(
-      _field(controller: _fields.cityController, focusNode: _fields.cityFocus, label: 'City', nextFocus: _fields.buildingFocus),
-      _field(controller: _fields.buildingController, focusNode: _fields.buildingFocus, label: 'Building (Optional)'),
-    ),
+    _pair(_field(controller: _fields.cityController, focusNode: _fields.cityFocus, label: 'City', nextFocus: _fields.buildingFocus), _field(controller: _fields.buildingController, focusNode: _fields.buildingFocus, label: 'Building (Optional)')),
   ]);
 
   Widget _phonesStep() => _stepFrame(<Widget>[
@@ -182,10 +175,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   ]);
 
   Widget _numberingStep() => _stepFrame(<Widget>[
-    _pair(
-      _field(autofocus: true, controller: _fields.prefixController, focusNode: _fields.prefixFocus, label: 'Prefix', nextFocus: _fields.deviceIdFocus),
-      _field(controller: _fields.deviceIdController, focusNode: _fields.deviceIdFocus, label: 'Tablet Letter', maxLength: 1),
-    ),
+    _pair(_field(autofocus: true, controller: _fields.prefixController, focusNode: _fields.prefixFocus, label: 'Prefix', nextFocus: _fields.deviceIdFocus), _field(controller: _fields.deviceIdController, focusNode: _fields.deviceIdFocus, label: 'Tablet Letter', maxLength: 1)),
     const SizedBox(height: AppSpacing.sm),
     Text('Bills will be numbered ${_fields.invoiceNumber(1)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
   ]);
@@ -242,19 +232,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         child: _constrained(
           SheetActions(
             primary: FilledButton(
-              onPressed: _step.isLast
-                  ? () => unawaited(_finish())
-                  : _canAdvance && !_isFinishing
-                  ? () => unawaited(_next())
-                  : null,
+              onPressed: _step.isLast ? () => unawaited(_finish()) : _canAdvance && !_isFinishing ? () => unawaited(_next()) : null,
               child: Text(_step.isLast ? 'Finish Setup' : 'Next', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
             secondary: OutlinedButton(
-              onPressed: _step.isLast || _isFinishing
-                  ? null
-                  : _step.isFirst
-                  ? () => Navigator.of(context).maybePop()
-                  : _back,
+              onPressed: _step.isLast || _isFinishing ? null : _step.isFirst ? () => Navigator.of(context).maybePop() : _back,
               child: const Text('Back', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),

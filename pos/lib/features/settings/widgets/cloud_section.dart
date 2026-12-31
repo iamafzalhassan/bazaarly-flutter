@@ -62,8 +62,7 @@ class _CloudSectionState extends ConsumerState<CloudSection> {
     if (problem != null && mounted) context.showErrorSnackBar(problem);
   }
 
-  Widget _text(TextEditingController controller, String label, {bool obscure = false, TextInputType? keyboardType}) =>
-      AppTextField(controller: controller, keyboardType: keyboardType, label: label, obscureText: obscure, onChanged: _refresh, textInputAction: TextInputAction.next);
+  Widget _text(TextEditingController controller, String label, {bool obscure = false, TextInputType? keyboardType}) => AppTextField(controller: controller, keyboardType: keyboardType, label: label, obscureText: obscure, onChanged: _refresh, textInputAction: TextInputAction.next);
 
   Widget _signInForm() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,12 +117,7 @@ class _CloudSectionState extends ConsumerState<CloudSection> {
           if (!isThis)
             TextButton(
               onPressed: () => unawaited(_setRevoked(device)),
-              child: Text(
-                device.isRevoked ? 'Unlock' : 'Lock Tablet',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.button.copyWith(color: device.isRevoked ? AppColors.primary : AppColors.danger),
-              ),
+              child: Text(device.isRevoked ? 'Unlock' : 'Lock Tablet', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.button.copyWith(color: device.isRevoked ? AppColors.primary : AppColors.danger)),
             ),
         ],
       ),
@@ -137,12 +131,7 @@ class _CloudSectionState extends ConsumerState<CloudSection> {
       children: <Widget>[
         Text('Signed in as ${cloud.email ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
         const SizedBox(height: AppSpacing.xxs),
-        Text(
-          cloud.error ?? (lastSyncAt == null ? 'Not synced yet' : 'Last synced ${_timeFormat.format(lastSyncAt)}. Syncs every 5 minutes.'),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: cloud.error == null ? AppTextStyles.listSecondary : AppTextStyles.errorHint,
-        ),
+        Text(cloud.error ?? (lastSyncAt == null ? 'Not synced yet' : 'Last synced ${_timeFormat.format(lastSyncAt)}. Syncs every 5 minutes.'), maxLines: 2, overflow: TextOverflow.ellipsis, style: cloud.error == null ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
         const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[

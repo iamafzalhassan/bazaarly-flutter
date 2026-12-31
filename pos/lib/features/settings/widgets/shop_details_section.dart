@@ -32,20 +32,10 @@ class _ShopDetailsSectionState extends State<ShopDetailsSection> {
 
   bool get _isDirty {
     final ShopProfile current = _fields.toProfile(tradePacks: widget.profile.tradePacks);
-    return current.name != widget.profile.name ||
-        current.addressLine != widget.profile.addressLine ||
-        current.phones.join() != widget.profile.printablePhones.join() ||
-        current.invoicePrefix != widget.profile.invoicePrefix ||
-        current.deviceId != widget.profile.deviceId;
+    return current.name != widget.profile.name || current.addressLine != widget.profile.addressLine || current.phones.join() != widget.profile.printablePhones.join() || current.invoicePrefix != widget.profile.invoicePrefix || current.deviceId != widget.profile.deviceId;
   }
 
-  bool get _isValid =>
-      _fields.nameController.text.trim().isNotEmpty &&
-      _fields.cityController.text.trim().isNotEmpty &&
-      _fields.phone1Controller.text.trim().isNotEmpty &&
-      !_hasPhoneError &&
-      _fields.prefixController.text.trim().isNotEmpty &&
-      Validators.isValidDeviceId(_fields.deviceIdController.text.toUpperCase());
+  bool get _isValid => _fields.nameController.text.trim().isNotEmpty && _fields.cityController.text.trim().isNotEmpty && _fields.phone1Controller.text.trim().isNotEmpty && !_hasPhoneError && _fields.prefixController.text.trim().isNotEmpty && Validators.isValidDeviceId(_fields.deviceIdController.text.toUpperCase());
 
   void _refresh(String _) => setState(() {});
 
@@ -60,11 +50,7 @@ class _ShopDetailsSectionState extends State<ShopDetailsSection> {
 
   Widget _phone(TextEditingController controller, FocusNode focusNode, String label) => ProfileTextField.phone(controller: controller, focusNode: focusNode, label: label, onChanged: _refresh);
 
-  Widget _row(List<Widget> children, {List<int>? flexes}) => Row(
-    children: <Widget>[
-      for (int index = 0; index < children.length; index++) ...<Widget>[if (index > 0) const SizedBox(width: AppSpacing.md), Expanded(flex: flexes?[index] ?? 1, child: children[index])],
-    ],
-  );
+  Widget _row(List<Widget> children, {List<int>? flexes}) => Row(children: <Widget>[for (int index = 0; index < children.length; index++) ...<Widget>[if (index > 0) const SizedBox(width: AppSpacing.md), Expanded(flex: flexes?[index] ?? 1, child: children[index])]]);
 
   @override
   void dispose() {

@@ -29,14 +29,6 @@ class StaffCashTotal {
     for (final CashUp cashUp in cashUps) {
       byStaff.putIfAbsent(cashUp.staffName, () => <CashUp>[]).add(cashUp);
     }
-    return <StaffCashTotal>[
-      for (final MapEntry<String, List<CashUp>> entry in byStaff.entries)
-        StaffCashTotal(
-          counts: entry.value.length,
-          overCents: entry.value.fold(0, (int sum, CashUp cashUp) => sum + (cashUp.differenceCents > 0 ? cashUp.differenceCents : 0)),
-          shortCents: entry.value.fold(0, (int sum, CashUp cashUp) => sum + (cashUp.differenceCents < 0 ? -cashUp.differenceCents : 0)),
-          staffName: entry.key,
-        ),
-    ]..sort((StaffCashTotal a, StaffCashTotal b) => b.shortCents.compareTo(a.shortCents));
+    return <StaffCashTotal>[for (final MapEntry<String, List<CashUp>> entry in byStaff.entries) StaffCashTotal(counts: entry.value.length, overCents: entry.value.fold(0, (int sum, CashUp cashUp) => sum + (cashUp.differenceCents > 0 ? cashUp.differenceCents : 0)), shortCents: entry.value.fold(0, (int sum, CashUp cashUp) => sum + (cashUp.differenceCents < 0 ? -cashUp.differenceCents : 0)), staffName: entry.key)]..sort((StaffCashTotal a, StaffCashTotal b) => b.shortCents.compareTo(a.shortCents));
   }
 }

@@ -56,12 +56,7 @@ class _ConsignmentStatementSheetState extends ConsumerState<ConsignmentStatement
             children: <Widget>[
               Text(line.itemName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                'IN ${line.receivedMilli.asQuantity}  ·  SOLD ${line.soldMilli.asQuantity}  ·  BACK ${line.returnedMilli.asQuantity}  ·  LEFT ${line.remainingMilli.asQuantity} ${line.unitName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.listSecondary,
-              ),
+              Text('IN ${line.receivedMilli.asQuantity}  ·  SOLD ${line.soldMilli.asQuantity}  ·  BACK ${line.returnedMilli.asQuantity}  ·  LEFT ${line.remainingMilli.asQuantity} ${line.unitName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ],
           ),
         ),
@@ -114,19 +109,17 @@ class _ConsignmentStatementSheetState extends ConsumerState<ConsignmentStatement
         SegmentedChoice<ReportPeriod>(labelOf: (ReportPeriod period) => period.label, onSelected: (ReportPeriod period) => setState(() => _period = period), options: _periods, selected: _period),
         const SizedBox(height: AppSpacing.sm),
         Text(_periodLabel.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
-        ref
-            .watch(consignmentStatementProvider((range: _range, supplierId: widget.supplier.id)))
-            .when(
-              data: _statement,
-              error: (Object error, StackTrace stackTrace) => const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Text('The statement could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-              ),
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Center(child: AppLoader()),
-              ),
-            ),
+        ref.watch(consignmentStatementProvider((range: _range, supplierId: widget.supplier.id))).when(
+          data: _statement,
+          error: (Object error, StackTrace stackTrace) => const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Text('The statement could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
+          ),
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Center(child: AppLoader()),
+          ),
+        ),
       ],
     ),
   );

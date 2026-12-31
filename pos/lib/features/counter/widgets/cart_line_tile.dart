@@ -50,9 +50,7 @@ class CartLineTile extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Flexible(
-                      child: Text(line.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-                    ),
+                    Flexible(child: Text(line.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
                     if (line.tracksSerials) ...<Widget>[const SizedBox(width: AppSpacing.sm), ItemTag(color: line.needsSerials ? AppColors.danger : null, label: line.serialStatus)],
                   ],
                 ),
@@ -63,16 +61,8 @@ class CartLineTile extends StatelessWidget {
           ),
           if (_hasSteppers) ...<Widget>[
             const SizedBox(width: AppSpacing.sm),
-            IconButton(
-              icon: const Icon(Icons.remove, size: AppSpacing.iconButton),
-              onPressed: onDecrease,
-              tooltip: 'One less',
-            ),
-            IconButton(
-              icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-              onPressed: onIncrease,
-              tooltip: 'One more',
-            ),
+            IconButton(icon: const Icon(Icons.remove, size: AppSpacing.iconButton), onPressed: onDecrease, tooltip: 'One less'),
+            IconButton(icon: const Icon(Icons.add, size: AppSpacing.iconButton), onPressed: onIncrease, tooltip: 'One more'),
           ],
           const SizedBox(width: AppSpacing.md),
           SizedBox(

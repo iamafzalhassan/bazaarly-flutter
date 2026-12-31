@@ -89,22 +89,11 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     _select(supplier.id);
   }
 
-  Future<void> _pay(SupplierAccount account, {bool isBill = false}) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => PaySupplierSheet(
-      account: account,
-      isBill: isBill,
-      onPay: (int amountCents, String note, Tender? cheque) => _confirmPay(account, amountCents, note, cheque: cheque, isBill: isBill),
-    ),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _pay(SupplierAccount account, {bool isBill = false}) => showModalBottomSheet<void>(builder: (BuildContext context) => PaySupplierSheet(account: account, isBill: isBill, onPay: (int amountCents, String note, Tender? cheque) => _confirmPay(account, amountCents, note, cheque: cheque, isBill: isBill)), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _confirmPay(SupplierAccount account, int amountCents, String note, {Tender? cheque, required bool isBill}) async {
     try {
-      isBill
-          ? await ref.read(suppliersControllerProvider.notifier).addOwed(account.supplier, amountCents: amountCents, note: note)
-          : await ref.read(suppliersControllerProvider.notifier).pay(account.supplier, amountCents: amountCents, cheque: cheque, note: note);
+      isBill ? await ref.read(suppliersControllerProvider.notifier).addOwed(account.supplier, amountCents: amountCents, note: note) : await ref.read(suppliersControllerProvider.notifier).pay(account.supplier, amountCents: amountCents, cheque: cheque, note: note);
     } on DayClosedException catch (error) {
       if (mounted) context.showErrorSnackBar(error.message);
       return false;
@@ -117,18 +106,9 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     return true;
   }
 
-  Future<void> _openPurchase(Supplier supplier, {PurchaseMode mode = PurchaseMode.invoice, PurchaseOrder? order}) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (BuildContext context) => PurchaseScreen(mode: mode, order: order, supplier: supplier),
-    ),
-  );
+  Future<void> _openPurchase(Supplier supplier, {PurchaseMode mode = PurchaseMode.invoice, PurchaseOrder? order}) => Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (BuildContext context) => PurchaseScreen(mode: mode, order: order, supplier: supplier)));
 
-  Future<void> _showStatement(Supplier supplier) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => ConsignmentStatementSheet(supplier: supplier),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _showStatement(Supplier supplier) => showModalBottomSheet<void>(builder: (BuildContext context) => ConsignmentStatementSheet(supplier: supplier), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<void> _showOrder(Supplier supplier, PurchaseOrder order) => showModalBottomSheet<void>(
     builder: (BuildContext sheetContext) => PurchaseOrderSheet(
@@ -180,12 +160,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
             children: <Widget>[
               Text(order.number, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                '${order.lines.length} ${order.lines.length == 1 ? 'LINE' : 'LINES'}  ·  ${order.status.label.toUpperCase()}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: order.isOpen ? AppTextStyles.listSecondary.copyWith(color: AppColors.warning) : AppTextStyles.listSecondary,
-              ),
+              Text('${order.lines.length} ${order.lines.length == 1 ? 'LINE' : 'LINES'}  ·  ${order.status.label.toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: order.isOpen ? AppTextStyles.listSecondary.copyWith(color: AppColors.warning) : AppTextStyles.listSecondary),
             ],
           ),
         ),
@@ -198,19 +173,9 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     ),
   );
 
-  Future<void> _returnConsignment(Supplier supplier, List<ConsignedStock> stock) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => ReturnConsignmentSheet(stock: stock, supplier: supplier),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _returnConsignment(Supplier supplier, List<ConsignedStock> stock) => showModalBottomSheet<void>(builder: (BuildContext context) => ReturnConsignmentSheet(stock: stock, supplier: supplier), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
-  Future<void> _showPurchase(Supplier supplier, Purchase purchase) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => PurchaseLinesSheet(supplierName: supplier.name, purchase: purchase),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _showPurchase(Supplier supplier, Purchase purchase) => showModalBottomSheet<void>(builder: (BuildContext context) => PurchaseLinesSheet(supplierName: supplier.name, purchase: purchase), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Widget _purchaseTile(Supplier supplier, Purchase purchase) => TapCard(
     onTap: () => unawaited(_showPurchase(supplier, purchase)),
@@ -227,25 +192,14 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
             children: <Widget>[
               Text(purchase.invoiceNo.isEmpty ? (purchase.isDebitNote ? 'NO DEBIT NOTE NUMBER' : 'NO INVOICE NUMBER') : purchase.invoiceNo, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                '${purchase.lineCount} ${purchase.lineCount == 1 ? 'LINE' : 'LINES'}${purchase.isConsignment ? '  ·  ON CONSIGNMENT' : ''}${purchase.isDebitNote ? '  ·  SENT BACK' : ''}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.listSecondary,
-              ),
+              Text('${purchase.lineCount} ${purchase.lineCount == 1 ? 'LINE' : 'LINES'}${purchase.isConsignment ? '  ·  ON CONSIGNMENT' : ''}${purchase.isDebitNote ? '  ·  SENT BACK' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ],
           ),
         ),
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            purchase.isDebitNote ? '-${purchase.totalCents.asAmount}' : purchase.totalCents.asLkr,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: purchase.isDebitNote ? AppColors.success : AppColors.textPrimary),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(purchase.isDebitNote ? '-${purchase.totalCents.asAmount}' : purchase.totalCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: purchase.isDebitNote ? AppColors.success : AppColors.textPrimary), textAlign: TextAlign.end),
         ),
       ],
     ),
@@ -269,13 +223,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            account.balanceCents.asLkr,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: account.balanceCents > 0 ? AppColors.danger : AppColors.textPrimary),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(account.balanceCents.asLkr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: account.balanceCents > 0 ? AppColors.danger : AppColors.textPrimary), textAlign: TextAlign.end),
         ),
       ],
     ),
@@ -294,43 +242,18 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
             title: 'Suppliers',
             trailing: SizedBox(
               width: AppSpacing.actionButtonWidth,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-                label: const Text('New', maxLines: 1),
-                onPressed: _startNew,
-              ),
+              child: FilledButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('New', maxLines: 1), onPressed: _startNew),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-            child: AppTextField(
-              controller: _searchController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Search by Name or Phone',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-            ),
+            child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search by Name or Phone', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
             child: SegmentedChoice<bool>(labelOf: (bool isArchived) => isArchived ? 'Archived' : 'Active', onSelected: (bool value) => setState(() => _showArchived = value), options: const <bool>[false, true], selected: _showArchived),
           ),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(
-                    icon: Icons.local_shipping_outlined,
-                    message: accounts.isEmpty ? 'Add the people you buy stock from to track what you owe them.' : 'Nobody matches that search.',
-                    title: accounts.isEmpty ? 'No suppliers yet' : 'No matching suppliers',
-                  )
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) => _tile(visible[index]),
-                    itemCount: visible.length,
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: Icons.local_shipping_outlined, message: accounts.isEmpty ? 'Add the people you buy stock from to track what you owe them.' : 'Nobody matches that search.', title: accounts.isEmpty ? 'No suppliers yet' : 'No matching suppliers') : ListView.separated(itemBuilder: (BuildContext context, int index) => _tile(visible[index]), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
@@ -370,23 +293,15 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              StatRow(
-                children: <Widget>[StatTile(label: 'YOU OWE', value: account.balanceCents.asLkr, valueColor: account.balanceCents > 0 ? AppColors.danger : AppColors.success)],
-              ),
+              StatRow(children: <Widget>[StatTile(label: 'YOU OWE', value: account.balanceCents.asLkr, valueColor: account.balanceCents > 0 ? AppColors.danger : AppColors.success)]),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(onPressed: () => unawaited(_pay(account, isBill: true)), child: const Text('Add Bill', maxLines: 1)),
-                  ),
+                  Expanded(child: OutlinedButton(onPressed: () => unawaited(_pay(account, isBill: true)), child: const Text('Add Bill', maxLines: 1))),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: OutlinedButton(onPressed: () => unawaited(_openPurchase(account.supplier)), child: const Text('New Invoice', maxLines: 1)),
-                  ),
+                  Expanded(child: OutlinedButton(onPressed: () => unawaited(_openPurchase(account.supplier)), child: const Text('New Invoice', maxLines: 1))),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: FilledButton(onPressed: () => unawaited(_pay(account)), child: const Text('Pay Supplier', maxLines: 1)),
-                  ),
+                  Expanded(child: FilledButton(onPressed: () => unawaited(_pay(account)), child: const Text('Pay Supplier', maxLines: 1))),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
@@ -414,20 +329,14 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
                   ),
                 ],
               ),
-              ...?ref
-                  .watch(supplierConsignedProvider(account.supplier.id))
-                  .whenOrNull(
-                    data: (List<ConsignedStock> stock) => stock.isEmpty
-                        ? null
-                        : <Widget>[
-                            const SizedBox(height: AppSpacing.md),
-                            OutlinedButton.icon(
-                              icon: const Icon(Icons.assignment_return_outlined, size: AppSpacing.iconButton),
-                              label: Text('Return Consignment  ·  ${stock.length} ${stock.length == 1 ? 'ITEM' : 'ITEMS'} UNSOLD', maxLines: 1, overflow: TextOverflow.ellipsis),
-                              onPressed: () => unawaited(_returnConsignment(account.supplier, stock)),
-                            ),
-                          ],
-                  ),
+              ...?ref.watch(supplierConsignedProvider(account.supplier.id)).whenOrNull(
+                data: (List<ConsignedStock> stock) => stock.isEmpty
+                    ? null
+                    : <Widget>[
+                        const SizedBox(height: AppSpacing.md),
+                        OutlinedButton.icon(icon: const Icon(Icons.assignment_return_outlined, size: AppSpacing.iconButton), label: Text('Return Consignment  ·  ${stock.length} ${stock.length == 1 ? 'ITEM' : 'ITEMS'} UNSOLD', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_returnConsignment(account.supplier, stock))),
+                      ],
+              ),
               const SizedBox(height: AppSpacing.sm),
               const Text('Bought stock adds to what you owe. Consignment stock is added as it sells.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
               const SizedBox(height: AppSpacing.md),
@@ -438,49 +347,39 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
                   child: Text(account.supplier.isArchived ? 'Bring Back to Active Suppliers' : 'Archive Supplier', maxLines: 1),
                 ),
               ),
-              ...?ref
-                  .watch(supplierOrdersProvider(account.supplier.id))
-                  .whenOrNull(
-                    data: (List<PurchaseOrder> orders) => orders.isEmpty
-                        ? null
-                        : <Widget>[
-                            const SizedBox(height: AppSpacing.xl),
-                            const SectionHeader(label: 'PURCHASE ORDERS'),
-                            for (int index = 0; index < orders.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.sm), _orderTile(account.supplier, orders[index])],
-                          ],
-                  ),
+              ...?ref.watch(supplierOrdersProvider(account.supplier.id)).whenOrNull(
+                data: (List<PurchaseOrder> orders) => orders.isEmpty
+                    ? null
+                    : <Widget>[
+                        const SizedBox(height: AppSpacing.xl),
+                        const SectionHeader(label: 'PURCHASE ORDERS'),
+                        for (int index = 0; index < orders.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.sm), _orderTile(account.supplier, orders[index])],
+                      ],
+              ),
               const SizedBox(height: AppSpacing.xl),
               const SectionHeader(label: 'INVOICES AND GOODS SENT BACK'),
-              ref
-                  .watch(supplierPurchasesProvider(account.supplier.id))
-                  .when(
-                    data: (List<Purchase> purchases) => purchases.isEmpty
-                        ? const Text('No invoices yet. Use New Invoice when goods arrive.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              for (int index = 0; index < purchases.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.sm), _purchaseTile(account.supplier, purchases[index])],
-                            ],
-                          ),
-                    error: (Object error, StackTrace stackTrace) => const Text('The invoices could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                    loading: () => const Center(child: AppLoader()),
-                  ),
+              ref.watch(supplierPurchasesProvider(account.supplier.id)).when(
+                data: (List<Purchase> purchases) => purchases.isEmpty
+                    ? const Text('No invoices yet. Use New Invoice when goods arrive.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[for (int index = 0; index < purchases.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.sm), _purchaseTile(account.supplier, purchases[index])]],
+                      ),
+                error: (Object error, StackTrace stackTrace) => const Text('The invoices could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
+                loading: () => const Center(child: AppLoader()),
+              ),
               const SizedBox(height: AppSpacing.xl),
               const SectionHeader(label: 'HISTORY'),
-              ref
-                  .watch(supplierLedgerProvider(account.supplier.id))
-                  .when(
-                    data: (List<LedgerEntry> rows) => rows.isEmpty
-                        ? const Text('No purchases or payments yet.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              for (int index = 0; index < rows.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), LedgerRow(entry: rows[index])],
-                            ],
-                          ),
-                    error: (Object error, StackTrace stackTrace) => const Text('The history could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                    loading: () => const Center(child: AppLoader()),
-                  ),
+              ref.watch(supplierLedgerProvider(account.supplier.id)).when(
+                data: (List<LedgerEntry> rows) => rows.isEmpty
+                    ? const Text('No purchases or payments yet.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[for (int index = 0; index < rows.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), LedgerRow(entry: rows[index])]],
+                      ),
+                error: (Object error, StackTrace stackTrace) => const Text('The history could not be read.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
+                loading: () => const Center(child: AppLoader()),
+              ),
             ],
           ),
         ),
@@ -521,11 +420,5 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(suppliersControllerProvider)
-      .when(
-        data: _layout,
-        error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Suppliers could not be read from this tablet.', title: 'Something went wrong'),
-        loading: () => const Center(child: AppLoader()),
-      );
+  Widget build(BuildContext context) => ref.watch(suppliersControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Suppliers could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()));
 }

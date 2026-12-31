@@ -12,6 +12,5 @@ class PrinterSetupState {
 
   const PrinterSetupState({required this.isLoading, required this.isTesting, required this.devices, required this.settings});
 
-  PrinterSetupState copyWith({bool? isLoading, bool? isTesting, List<BluetoothInfo>? devices, PrinterSettings? settings}) =>
-      PrinterSetupState(isLoading: isLoading ?? this.isLoading, isTesting: isTesting ?? this.isTesting, devices: devices ?? this.devices, settings: settings ?? this.settings);
+  PrinterSetupState copyWith({bool? isLoading, bool? isTesting, List<BluetoothInfo>? devices, PrinterSettings? settings}) => PrinterSetupState(isLoading: isLoading ?? this.isLoading, isTesting: isTesting ?? this.isTesting, devices: devices ?? this.devices, settings: settings ?? this.settings);
 }

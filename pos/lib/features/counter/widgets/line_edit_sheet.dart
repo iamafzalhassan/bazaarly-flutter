@@ -95,17 +95,7 @@ class _LineEditSheetState extends State<LineEditSheet> {
     });
     if (!isApproved || problem != null) return;
     final bool isOverridden = widget.line.isQuickSale || _priceCents != widget.tier.priceOf(_unit);
-    widget.onSave(
-      widget.line.copyWith(
-        isPriceOverridden: isOverridden,
-        qtyMilli: _qtyMilli,
-        unitPriceCents: _priceCents,
-        warrantyMonths: _serials.isEmpty ? 0 : _warrantyMonths,
-        note: _noteController.text.trim().toUpperCase(),
-        serials: List<String>.unmodifiable(_serials),
-        unit: _unit,
-      ),
-    );
+    widget.onSave(widget.line.copyWith(isPriceOverridden: isOverridden, qtyMilli: _qtyMilli, unitPriceCents: _priceCents, warrantyMonths: _serials.isEmpty ? 0 : _warrantyMonths, note: _noteController.text.trim().toUpperCase(), serials: List<String>.unmodifiable(_serials), unit: _unit));
     Navigator.of(context).pop();
   }
 
@@ -138,14 +128,8 @@ class _LineEditSheetState extends State<LineEditSheet> {
           width: AppSpacing.indexColumn,
           child: Text('${index + 1}', maxLines: 1, style: AppTextStyles.listSecondary),
         ),
-        Expanded(
-          child: Text(_serials[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-        ),
-        IconButton(
-          icon: const Icon(Icons.close, size: AppSpacing.iconButton),
-          onPressed: () => _removeSerial(index),
-          tooltip: 'Remove serial',
-        ),
+        Expanded(child: Text(_serials[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
+        IconButton(icon: const Icon(Icons.close, size: AppSpacing.iconButton), onPressed: () => _removeSerial(index), tooltip: 'Remove serial'),
       ],
     ),
   );
@@ -159,48 +143,20 @@ class _LineEditSheetState extends State<LineEditSheet> {
         children: <Widget>[
           Expanded(
             flex: 2,
-            child: AppTextField(
-              autofocus: widget.focusesSerials,
-              controller: _serialController,
-              focusNode: _serialFocus,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Serial / IMEI',
-              onSubmitted: _addSerial,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.done,
-            ),
+            child: AppTextField(autofocus: widget.focusesSerials, controller: _serialController, focusNode: _serialFocus, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Serial / IMEI', onSubmitted: _addSerial, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
           ),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: AppTextField(
-              controller: _warrantyController,
-              inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-              keyboardType: TextInputType.number,
-              label: 'Warranty (Months)',
-              onChanged: _refresh,
-              textInputAction: TextInputAction.done,
-            ),
-          ),
+          Expanded(child: AppTextField(controller: _warrantyController, inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly], keyboardType: TextInputType.number, label: 'Warranty (Months)', onChanged: _refresh, textInputAction: TextInputAction.done)),
         ],
       ),
       const SizedBox(height: AppSpacing.sm),
       Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-          label: const Text('Add Serial', maxLines: 1),
-          onPressed: () => _addSerial(''),
-        ),
+        child: TextButton.icon(icon: const Icon(Icons.add, size: AppSpacing.iconButton), label: const Text('Add Serial', maxLines: 1), onPressed: () => _addSerial('')),
       ),
       for (int index = 0; index < _serials.length; index++) _serialRow(index),
       if (_hasExtraSerials) Text('Too many serials: ${_serials.length} serials for $_serialUnits units. Remove the extra ones.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-      if (missing > 0)
-        Text(
-          '${_serials.length} of $_serialUnits serials entered. Add $missing more before charging.',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.listSecondary.copyWith(color: AppColors.warning),
-        ),
+      if (missing > 0) Text('${_serials.length} of $_serialUnits serials entered. Add $missing more before charging.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary.copyWith(color: AppColors.warning)),
       if (problem != null) Text(problem, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
     ];
   }
@@ -225,51 +181,15 @@ class _LineEditSheetState extends State<LineEditSheet> {
         if (_units.length > 1) const SizedBox(height: AppSpacing.md),
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: !widget.focusesSerials,
-                controller: _qtyController,
-                inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: _allowsDecimal ? 3 : 0)],
-                keyboardType: TextInputType.numberWithOptions(decimal: _allowsDecimal),
-                label: 'Quantity in ${_unit.name}',
-                onChanged: _refresh,
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: !widget.focusesSerials, controller: _qtyController, inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: _allowsDecimal ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: _allowsDecimal), label: 'Quantity in ${_unit.name}', onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.next)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _priceController,
-                inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                label: 'Price per ${_unit.name}',
-                onChanged: _refresh,
-                onSubmitted: (String _) => unawaited(_save()),
-                prefixText: 'Rs. ',
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.done,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _priceController, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: 'Price per ${_unit.name}', onChanged: _refresh, onSubmitted: (String _) => unawaited(_save()), prefixText: 'Rs. ', selectAllOnFocus: true, textInputAction: TextInputAction.done)),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          _isBelowLowest ? 'The lowest price for ${_unit.name} is ${_unit.minCents.asLkr}' : '${widget.tier.label} price is ${widget.tier.priceOf(_unit).asLkr}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _isBelowLowest ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-        ),
+        Text(_isBelowLowest ? 'The lowest price for ${_unit.name} is ${_unit.minCents.asLkr}' : '${widget.tier.label} price is ${widget.tier.priceOf(_unit).asLkr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _isBelowLowest ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
         if (widget.noteLabel != null) const SizedBox(height: AppSpacing.md),
-        if (widget.noteLabel != null)
-          AppTextField(
-            controller: _noteController,
-            inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-            label: '${widget.noteLabel} (Optional)',
-            onSubmitted: (String _) => unawaited(_save()),
-            textCapitalization: TextCapitalization.characters,
-            textInputAction: TextInputAction.done,
-          ),
+        if (widget.noteLabel != null) AppTextField(controller: _noteController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: '${widget.noteLabel} (Optional)', onSubmitted: (String _) => unawaited(_save()), textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.done),
         if (_takesSerials) ..._serialSection(),
         const SizedBox(height: AppSpacing.lg),
         TotalsRow(cents: _amountCents, isBold: true, label: 'Line Total'),

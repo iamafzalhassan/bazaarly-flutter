@@ -16,16 +16,7 @@ class ConfirmDialog extends StatelessWidget {
   final Widget content;
 
   static Future<bool> show(BuildContext context, {bool isDanger = false, required String cancelLabel, required String confirmLabel, String? message, required String title, Widget? content}) async {
-    final bool? isConfirmed = await showDialog<bool>(
-      builder: (BuildContext context) => ConfirmDialog(
-        cancelLabel: cancelLabel,
-        confirmLabel: confirmLabel,
-        content: content ?? Text(message ?? '', style: AppTextStyles.body),
-        isDanger: isDanger,
-        title: title,
-      ),
-      context: context,
-    );
+    final bool? isConfirmed = await showDialog<bool>(builder: (BuildContext context) => ConfirmDialog(cancelLabel: cancelLabel, confirmLabel: confirmLabel, content: content ?? Text(message ?? '', style: AppTextStyles.body), isDanger: isDanger, title: title), context: context);
     return isConfirmed ?? false;
   }
 

@@ -17,20 +17,7 @@ class RepairJob {
 
   final RepairStatus status;
 
-  const RepairJob({
-    required this.advanceCents,
-    required this.estimateCents,
-    this.warrantyMonths = 0,
-    required this.customerName,
-    required this.device,
-    required this.fault,
-    required this.id,
-    required this.number,
-    required this.phone,
-    required this.createdAt,
-    this.updatedAt,
-    required this.status,
-  });
+  const RepairJob({required this.advanceCents, required this.estimateCents, this.warrantyMonths = 0, required this.customerName, required this.device, required this.fault, required this.id, required this.number, required this.phone, required this.createdAt, this.updatedAt, required this.status});
 
   bool get isUnderWarranty {
     final DateTime? until = warrantyUntil;

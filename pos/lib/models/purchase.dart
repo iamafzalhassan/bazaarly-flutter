@@ -17,18 +17,7 @@ class Purchase {
 
   final PurchaseKind kind;
 
-  const Purchase({
-    this.discountCents = 0,
-    this.freightCents = 0,
-    required this.lineCount,
-    required this.totalCents,
-    this.vatCents = 0,
-    required this.id,
-    required this.invoiceNo,
-    required this.note,
-    required this.createdAt,
-    this.kind = PurchaseKind.invoice,
-  });
+  const Purchase({this.discountCents = 0, this.freightCents = 0, required this.lineCount, required this.totalCents, this.vatCents = 0, required this.id, required this.invoiceNo, required this.note, required this.createdAt, this.kind = PurchaseKind.invoice});
 
   bool get hasExtras => discountCents != 0 || freightCents != 0 || vatCents != 0;
   bool get isConsignment => note == consignmentNote;

@@ -26,12 +26,7 @@ class HeldBillsRepository {
   Future<void> save(HeldBill bill) async {
     final Database db = await _source.open();
     final Map<String, dynamic> payload = <String, dynamic>{'customer': bill.customer?.toJson(), 'lines': bill.lines.map((CartLine line) => line.toJson()).toList(), 'tier': bill.tier.name};
-    await db.insert(DatabaseSchema.tableHeldBills, <String, Object?>{
-      DatabaseSchema.columnCreatedAt: bill.createdAt.millisecondsSinceEpoch,
-      DatabaseSchema.columnId: bill.id,
-      DatabaseSchema.columnLabel: bill.label,
-      DatabaseSchema.columnPayload: jsonEncode(payload),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(DatabaseSchema.tableHeldBills, <String, Object?>{DatabaseSchema.columnCreatedAt: bill.createdAt.millisecondsSinceEpoch, DatabaseSchema.columnId: bill.id, DatabaseSchema.columnLabel: bill.label, DatabaseSchema.columnPayload: jsonEncode(payload)}, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> delete(String id) async {
@@ -41,13 +36,6 @@ class HeldBillsRepository {
 
   HeldBill _toBill(Map<String, Object?> row) {
     final Map<String, dynamic> payload = jsonDecode(row[DatabaseSchema.columnPayload] as String? ?? '{}') as Map<String, dynamic>;
-    return HeldBill(
-      id: row[DatabaseSchema.columnId] as String,
-      label: row[DatabaseSchema.columnLabel] as String? ?? '',
-      lines: (payload['lines'] as List<dynamic>? ?? <dynamic>[]).map((dynamic e) => CartLine.fromJson(e as Map<String, dynamic>)).toList(),
-      customer: payload['customer'] == null ? null : Customer.fromJson(payload['customer'] as Map<String, dynamic>),
-      createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-      tier: PriceTier.fromName(payload['tier'] as String? ?? ''),
-    );
+    return HeldBill(id: row[DatabaseSchema.columnId] as String, label: row[DatabaseSchema.columnLabel] as String? ?? '', lines: (payload['lines'] as List<dynamic>? ?? <dynamic>[]).map((dynamic e) => CartLine.fromJson(e as Map<String, dynamic>)).toList(), customer: payload['customer'] == null ? null : Customer.fromJson(payload['customer'] as Map<String, dynamic>), createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0), tier: PriceTier.fromName(payload['tier'] as String? ?? ''));
   }
 }

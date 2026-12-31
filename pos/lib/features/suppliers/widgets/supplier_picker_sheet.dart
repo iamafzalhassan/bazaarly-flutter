@@ -37,19 +37,9 @@ class _SupplierPickerSheetState extends ConsumerState<SupplierPickerSheet> {
   Widget _list(List<SupplierAccount> accounts) {
     final List<Supplier> visible = accounts.map((SupplierAccount account) => account.supplier).where((Supplier supplier) => !supplier.isArchived && supplier.matches(_searchController.text)).toList();
     if (visible.isEmpty) {
-      return EmptyState(
-        icon: Icons.local_shipping_outlined,
-        message: accounts.isEmpty ? 'Add suppliers on the Suppliers screen to track what you owe them.' : 'Nobody matches that search.',
-        title: accounts.isEmpty ? 'No suppliers yet' : 'No matching suppliers',
-      );
+      return EmptyState(icon: Icons.local_shipping_outlined, message: accounts.isEmpty ? 'Add suppliers on the Suppliers screen to track what you owe them.' : 'Nobody matches that search.', title: accounts.isEmpty ? 'No suppliers yet' : 'No matching suppliers');
     }
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) =>
-          SelectableTile(isSelected: visible[index].id == widget.selectedId, onTap: () => _pick(visible[index]), subtitle: visible[index].phone.isEmpty ? 'NO PHONE' : visible[index].phone, title: visible[index].name),
-      itemCount: visible.length,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => SelectableTile(isSelected: visible[index].id == widget.selectedId, onTap: () => _pick(visible[index]), subtitle: visible[index].phone.isEmpty ? 'NO PHONE' : visible[index].phone, title: visible[index].name), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm));
   }
 
   @override
@@ -63,25 +53,11 @@ class _SupplierPickerSheetState extends ConsumerState<SupplierPickerSheet> {
     child: SheetFrame(
       title: 'Choose Supplier',
       children: <Widget>[
-        AppTextField(
-          autofocus: true,
-          controller: _searchController,
-          inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-          label: 'Search Suppliers',
-          onChanged: _refresh,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.search,
-        ),
+        AppTextField(autofocus: true, controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search Suppliers', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
           height: AppSpacing.pickerListHeight,
-          child: ref
-              .watch(suppliersControllerProvider)
-              .when(
-                data: _list,
-                error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Suppliers could not be read from this tablet.', title: 'Something went wrong'),
-                loading: () => const Center(child: AppLoader()),
-              ),
+          child: ref.watch(suppliersControllerProvider).when(data: _list, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Suppliers could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader())),
         ),
         if (widget.selectedId != null) const SizedBox(height: AppSpacing.md),
         if (widget.selectedId != null) OutlinedButton(onPressed: () => _pick(null), child: const Text('No Supplier', maxLines: 1)),

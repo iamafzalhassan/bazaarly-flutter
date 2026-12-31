@@ -48,10 +48,7 @@ class _ReturnConsignmentSheetState extends ConsumerState<ReturnConsignmentSheet>
     if (!_isValid || _isSaving) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isSaving = true);
-    final Map<String, int> qtyMilliByItem = <String, int>{
-      for (final ConsignedStock stock in widget.stock)
-        if (_qtyMilli(stock) > 0) stock.itemId: _qtyMilli(stock),
-    };
+    final Map<String, int> qtyMilliByItem = <String, int>{for (final ConsignedStock stock in widget.stock) if (_qtyMilli(stock) > 0) stock.itemId: _qtyMilli(stock)};
     try {
       await ref.read(suppliersControllerProvider.notifier).returnConsignment(widget.supplier, location: _location, qtyMilliByItem: qtyMilliByItem);
     } catch (_) {
@@ -82,27 +79,14 @@ class _ReturnConsignmentSheetState extends ConsumerState<ReturnConsignmentSheet>
             children: <Widget>[
               Text(stock.itemName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                unitName.isEmpty ? '${stock.remainingMilli.asQuantity} UNSOLD' : '${stock.remainingMilli.asQuantity} $unitName UNSOLD',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _isOverFor(stock) ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-              ),
+              Text(unitName.isEmpty ? '${stock.remainingMilli.asQuantity} UNSOLD' : '${stock.remainingMilli.asQuantity} $unitName UNSOLD', maxLines: 1, overflow: TextOverflow.ellipsis, style: _isOverFor(stock) ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
             ],
           ),
         ),
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.actionButtonWidth,
-          child: AppTextField(
-            controller: _controllers[stock.itemId]!,
-            inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: isDecimal ? 3 : 0)],
-            keyboardType: TextInputType.numberWithOptions(decimal: isDecimal),
-            label: unitName.isEmpty ? 'Return' : 'Return $unitName',
-            onChanged: _refresh,
-            selectAllOnFocus: true,
-            textInputAction: TextInputAction.next,
-          ),
+          child: AppTextField(controller: _controllers[stock.itemId]!, inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: isDecimal ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: isDecimal), label: unitName.isEmpty ? 'Return' : 'Return $unitName', onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.next),
         ),
       ],
     );
@@ -120,22 +104,14 @@ class _ReturnConsignmentSheetState extends ConsumerState<ReturnConsignmentSheet>
   Widget build(BuildContext context) {
     final List<CatalogueEntry> entries = ref.watch(itemsControllerProvider).valueOrNull ?? <CatalogueEntry>[];
     final Set<String> wanted = <String>{for (final ConsignedStock stock in widget.stock) stock.itemId};
-    final Map<String, CatalogueEntry> entryById = <String, CatalogueEntry>{
-      for (final CatalogueEntry entry in entries)
-        if (wanted.contains(entry.item.id)) entry.item.id: entry,
-    };
+    final Map<String, CatalogueEntry> entryById = <String, CatalogueEntry>{for (final CatalogueEntry entry in entries) if (wanted.contains(entry.item.id)) entry.item.id: entry};
     return SingleChildScrollView(
       child: SheetFrame(
         title: 'Return Consignment',
         children: <Widget>[
           Text('Unsold goods going back to ${widget.supplier.name}. Nothing is added to what you owe.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
           const SizedBox(height: AppSpacing.md),
-          SegmentedChoice<StockLocation>(
-            labelOf: (StockLocation location) => 'FROM ${location.label.toUpperCase()}',
-            onSelected: (StockLocation location) => setState(() => _location = location),
-            options: StockLocation.values,
-            selected: _location,
-          ),
+          SegmentedChoice<StockLocation>(labelOf: (StockLocation location) => 'FROM ${location.label.toUpperCase()}', onSelected: (StockLocation location) => setState(() => _location = location), options: StockLocation.values, selected: _location),
           const SizedBox(height: AppSpacing.md),
           for (int index = 0; index < widget.stock.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.md), _row(widget.stock[index], entryById[widget.stock[index].itemId])],
           const SizedBox(height: AppSpacing.sm),

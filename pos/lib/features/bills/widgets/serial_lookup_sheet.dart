@@ -71,12 +71,7 @@ class _SerialLookupSheetState extends ConsumerState<SerialLookupSheet> {
       children: <Widget>[
         Text(record.itemName.isEmpty ? record.serial : '${record.itemName}  ·  ${record.serial}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
         const SizedBox(height: AppSpacing.xxs),
-        Text(
-          <String>[record.saleNumber, 'SOLD ${_dateFormat.format(record.soldAt).toUpperCase()}', if (record.customerName.isNotEmpty) record.customerName].join('  ·  '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.listSecondary,
-        ),
+        Text(<String>[record.saleNumber, 'SOLD ${_dateFormat.format(record.soldAt).toUpperCase()}', if (record.customerName.isNotEmpty) record.customerName].join('  ·  '), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         const SizedBox(height: AppSpacing.xxs),
         Text(_warrantyText(record, now), maxLines: 1, overflow: TextOverflow.ellipsis, style: record.isInWarrantyAt(now) ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
       ],
@@ -89,11 +84,7 @@ class _SerialLookupSheetState extends ConsumerState<SerialLookupSheet> {
     if (records == null) return const EmptyState(icon: Icons.qr_code_scanner, message: 'Type or scan a serial or IMEI to see the bill and the warranty.', title: 'Find a serial');
     if (records.isEmpty) return const EmptyState(icon: Icons.search_off_outlined, message: 'No bill on this tablet has that serial.', title: 'Serial not found');
     final DateTime now = DateTime.now();
-    return ListView.separated(
-      itemBuilder: (BuildContext context, int index) => _tile(records[index], now),
-      itemCount: records.length,
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-    );
+    return ListView.separated(itemBuilder: (BuildContext context, int index) => _tile(records[index], now), itemCount: records.length, separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm));
   }
 
   @override
@@ -109,17 +100,7 @@ class _SerialLookupSheetState extends ConsumerState<SerialLookupSheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: AppTextField(
-                autofocus: true,
-                controller: _serialController,
-                inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-                label: 'Serial / IMEI',
-                onSubmitted: (String value) => unawaited(_search(value)),
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.search,
-              ),
-            ),
+            Expanded(child: AppTextField(autofocus: true, controller: _serialController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Serial / IMEI', onSubmitted: (String value) => unawaited(_search(value)), textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search)),
             const SizedBox(width: AppSpacing.md),
             SizedBox(
               width: AppSpacing.actionButtonWidth,

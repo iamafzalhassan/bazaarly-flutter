@@ -90,13 +90,7 @@ class TodayController extends AsyncNotifier<TodayState> {
     final DateTime yesterday = DateTime(now.year, now.month, now.day - 1);
     final DayClose? close = await days.readLatestClose(now);
     final DaySummary? previous = await days.hasAnyClose() && !await days.isClosed(yesterday) ? await days.readSummary(yesterday) : null;
-    return TodayState(
-      lateBills: close != null && close.isClosed ? await days.countSalesAfter(now, close.createdAt) : 0,
-      expenses: await days.readExpenses(now),
-      close: close,
-      summary: await days.readSummary(now),
-      unclosedYesterday: previous != null && _hasActivity(previous) ? previous : null,
-    );
+    return TodayState(lateBills: close != null && close.isClosed ? await days.countSalesAfter(now, close.createdAt) : 0, expenses: await days.readExpenses(now), close: close, summary: await days.readSummary(now), unclosedYesterday: previous != null && _hasActivity(previous) ? previous : null);
   }
 
   bool _hasActivity(DaySummary summary) => summary.billCount > 0 || summary.returnsCents > 0 || summary.byMethod.isNotEmpty || summary.expensesCents > 0 || summary.cashInCents > 0 || summary.cashOutCents > 0;

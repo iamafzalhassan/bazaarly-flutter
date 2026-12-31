@@ -80,21 +80,13 @@ class _LabelSheetState extends ConsumerState<LabelSheet> {
 
   Widget _copiesRow() => Row(
     children: <Widget>[
-      const Expanded(
-        child: Text('Copies', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
-      ),
-      IconButton.outlined(
-        icon: const Icon(Icons.remove, size: AppSpacing.iconButton),
-        onPressed: _copies > 1 ? () => _setCopies(_copies - 1) : null,
-      ),
+      const Expanded(child: Text('Copies', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary)),
+      IconButton.outlined(icon: const Icon(Icons.remove, size: AppSpacing.iconButton), onPressed: _copies > 1 ? () => _setCopies(_copies - 1) : null),
       SizedBox(
         width: AppSpacing.touchTarget,
         child: Text('$_copies', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount, textAlign: TextAlign.center),
       ),
-      IconButton.outlined(
-        icon: const Icon(Icons.add, size: AppSpacing.iconButton),
-        onPressed: _copies < _maxCopies ? () => _setCopies(_copies + 1) : null,
-      ),
+      IconButton.outlined(icon: const Icon(Icons.add, size: AppSpacing.iconButton), onPressed: _copies < _maxCopies ? () => _setCopies(_copies + 1) : null),
     ],
   );
 
@@ -117,20 +109,10 @@ class _LabelSheetState extends ConsumerState<LabelSheet> {
         children: <Widget>[
           if (_isSingle) Text(first.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
           if (_isSingle) const SizedBox(height: AppSpacing.xxs),
-          Text(
-            _isSingle ? '${first.code.isEmpty ? 'NO CODE' : first.code}  ·  ${_unitOf(first).retailCents.asLkr} / ${_unitOf(first).name}' : 'One label for each item, priced per its base unit.',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.listSecondary,
-          ),
+          Text(_isSingle ? '${first.code.isEmpty ? 'NO CODE' : first.code}  ·  ${_unitOf(first).retailCents.asLkr} / ${_unitOf(first).name}' : 'One label for each item, priced per its base unit.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
           const SizedBox(height: AppSpacing.lg),
           if (_isSingle && first.units.length > 1) ...<Widget>[
-            SegmentedChoice<int>(
-              labelOf: (int index) => first.units[index].name,
-              onSelected: (int index) => setState(() => _unitIndex = index),
-              options: <int>[for (int index = 0; index < first.units.length; index++) index],
-              selected: _unitIndex,
-            ),
+            SegmentedChoice<int>(labelOf: (int index) => first.units[index].name, onSelected: (int index) => setState(() => _unitIndex = index), options: <int>[for (int index = 0; index < first.units.length; index++) index], selected: _unitIndex),
             const SizedBox(height: AppSpacing.md),
           ],
           if (_isSingle) ...<Widget>[_copiesRow(), const SizedBox(height: AppSpacing.lg)],

@@ -75,23 +75,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return true;
   }
 
-  Future<void> _editStaff(StaffMember? member) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => StaffSheet(
-      member: member,
-      onSave: (StaffMember updated, String? pin) => ref.read(staffControllerProvider.notifier).save(updated, pin: pin),
-      staffId: member?.id ?? ref.read(staffControllerProvider.notifier).newId(),
-    ),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _editStaff(StaffMember? member) => showModalBottomSheet<void>(builder: (BuildContext context) => StaffSheet(member: member, onSave: (StaffMember updated, String? pin) => ref.read(staffControllerProvider.notifier).save(updated, pin: pin), staffId: member?.id ?? ref.read(staffControllerProvider.notifier).newId()), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
-  Future<void> _changePin() => showModalBottomSheet<void>(
-    builder: (BuildContext context) => ChangePinSheet(onChange: _confirmPinChange),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _changePin() => showModalBottomSheet<void>(builder: (BuildContext context) => ChangePinSheet(onChange: _confirmPinChange), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _confirmPinChange(String currentPin, String newPin) async {
     final bool isChanged = await ref.read(ownerSessionControllerProvider.notifier).changePin(currentPin: currentPin, newPin: newPin);

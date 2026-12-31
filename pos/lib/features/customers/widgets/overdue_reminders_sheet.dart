@@ -53,35 +53,20 @@ class _OverdueRemindersSheetState extends State<OverdueRemindersSheet> {
               children: <Widget>[
                 Text(overdue.account.customer.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
                 const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  overdue.hasPhone ? '${overdue.account.customer.phone}  ·  OLDEST ${overdue.oldestDays} DAYS' : 'NO PHONE NUMBER  ·  OLDEST ${overdue.oldestDays} DAYS',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: overdue.hasPhone ? AppTextStyles.listSecondary : AppTextStyles.errorHint,
-                ),
+                Text(overdue.hasPhone ? '${overdue.account.customer.phone}  ·  OLDEST ${overdue.oldestDays} DAYS' : 'NO PHONE NUMBER  ·  OLDEST ${overdue.oldestDays} DAYS', maxLines: 1, overflow: TextOverflow.ellipsis, style: overdue.hasPhone ? AppTextStyles.listSecondary : AppTextStyles.errorHint),
               ],
             ),
           ),
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             width: AppSpacing.amountColumn,
-            child: Text(
-              overdue.overdueCents.asAmount,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.amount.copyWith(color: AppColors.danger),
-              textAlign: TextAlign.end,
-            ),
+            child: Text(overdue.overdueCents.asAmount, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: AppColors.danger), textAlign: TextAlign.end),
           ),
           const SizedBox(width: AppSpacing.md),
           SizedBox(
             width: AppSpacing.actionButtonWidth,
             child: isSent
-                ? OutlinedButton.icon(
-                    icon: const Icon(Icons.check, size: AppSpacing.iconButton),
-                    label: const Text('Sent', maxLines: 1, overflow: TextOverflow.ellipsis),
-                    onPressed: _isSending ? null : () => unawaited(_send(overdue)),
-                  )
+                ? OutlinedButton.icon(icon: const Icon(Icons.check, size: AppSpacing.iconButton), label: const Text('Sent', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: _isSending ? null : () => unawaited(_send(overdue)))
                 : FilledButton(
                     onPressed: overdue.hasPhone && !_isSending ? () => unawaited(_send(overdue)) : null,
                     child: const Text('Send', maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -110,12 +95,7 @@ class _OverdueRemindersSheetState extends State<OverdueRemindersSheet> {
         const Text('WhatsApp opens one chat at a time. Tap Send Next, press send in WhatsApp, then come back for the next one.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: AppSpacing.pickerListHeight),
-          child: ListView.separated(
-            itemBuilder: (BuildContext context, int index) => _row(accounts[index]),
-            itemCount: accounts.length,
-            separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider),
-            shrinkWrap: true,
-          ),
+          child: ListView.separated(itemBuilder: (BuildContext context, int index) => _row(accounts[index]), itemCount: accounts.length, separatorBuilder: (BuildContext context, int index) => const DottedDivider(color: AppColors.divider), shrinkWrap: true),
         ),
         const SizedBox(height: AppSpacing.lg),
         SheetActions(

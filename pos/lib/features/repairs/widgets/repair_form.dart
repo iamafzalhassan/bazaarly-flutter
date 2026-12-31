@@ -55,36 +55,13 @@ class _RepairFormState extends State<RepairForm> {
     if (!_isValid || _isSaving) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isSaving = true);
-    await widget.onCreate(
-      advanceCents: _advanceCents,
-      customerName: _nameController.text.trim().toUpperCase(),
-      device: _deviceController.text.trim().toUpperCase(),
-      estimateCents: _estimateCents,
-      fault: _faultController.text.trim().toUpperCase(),
-      phone: _phoneController.text.trim(),
-    );
+    await widget.onCreate(advanceCents: _advanceCents, customerName: _nameController.text.trim().toUpperCase(), device: _deviceController.text.trim().toUpperCase(), estimateCents: _estimateCents, fault: _faultController.text.trim().toUpperCase(), phone: _phoneController.text.trim());
     if (mounted) setState(() => _isSaving = false);
   }
 
-  Widget _text(TextEditingController controller, String label, {bool autofocus = false}) => AppTextField(
-    autofocus: autofocus,
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-    label: label,
-    onChanged: _refresh,
-    textCapitalization: TextCapitalization.characters,
-    textInputAction: TextInputAction.next,
-  );
+  Widget _text(TextEditingController controller, String label, {bool autofocus = false}) => AppTextField(autofocus: autofocus, controller: controller, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: label, onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.next);
 
-  Widget _money(TextEditingController controller, String label) => AppTextField(
-    controller: controller,
-    inputFormatters: const <TextInputFormatter>[ThousandsFormatter()],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    label: label,
-    onChanged: _refresh,
-    prefixText: 'Rs. ',
-    textInputAction: TextInputAction.next,
-  );
+  Widget _money(TextEditingController controller, String label) => AppTextField(controller: controller, inputFormatters: const <TextInputFormatter>[ThousandsFormatter()], keyboardType: const TextInputType.numberWithOptions(decimal: true), label: label, onChanged: _refresh, prefixText: 'Rs. ', textInputAction: TextInputAction.next);
 
   @override
   void dispose() {
@@ -107,16 +84,7 @@ class _RepairFormState extends State<RepairForm> {
           children: <Widget>[
             Expanded(flex: 2, child: _text(_nameController, 'Customer Name', autofocus: true)),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppTextField(
-                controller: _phoneController,
-                inputFormatters: const <TextInputFormatter>[SriLankaPhoneFormatter()],
-                keyboardType: TextInputType.phone,
-                label: 'Phone (Optional)',
-                onChanged: _refresh,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            Expanded(child: AppTextField(controller: _phoneController, inputFormatters: const <TextInputFormatter>[SriLankaPhoneFormatter()], keyboardType: TextInputType.phone, label: 'Phone (Optional)', onChanged: _refresh, textInputAction: TextInputAction.next)),
           ],
         ),
         const SizedBox(height: AppSpacing.md),

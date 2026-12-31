@@ -40,10 +40,7 @@ class CustomersRepository {
 
   Future<List<OverdueAccount>> readOverdue(DateTime now) async {
     final Database db = await _source.open();
-    final Map<String, CustomerAccount> owing = <String, CustomerAccount>{
-      for (final CustomerAccount account in await readAccounts())
-        if (account.balanceCents > 0 && !account.customer.isArchived) account.customer.id: account,
-    };
+    final Map<String, CustomerAccount> owing = <String, CustomerAccount>{for (final CustomerAccount account in await readAccounts()) if (account.balanceCents > 0 && !account.customer.isArchived) account.customer.id: account};
     if (owing.isEmpty) return <OverdueAccount>[];
     final List<Map<String, Object?>> rows = await db.rawQuery(CustomersQueries.owingLedgers, <Object>[LedgerKind.bouncedCheque.name]);
     final Map<String, List<LedgerEntry>> entriesByCustomer = <String, List<LedgerEntry>>{};
@@ -68,15 +65,7 @@ class CustomersRepository {
     final Database db = await _source.open();
     final int now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction((Transaction txn) async {
-      final Map<String, Object?> values = <String, Object?>{
-        DatabaseSchema.columnAddress: customer.address,
-        DatabaseSchema.columnCreditLimitCents: customer.creditLimitCents,
-        DatabaseSchema.columnIsArchived: customer.isArchived ? 1 : 0,
-        DatabaseSchema.columnName: customer.name,
-        DatabaseSchema.columnPhone: customer.phone,
-        DatabaseSchema.columnTier: customer.tier.name,
-        DatabaseSchema.columnUpdatedAt: now,
-      };
+      final Map<String, Object?> values = <String, Object?>{DatabaseSchema.columnAddress: customer.address, DatabaseSchema.columnCreditLimitCents: customer.creditLimitCents, DatabaseSchema.columnIsArchived: customer.isArchived ? 1 : 0, DatabaseSchema.columnName: customer.name, DatabaseSchema.columnPhone: customer.phone, DatabaseSchema.columnTier: customer.tier.name, DatabaseSchema.columnUpdatedAt: now};
       final int updated = await txn.update(DatabaseSchema.tableCustomers, values, where: '${DatabaseSchema.columnId} = ?', whereArgs: <Object>[customer.id]);
       if (updated == 0) await txn.insert(DatabaseSchema.tableCustomers, <String, Object?>{...values, DatabaseSchema.columnCreatedAt: now, DatabaseSchema.columnId: customer.id});
       if (openingBalanceCents != 0) await LedgerWrites.entry(txn, amountCents: openingBalanceCents, createdAt: now, customerId: customer.id, kind: LedgerKind.opening, note: 'OPENING BALANCE');
@@ -94,22 +83,7 @@ class CustomersRepository {
     });
   }
 
-  LedgerEntry _toEntry(Map<String, Object?> row) => LedgerEntry(
-    amountCents: row[DatabaseSchema.columnAmountCents] as int? ?? 0,
-    id: row[DatabaseSchema.columnId] as String,
-    note: row[DatabaseSchema.columnNote] as String? ?? '',
-    createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-    agedFrom: row['cheque_received_at'] == null ? null : DateTime.fromMillisecondsSinceEpoch(row['cheque_received_at'] as int),
-    kind: LedgerKind.fromName(row[DatabaseSchema.columnKind] as String? ?? ''),
-  );
+  LedgerEntry _toEntry(Map<String, Object?> row) => LedgerEntry(amountCents: row[DatabaseSchema.columnAmountCents] as int? ?? 0, id: row[DatabaseSchema.columnId] as String, note: row[DatabaseSchema.columnNote] as String? ?? '', createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0), agedFrom: row['cheque_received_at'] == null ? null : DateTime.fromMillisecondsSinceEpoch(row['cheque_received_at'] as int), kind: LedgerKind.fromName(row[DatabaseSchema.columnKind] as String? ?? ''));
 
-  static Customer toCustomer(Map<String, Object?> row) => Customer(
-    isArchived: row[DatabaseSchema.columnIsArchived] == 1,
-    creditLimitCents: row[DatabaseSchema.columnCreditLimitCents] as int? ?? 0,
-    address: row[DatabaseSchema.columnAddress] as String? ?? '',
-    id: row[DatabaseSchema.columnId] as String,
-    name: row[DatabaseSchema.columnName] as String? ?? '',
-    phone: row[DatabaseSchema.columnPhone] as String? ?? '',
-    tier: PriceTier.fromName(row[DatabaseSchema.columnTier] as String? ?? ''),
-  );
+  static Customer toCustomer(Map<String, Object?> row) => Customer(isArchived: row[DatabaseSchema.columnIsArchived] == 1, creditLimitCents: row[DatabaseSchema.columnCreditLimitCents] as int? ?? 0, address: row[DatabaseSchema.columnAddress] as String? ?? '', id: row[DatabaseSchema.columnId] as String, name: row[DatabaseSchema.columnName] as String? ?? '', phone: row[DatabaseSchema.columnPhone] as String? ?? '', tier: PriceTier.fromName(row[DatabaseSchema.columnTier] as String? ?? ''));
 }

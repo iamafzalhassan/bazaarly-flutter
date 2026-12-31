@@ -14,15 +14,7 @@ class Customer {
 
   const Customer({this.isArchived = false, required this.creditLimitCents, this.address = '', required this.id, required this.name, required this.phone, required this.tier});
 
-  factory Customer.fromJson(Map<String, dynamic> json) => Customer(
-    isArchived: json['isArchived'] as bool? ?? false,
-    creditLimitCents: json['creditLimitCents'] as int? ?? 0,
-    address: json['address'] as String? ?? '',
-    id: json['id'] as String? ?? '',
-    name: json['name'] as String? ?? '',
-    phone: json['phone'] as String? ?? '',
-    tier: PriceTier.fromName(json['tier'] as String? ?? ''),
-  );
+  factory Customer.fromJson(Map<String, dynamic> json) => Customer(isArchived: json['isArchived'] as bool? ?? false, creditLimitCents: json['creditLimitCents'] as int? ?? 0, address: json['address'] as String? ?? '', id: json['id'] as String? ?? '', name: json['name'] as String? ?? '', phone: json['phone'] as String? ?? '', tier: PriceTier.fromName(json['tier'] as String? ?? ''));
 
   bool get hasCreditLimit => creditLimitCents > 0;
 

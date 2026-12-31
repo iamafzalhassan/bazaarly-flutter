@@ -69,14 +69,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   }
 
   Future<void> _void(Sale sale) async {
-    final bool isConfirmed = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Keep Bill',
-      confirmLabel: 'Void Bill',
-      isDanger: true,
-      message: 'Everything still on this bill comes back to stock and the money is refunded. This is recorded and cannot be undone.',
-      title: 'Void ${sale.number}?',
-    );
+    final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Keep Bill', confirmLabel: 'Void Bill', isDanger: true, message: 'Everything still on this bill comes back to stock and the money is refunded. This is recorded and cannot be undone.', title: 'Void ${sale.number}?');
     if (!isConfirmed || _isBusy || !mounted) return;
     setState(() => _isBusy = true);
     final Sale? voided;
@@ -131,19 +124,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     }
     if (!mounted) return;
     setState(() => _isBusy = false);
-    await showModalBottomSheet<void>(
-      builder: (BuildContext context) => ReturnSheet(
-        creditOwedCents: creditOwedCents,
-        onExchange: (List<CartLine> lines) => unawaited(_startExchange(sale, lines)),
-        onReturn: (List<CartLine> lines, PaymentMethod method) => _recordReturn(sale, lines, method),
-        returned: returned,
-        returnedSerials: returnedSerials,
-        sale: sale,
-      ),
-      constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-      context: context,
-      isScrollControlled: true,
-    );
+    await showModalBottomSheet<void>(builder: (BuildContext context) => ReturnSheet(creditOwedCents: creditOwedCents, onExchange: (List<CartLine> lines) => unawaited(_startExchange(sale, lines)), onReturn: (List<CartLine> lines, PaymentMethod method) => _recordReturn(sale, lines, method), returned: returned, returnedSerials: returnedSerials, sale: sale), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
   }
 
   Future<void> _startExchange(Sale original, List<CartLine> lines) async {
@@ -166,12 +147,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     if (sale != null && sale.id != previousSaleId) _select(sale.id);
   }
 
-  Future<void> _findSerial() => showModalBottomSheet<void>(
-    builder: (BuildContext context) => SerialLookupSheet(onOpenBill: _select),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _findSerial() => showModalBottomSheet<void>(builder: (BuildContext context) => SerialLookupSheet(onOpenBill: _select), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _recordReturn(Sale original, List<CartLine> lines, PaymentMethod method) async {
     final Sale sale;
@@ -188,11 +164,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     if (!mounted) return true;
     final int creditCents = sale.creditCents;
     final int backCents = sale.totalCents - creditCents;
-    context.showSuccessSnackBar(
-      creditCents == 0
-          ? 'Return ${sale.number} saved. Give back ${sale.totalCents.asLkr}.'
-          : (backCents > 0 ? 'Return ${sale.number} saved. ${creditCents.asLkr} taken off the account. Give back ${backCents.asLkr}.' : 'Return ${sale.number} saved. ${sale.totalCents.asLkr} taken off the account.'),
-    );
+    context.showSuccessSnackBar(creditCents == 0 ? 'Return ${sale.number} saved. Give back ${sale.totalCents.asLkr}.' : (backCents > 0 ? 'Return ${sale.number} saved. ${creditCents.asLkr} taken off the account. Give back ${backCents.asLkr}.' : 'Return ${sale.number} saved. ${sale.totalCents.asLkr} taken off the account.'));
     _select(sale.id);
     unawaited(_print(sale));
     return true;
@@ -211,39 +183,18 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             title: 'Bills',
             trailing: SizedBox(
               width: AppSpacing.actionButtonWidth,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.qr_code_scanner, size: AppSpacing.iconButton),
-                label: const Text('Find Serial', maxLines: 1, overflow: TextOverflow.ellipsis),
-                onPressed: () => unawaited(_findSerial()),
-              ),
+              child: OutlinedButton.icon(icon: const Icon(Icons.qr_code_scanner, size: AppSpacing.iconButton), label: const Text('Find Serial', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_findSerial())),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-            child: AppTextField(
-              controller: _searchController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Search Bill, Customer, Item or IMEI',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-            ),
+            child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search Bill, Customer, Item or IMEI', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
             child: SegmentedChoice<BillPeriod>(labelOf: (BillPeriod period) => period.label, onSelected: (BillPeriod period) => setState(() => _period = period), options: BillPeriod.values, selected: _period),
           ),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(icon: Icons.receipt_long_outlined, message: bills.isEmpty ? 'Every completed sale and return appears here.' : 'Nothing matches that search.', title: bills.isEmpty ? 'No bills yet' : 'No matching bills')
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) => BillTile(isSelected: visible[index].id == _selectedId, onTap: () => _select(visible[index].id), summary: visible[index]),
-                    itemCount: visible.length,
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: Icons.receipt_long_outlined, message: bills.isEmpty ? 'Every completed sale and return appears here.' : 'Nothing matches that search.', title: bills.isEmpty ? 'No bills yet' : 'No matching bills') : ListView.separated(itemBuilder: (BuildContext context, int index) => BillTile(isSelected: visible[index].id == _selectedId, onTap: () => _select(visible[index].id), summary: visible[index]), itemCount: visible.length, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
@@ -261,9 +212,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     padding: const EdgeInsets.only(top: AppSpacing.sm),
     child: Row(
       children: <Widget>[
-        Expanded(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-        ),
+        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
         const SizedBox(width: AppSpacing.md),
         Text(cents.asLkr, maxLines: 1, style: AppTextStyles.totalsValue),
       ],
@@ -273,10 +222,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   Widget _detail(Sale sale) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      PaneHeader(
-        subtitle: sale.customerName.isEmpty ? _dateFormat.format(sale.createdAt).toUpperCase() : '${_dateFormat.format(sale.createdAt).toUpperCase()}  ·  ${sale.customerName}',
-        title: sale.isReturn ? '${sale.number}  ·  Return' : sale.number,
-      ),
+      PaneHeader(subtitle: sale.customerName.isEmpty ? _dateFormat.format(sale.createdAt).toUpperCase() : '${_dateFormat.format(sale.createdAt).toUpperCase()}  ·  ${sale.customerName}', title: sale.isReturn ? '${sale.number}  ·  Return' : sale.number),
       Expanded(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
@@ -322,23 +268,11 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
         child: Row(
           children: <Widget>[
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton),
-                label: const Text('Reprint', maxLines: 1, overflow: TextOverflow.ellipsis),
-                onPressed: () => unawaited(_print(sale)),
-              ),
-            ),
+            Expanded(child: OutlinedButton.icon(icon: const Icon(Icons.print_outlined, size: AppSpacing.iconButton), label: const Text('Reprint', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: () => unawaited(_print(sale)))),
             if ((sale.customer?.phone ?? '').isNotEmpty) const SizedBox(width: AppSpacing.md),
-            if ((sale.customer?.phone ?? '').isNotEmpty)
-              Expanded(
-                child: OutlinedButton(onPressed: () => unawaited(_sendWhatsApp(sale)), child: const Text('WhatsApp', maxLines: 1)),
-              ),
+            if ((sale.customer?.phone ?? '').isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => unawaited(_sendWhatsApp(sale)), child: const Text('WhatsApp', maxLines: 1))),
             if (!sale.isReturn) const SizedBox(width: AppSpacing.md),
-            if (!sale.isReturn)
-              Expanded(
-                child: OutlinedButton(onPressed: _isBusy ? null : () => unawaited(_void(sale)), style: AppTheme.dangerButton, child: const Text('Void Bill', maxLines: 1)),
-              ),
+            if (!sale.isReturn) Expanded(child: OutlinedButton(onPressed: _isBusy ? null : () => unawaited(_void(sale)), style: AppTheme.dangerButton, child: const Text('Void Bill', maxLines: 1))),
             if (!sale.isReturn) const SizedBox(width: AppSpacing.md),
             if (!sale.isReturn)
               Expanded(
@@ -356,13 +290,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   Widget _detailPane() {
     final String? selectedId = _selectedId;
     if (selectedId == null) return const EmptyState(icon: Icons.touch_app_outlined, message: 'Pick a bill on the left to reprint it or take back items.', title: 'No bill selected');
-    return ref
-        .watch(saleProvider(selectedId))
-        .when(
-          data: (Sale? sale) => sale == null ? const EmptyState(icon: Icons.search_off_outlined, message: 'This bill is no longer on the tablet.', title: 'Bill not found') : _detail(sale),
-          error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The bill could not be read from this tablet.', title: 'Something went wrong'),
-          loading: () => const Center(child: AppLoader()),
-        );
+    return ref.watch(saleProvider(selectedId)).when(data: (Sale? sale) => sale == null ? const EmptyState(icon: Icons.search_off_outlined, message: 'This bill is no longer on the tablet.', title: 'Bill not found') : _detail(sale), error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'The bill could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()));
   }
 
   Widget _layout(List<SaleSummary> bills) => Row(
@@ -381,11 +309,5 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(billsControllerProvider)
-      .when(
-        data: _layout,
-        error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Bills could not be read from this tablet.', title: 'Something went wrong'),
-        loading: () => const Center(child: AppLoader()),
-      );
+  Widget build(BuildContext context) => ref.watch(billsControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => const EmptyState(icon: Icons.error_outline, message: 'Bills could not be read from this tablet.', title: 'Something went wrong'), loading: () => const Center(child: AppLoader()));
 }

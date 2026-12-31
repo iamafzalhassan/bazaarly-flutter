@@ -47,42 +47,16 @@ class StaffRepository {
 
   Future<void> log({required String action, required String detail, required String staffName}) async {
     final Database db = await _source.open();
-    await db.insert(DatabaseSchema.tableActivity, <String, Object?>{
-      DatabaseSchema.columnAction: action,
-      DatabaseSchema.columnCreatedAt: DateTime.now().millisecondsSinceEpoch,
-      DatabaseSchema.columnDetail: detail,
-      DatabaseSchema.columnId: LedgerWrites.newId(),
-      DatabaseSchema.columnStaffName: staffName,
-    });
+    await db.insert(DatabaseSchema.tableActivity, <String, Object?>{DatabaseSchema.columnAction: action, DatabaseSchema.columnCreatedAt: DateTime.now().millisecondsSinceEpoch, DatabaseSchema.columnDetail: detail, DatabaseSchema.columnId: LedgerWrites.newId(), DatabaseSchema.columnStaffName: staffName});
   }
 
   Future<List<ActivityEntry>> readActivity({required DateTime from, required DateTime to}) async {
     final Database db = await _source.open();
-    final List<Map<String, Object?>> rows = await db.query(
-      DatabaseSchema.tableActivity,
-      limit: activityLimit,
-      orderBy: '${DatabaseSchema.columnCreatedAt} DESC',
-      where: '${DatabaseSchema.columnCreatedAt} >= ? AND ${DatabaseSchema.columnCreatedAt} < ?',
-      whereArgs: <Object>[from.millisecondsSinceEpoch, to.millisecondsSinceEpoch],
-    );
-    return rows
-        .map(
-          (Map<String, Object?> row) => ActivityEntry(
-            action: row[DatabaseSchema.columnAction] as String? ?? '',
-            detail: row[DatabaseSchema.columnDetail] as String? ?? '',
-            staffName: row[DatabaseSchema.columnStaffName] as String? ?? '',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0),
-          ),
-        )
-        .toList();
+    final List<Map<String, Object?>> rows = await db.query(DatabaseSchema.tableActivity, limit: activityLimit, orderBy: '${DatabaseSchema.columnCreatedAt} DESC', where: '${DatabaseSchema.columnCreatedAt} >= ? AND ${DatabaseSchema.columnCreatedAt} < ?', whereArgs: <Object>[from.millisecondsSinceEpoch, to.millisecondsSinceEpoch]);
+    return rows.map((Map<String, Object?> row) => ActivityEntry(action: row[DatabaseSchema.columnAction] as String? ?? '', detail: row[DatabaseSchema.columnDetail] as String? ?? '', staffName: row[DatabaseSchema.columnStaffName] as String? ?? '', createdAt: DateTime.fromMillisecondsSinceEpoch(row[DatabaseSchema.columnCreatedAt] as int? ?? 0))).toList();
   }
 
-  StaffMember _toMember(Map<String, Object?> row) => StaffMember(
-    isActive: row[DatabaseSchema.columnIsActive] == 1,
-    id: row[DatabaseSchema.columnId] as String,
-    name: row[DatabaseSchema.columnName] as String? ?? '',
-    role: StaffRole.fromName(row[DatabaseSchema.columnRole] as String? ?? ''),
-  );
+  StaffMember _toMember(Map<String, Object?> row) => StaffMember(isActive: row[DatabaseSchema.columnIsActive] == 1, id: row[DatabaseSchema.columnId] as String, name: row[DatabaseSchema.columnName] as String? ?? '', role: StaffRole.fromName(row[DatabaseSchema.columnRole] as String? ?? ''));
 
   static Future<int> _firstMatch(String pin, List<Map<String, Object?>> rows) async {
     if (rows.isEmpty) return -1;

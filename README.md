@@ -99,7 +99,7 @@ Both apps share one design system with my other apps: warm paper surfaces, navy 
 
 - A strict member ordering convention for every class: fields sorted by type tier, then type, then name; methods ordered by call order.
 - No comments in source. Names, types and ordering carry the meaning.
-- `dart format` at a 240-column page width.
+- One statement per line with no page width limit. `dart format` is not used.
 
 ## Project structure
 

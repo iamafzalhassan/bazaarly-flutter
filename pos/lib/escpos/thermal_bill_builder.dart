@@ -65,17 +65,7 @@ abstract final class ThermalBillBuilder {
   static Future<List<int>> build({bool isQuote = false, int? balanceCents, DateTime? validUntil, required ShopProfile profile, required Sale sale, required ThermalPaper paper}) async {
     final bool showsVat = profile.taxMode.printsTaxInvoice;
     final Generator generator = await _generator(paper);
-    return <int>[
-      ...generator.reset(),
-      ..._header(generator, profile, paper, isQuote ? _quoteHeading : _saleHeading(sale, profile)),
-      ..._meta(generator, sale, paper),
-      ..._lines(generator, sale.lines, paper, showsVat: showsVat),
-      ..._totals(generator, sale, showsVat: showsVat),
-      if (balanceCents != null) ..._amount(generator, 'ACCOUNT NOW', balanceCents.asAmount, isBold: true),
-      if (balanceCents != null) ...generator.hr(),
-      if (isQuote) ...generator.text(validUntil == null ? _quoteNote : 'VALID UNTIL ${_dayFormat.format(validUntil).toUpperCase()}', styles: _centered),
-      ..._footer(generator),
-    ];
+    return <int>[...generator.reset(), ..._header(generator, profile, paper, isQuote ? _quoteHeading : _saleHeading(sale, profile)), ..._meta(generator, sale, paper), ..._lines(generator, sale.lines, paper, showsVat: showsVat), ..._totals(generator, sale, showsVat: showsVat), if (balanceCents != null) ..._amount(generator, 'ACCOUNT NOW', balanceCents.asAmount, isBold: true), if (balanceCents != null) ...generator.hr(), if (isQuote) ...generator.text(validUntil == null ? _quoteNote : 'VALID UNTIL ${_dayFormat.format(validUntil).toUpperCase()}', styles: _centered), ..._footer(generator)];
   }
 
   static Future<List<int>> buildStatement({required ShopProfile profile, required CustomerAccount account, required List<LedgerEntry> entries, required ThermalPaper paper}) async {
@@ -83,122 +73,29 @@ abstract final class ThermalBillBuilder {
     final List<LedgerEntry> recent = entries.take(_statementEntries).toList().reversed.toList();
     final int broughtForwardCents = account.balanceCents - recent.fold(0, (int sum, LedgerEntry entry) => sum + entry.amountCents);
     final int labelChars = _columnChars(paper, start: 0, width: _totalLabelWidth);
-    return <int>[
-      ...generator.reset(),
-      ..._header(generator, profile, paper, _statementHeading),
-      ...generator.hr(),
-      ..._pair(generator, 'NAME', account.customer.name, paper),
-      if (account.customer.phone.isNotEmpty) ..._pair(generator, 'PHONE', account.customer.phone, paper),
-      ..._pair(generator, 'DATE', _dateFormat.format(DateTime.now()).toUpperCase(), paper),
-      ...generator.hr(),
-      if (entries.length > recent.length || broughtForwardCents != 0) ..._amount(generator, 'BROUGHT FORWARD', broughtForwardCents.asAmount, isBold: false),
-      for (final LedgerEntry entry in recent) ...<int>[
-        for (final (int index, String line) in _wrap('${_shortDate.format(entry.createdAt).toUpperCase()} ${entry.kind.label.toUpperCase()}', labelChars).indexed)
-          ..._amount(generator, line, index == 0 ? entry.amountCents.asAmount : '', isBold: false),
-        if (entry.note.isNotEmpty)
-          for (final String line in _wrapIndented('  ', entry.note, labelChars)) ...generator.text(line),
-      ],
-      ...generator.hr(),
-      ..._amount(generator, account.balanceCents < 0 ? 'ADVANCE' : 'BALANCE', account.balanceCents.abs().asAmount, isBold: true),
-      ...generator.hr(),
-      ..._footer(generator),
-    ];
+    return <int>[...generator.reset(), ..._header(generator, profile, paper, _statementHeading), ...generator.hr(), ..._pair(generator, 'NAME', account.customer.name, paper), if (account.customer.phone.isNotEmpty) ..._pair(generator, 'PHONE', account.customer.phone, paper), ..._pair(generator, 'DATE', _dateFormat.format(DateTime.now()).toUpperCase(), paper), ...generator.hr(), if (entries.length > recent.length || broughtForwardCents != 0) ..._amount(generator, 'BROUGHT FORWARD', broughtForwardCents.asAmount, isBold: false), for (final LedgerEntry entry in recent) ...<int>[for (final (int index, String line) in _wrap('${_shortDate.format(entry.createdAt).toUpperCase()} ${entry.kind.label.toUpperCase()}', labelChars).indexed) ..._amount(generator, line, index == 0 ? entry.amountCents.asAmount : '', isBold: false), if (entry.note.isNotEmpty) for (final String line in _wrapIndented('  ', entry.note, labelChars)) ...generator.text(line)], ...generator.hr(), ..._amount(generator, account.balanceCents < 0 ? 'ADVANCE' : 'BALANCE', account.balanceCents.abs().asAmount, isBold: true), ...generator.hr(), ..._footer(generator)];
   }
 
   static Future<List<int>> buildPaymentReceipt({required CustomerAccount account, required DateTime receivedAt, required ShopProfile profile, required Tender tender, required ThermalPaper paper}) async {
     final Generator generator = await _generator(paper);
     final DateTime? chequeDate = tender.chequeDate;
-    return <int>[
-      ...generator.reset(),
-      ..._header(generator, profile, paper, _receiptHeading),
-      ...generator.hr(),
-      ..._pair(generator, 'DATE', _dateFormat.format(receivedAt).toUpperCase(), paper),
-      ..._pair(generator, 'FROM', account.customer.name, paper),
-      if (account.customer.phone.isNotEmpty) ..._pair(generator, 'PHONE', account.customer.phone, paper),
-      if (tender.method == PaymentMethod.cheque) ..._pair(generator, 'CHEQUE', tender.detail, paper),
-      if (tender.method == PaymentMethod.cheque && chequeDate != null) ..._pair(generator, 'DATED', _dayFormat.format(chequeDate).toUpperCase(), paper),
-      if (tender.method != PaymentMethod.cheque && tender.reference.isNotEmpty) ..._pair(generator, 'REF', tender.reference, paper),
-      ...generator.hr(),
-      ..._amount(generator, 'PAID ${tender.method.label.toUpperCase()}', tender.amountCents.asAmount, isBold: true),
-      ..._amount(generator, account.balanceCents < 0 ? 'ADVANCE NOW' : 'BALANCE NOW', account.balanceCents.abs().asAmount, isBold: false),
-      ...generator.hr(),
-      ..._footer(generator),
-    ];
+    return <int>[...generator.reset(), ..._header(generator, profile, paper, _receiptHeading), ...generator.hr(), ..._pair(generator, 'DATE', _dateFormat.format(receivedAt).toUpperCase(), paper), ..._pair(generator, 'FROM', account.customer.name, paper), if (account.customer.phone.isNotEmpty) ..._pair(generator, 'PHONE', account.customer.phone, paper), if (tender.method == PaymentMethod.cheque) ..._pair(generator, 'CHEQUE', tender.detail, paper), if (tender.method == PaymentMethod.cheque && chequeDate != null) ..._pair(generator, 'DATED', _dayFormat.format(chequeDate).toUpperCase(), paper), if (tender.method != PaymentMethod.cheque && tender.reference.isNotEmpty) ..._pair(generator, 'REF', tender.reference, paper), ...generator.hr(), ..._amount(generator, 'PAID ${tender.method.label.toUpperCase()}', tender.amountCents.asAmount, isBold: true), ..._amount(generator, account.balanceCents < 0 ? 'ADVANCE NOW' : 'BALANCE NOW', account.balanceCents.abs().asAmount, isBold: false), ...generator.hr(), ..._footer(generator)];
   }
 
   static Future<List<int>> buildJobSlip({required RepairJob job, required ShopProfile profile, required ThermalPaper paper}) async {
     final Generator generator = await _generator(paper);
-    return <int>[
-      ...generator.reset(),
-      ..._header(generator, profile, paper, _jobHeading),
-      ...generator.hr(),
-      ..._pair(generator, 'JOB', job.number, paper),
-      ..._pair(generator, 'DATE', _dateFormat.format(job.createdAt).toUpperCase(), paper),
-      ..._pair(generator, 'NAME', job.customerName, paper),
-      if (job.phone.isNotEmpty) ..._pair(generator, 'PHONE', job.phone, paper),
-      ...generator.hr(),
-      for (final String line in _wrap(job.device, _lineChars(paper))) ...generator.text(line, styles: _label),
-      if (job.fault.isNotEmpty)
-        for (final String line in _wrap(job.fault, _lineChars(paper))) ...generator.text(line),
-      ...generator.hr(),
-      ..._amount(generator, job.status == RepairStatus.collected ? 'CHARGE' : (job.status.isClosed ? 'KEPT' : 'ESTIMATE'), job.estimateCents.asAmount, isBold: false),
-      if (job.advanceCents > 0) ..._amount(generator, 'ADVANCE', job.advanceCents.asAmount, isBold: false),
-      if (job.refundedCents > 0) ..._amount(generator, 'REFUNDED', job.refundedCents.asAmount, isBold: true),
-      if (!job.status.isClosed || job.status == RepairStatus.collected) ..._amount(generator, 'BALANCE', job.balanceCents.asAmount, isBold: true),
-      if (job.warrantyUntil != null) ..._pair(generator, 'WARRANTY', 'UNTIL ${_dayFormat.format(job.warrantyUntil!).toUpperCase()}', paper),
-      ...generator.hr(),
-      ...generator.text(_jobNote, styles: _centered),
-      ...generator.feed(2),
-      ...generator.cut(),
-    ];
+    return <int>[...generator.reset(), ..._header(generator, profile, paper, _jobHeading), ...generator.hr(), ..._pair(generator, 'JOB', job.number, paper), ..._pair(generator, 'DATE', _dateFormat.format(job.createdAt).toUpperCase(), paper), ..._pair(generator, 'NAME', job.customerName, paper), if (job.phone.isNotEmpty) ..._pair(generator, 'PHONE', job.phone, paper), ...generator.hr(), for (final String line in _wrap(job.device, _lineChars(paper))) ...generator.text(line, styles: _label), if (job.fault.isNotEmpty) for (final String line in _wrap(job.fault, _lineChars(paper))) ...generator.text(line), ...generator.hr(), ..._amount(generator, job.status == RepairStatus.collected ? 'CHARGE' : (job.status.isClosed ? 'KEPT' : 'ESTIMATE'), job.estimateCents.asAmount, isBold: false), if (job.advanceCents > 0) ..._amount(generator, 'ADVANCE', job.advanceCents.asAmount, isBold: false), if (job.refundedCents > 0) ..._amount(generator, 'REFUNDED', job.refundedCents.asAmount, isBold: true), if (!job.status.isClosed || job.status == RepairStatus.collected) ..._amount(generator, 'BALANCE', job.balanceCents.asAmount, isBold: true), if (job.warrantyUntil != null) ..._pair(generator, 'WARRANTY', 'UNTIL ${_dayFormat.format(job.warrantyUntil!).toUpperCase()}', paper), ...generator.hr(), ...generator.text(_jobNote, styles: _centered), ...generator.feed(2), ...generator.cut()];
   }
 
   static Future<List<int>> buildDayClose({required DayClose close, required ShopProfile profile, required ThermalPaper paper}) async {
     final Generator generator = await _generator(paper);
     final DaySummary summary = close.summary;
-    return <int>[
-      ...generator.reset(),
-      ..._header(generator, profile, paper, _dayCloseHeading),
-      ...generator.hr(),
-      ..._pair(generator, 'Z NO', close.number, paper),
-      ..._pair(generator, 'DAY', _dayFormat.format(close.day).toUpperCase(), paper),
-      ..._pair(generator, 'CLOSED', _dateFormat.format(close.createdAt).toUpperCase(), paper),
-      if (close.staffName.isNotEmpty) ..._pair(generator, 'BY', close.staffName, paper),
-      ...generator.hr(),
-      ..._amount(generator, 'SOLD', summary.salesCents.asAmount, isBold: false),
-      ..._amount(generator, 'RETURNS', summary.returnsCents.asAmount, isBold: false),
-      ..._amount(generator, 'NET SALES', summary.netSalesCents.asAmount, isBold: true),
-      ..._amount(generator, 'BILLS', '${summary.billCount}', isBold: false),
-      ...generator.hr(),
-      for (final PaymentMethod method in PaymentMethod.values)
-        if (summary.byMethod.containsKey(method)) ..._amount(generator, method == PaymentMethod.credit ? 'ON CREDIT' : method.label.toUpperCase(), (summary.byMethod[method] ?? 0).asAmount, isBold: false),
-      ...generator.hr(),
-      if (summary.floatCents > 0) ..._amount(generator, 'FLOAT', summary.floatCents.asAmount, isBold: false),
-      if (summary.cashInCents > 0) ..._amount(generator, 'CASH IN', summary.cashInCents.asAmount, isBold: false),
-      if (summary.cashOutCents > 0) ..._amount(generator, 'CASH OUT', (-summary.cashOutCents).asAmount, isBold: false),
-      if (summary.supplierCashCents > 0) ..._amount(generator, 'SUPPLIERS', (-summary.supplierCashCents).asAmount, isBold: false),
-      ..._amount(generator, 'EXPENSES', (-summary.expensesCents).asAmount, isBold: false),
-      ..._amount(generator, 'EXPECTED CASH', summary.expectedCashCents.asAmount, isBold: true),
-      if (summary.cashUpAt != null && summary.cashUpExpectedCents != summary.expectedCashCents) ..._amount(generator, 'EXPECTED AT COUNT', summary.cashUpExpectedCents.asAmount, isBold: false),
-      if (summary.cashUpAt != null) ..._amount(generator, 'COUNTED', summary.cashCountedCents.asAmount, isBold: false),
-      if (summary.cashUpAt != null) ..._amount(generator, summary.cashUpDifferenceCents < 0 ? 'SHORT' : 'OVER', summary.cashUpDifferenceCents.abs().asAmount, isBold: true),
-      ...generator.hr(),
-      ...generator.feed(2),
-      ...generator.cut(),
-    ];
+    return <int>[...generator.reset(), ..._header(generator, profile, paper, _dayCloseHeading), ...generator.hr(), ..._pair(generator, 'Z NO', close.number, paper), ..._pair(generator, 'DAY', _dayFormat.format(close.day).toUpperCase(), paper), ..._pair(generator, 'CLOSED', _dateFormat.format(close.createdAt).toUpperCase(), paper), if (close.staffName.isNotEmpty) ..._pair(generator, 'BY', close.staffName, paper), ...generator.hr(), ..._amount(generator, 'SOLD', summary.salesCents.asAmount, isBold: false), ..._amount(generator, 'RETURNS', summary.returnsCents.asAmount, isBold: false), ..._amount(generator, 'NET SALES', summary.netSalesCents.asAmount, isBold: true), ..._amount(generator, 'BILLS', '${summary.billCount}', isBold: false), ...generator.hr(), for (final PaymentMethod method in PaymentMethod.values) if (summary.byMethod.containsKey(method)) ..._amount(generator, method == PaymentMethod.credit ? 'ON CREDIT' : method.label.toUpperCase(), (summary.byMethod[method] ?? 0).asAmount, isBold: false), ...generator.hr(), if (summary.floatCents > 0) ..._amount(generator, 'FLOAT', summary.floatCents.asAmount, isBold: false), if (summary.cashInCents > 0) ..._amount(generator, 'CASH IN', summary.cashInCents.asAmount, isBold: false), if (summary.cashOutCents > 0) ..._amount(generator, 'CASH OUT', (-summary.cashOutCents).asAmount, isBold: false), if (summary.supplierCashCents > 0) ..._amount(generator, 'SUPPLIERS', (-summary.supplierCashCents).asAmount, isBold: false), ..._amount(generator, 'EXPENSES', (-summary.expensesCents).asAmount, isBold: false), ..._amount(generator, 'EXPECTED CASH', summary.expectedCashCents.asAmount, isBold: true), if (summary.cashUpAt != null && summary.cashUpExpectedCents != summary.expectedCashCents) ..._amount(generator, 'EXPECTED AT COUNT', summary.cashUpExpectedCents.asAmount, isBold: false), if (summary.cashUpAt != null) ..._amount(generator, 'COUNTED', summary.cashCountedCents.asAmount, isBold: false), if (summary.cashUpAt != null) ..._amount(generator, summary.cashUpDifferenceCents < 0 ? 'SHORT' : 'OVER', summary.cashUpDifferenceCents.abs().asAmount, isBold: true), ...generator.hr(), ...generator.feed(2), ...generator.cut()];
   }
 
   static Future<List<int>> buildTest({required ShopProfile profile, required ThermalPaper paper}) async {
     final Generator generator = await _generator(paper);
-    return <int>[
-      ...generator.reset(),
-      ..._header(generator, profile, paper, _testHeading),
-      ...generator.hr(),
-      ...generator.text(_testMessage, styles: _centered),
-      ...generator.text(paper.label.toUpperCase(), styles: _centered),
-      ...generator.feed(2),
-      ...generator.cut(),
-    ];
+    return <int>[...generator.reset(), ..._header(generator, profile, paper, _testHeading), ...generator.hr(), ...generator.text(_testMessage, styles: _centered), ...generator.text(paper.label.toUpperCase(), styles: _centered), ...generator.feed(2), ...generator.cut()];
   }
 
   static Future<Generator> _generator(ThermalPaper paper) async => Generator(_paperSize(paper), await (_capabilities ??= _loadCapabilities()), codec: const _ThermalCodec());
@@ -214,62 +111,20 @@ abstract final class ThermalBillBuilder {
 
   static List<int> _header(Generator generator, ShopProfile profile, ThermalPaper paper, String heading) {
     final int lineChars = _lineChars(paper);
-    return <int>[
-      for (final String line in _wrap(profile.name, paper == ThermalPaper.mm58 ? lineChars : lineChars ~/ 2)) ...generator.text(line, styles: _shopNameStyle(paper)),
-      for (final String detail in <String>[
-        profile.addressLine,
-        profile.printablePhones.join('  |  '),
-        if (profile.taxMode.printsTaxInvoice && profile.vatNumber.isNotEmpty) 'VAT NO ${profile.vatNumber}',
-        if (profile.tin.isNotEmpty) 'TIN ${profile.tin}',
-      ])
-        if (detail.isNotEmpty)
-          for (final String line in _wrap(detail, lineChars)) ...generator.text(line, styles: _centered),
-      ...generator.hr(),
-      ...generator.text(heading, styles: _centeredBold),
-    ];
+    return <int>[for (final String line in _wrap(profile.name, paper == ThermalPaper.mm58 ? lineChars : lineChars ~/ 2)) ...generator.text(line, styles: _shopNameStyle(paper)), for (final String detail in <String>[profile.addressLine, profile.printablePhones.join('  |  '), if (profile.taxMode.printsTaxInvoice && profile.vatNumber.isNotEmpty) 'VAT NO ${profile.vatNumber}', if (profile.tin.isNotEmpty) 'TIN ${profile.tin}']) if (detail.isNotEmpty) for (final String line in _wrap(detail, lineChars)) ...generator.text(line, styles: _centered), ...generator.hr(), ...generator.text(heading, styles: _centeredBold)];
   }
 
-  static List<int> _meta(Generator generator, Sale sale, ThermalPaper paper) => <int>[
-    ...generator.hr(),
-    ..._pair(generator, 'NO', sale.number, paper),
-    ..._pair(generator, 'DATE', _dateFormat.format(sale.createdAt).toUpperCase(), paper),
-    if (sale.customerName.isNotEmpty) ..._pair(generator, 'BILL TO', sale.customerName, paper),
-    if ((sale.customer?.address ?? '').isNotEmpty) ..._pair(generator, 'ADDRESS', sale.customer!.address, paper),
-    if (sale.note.isNotEmpty) ..._pair(generator, 'DELIVERY', sale.note, paper),
-    if (sale.tier == PriceTier.wholesale) ..._pair(generator, 'PRICE', sale.tier.label.toUpperCase(), paper),
-  ];
+  static List<int> _meta(Generator generator, Sale sale, ThermalPaper paper) => <int>[...generator.hr(), ..._pair(generator, 'NO', sale.number, paper), ..._pair(generator, 'DATE', _dateFormat.format(sale.createdAt).toUpperCase(), paper), if (sale.customerName.isNotEmpty) ..._pair(generator, 'BILL TO', sale.customerName, paper), if ((sale.customer?.address ?? '').isNotEmpty) ..._pair(generator, 'ADDRESS', sale.customer!.address, paper), if (sale.note.isNotEmpty) ..._pair(generator, 'DELIVERY', sale.note, paper), if (sale.tier == PriceTier.wholesale) ..._pair(generator, 'PRICE', sale.tier.label.toUpperCase(), paper)];
 
-  static List<int> _lines(Generator generator, List<CartLine> lines, ThermalPaper paper, {required bool showsVat}) => <int>[
-    ...generator.hr(),
-    for (final (int index, CartLine line) in lines.indexed) ...<int>[if (index > 0) ...generator.emptyLines(1), ..._line(generator, '${index + 1}. ', line, paper, isExemptMarked: showsVat && line.isVatExempt)],
-  ];
+  static List<int> _lines(Generator generator, List<CartLine> lines, ThermalPaper paper, {required bool showsVat}) => <int>[...generator.hr(), for (final (int index, CartLine line) in lines.indexed) ...<int>[if (index > 0) ...generator.emptyLines(1), ..._line(generator, '${index + 1}. ', line, paper, isExemptMarked: showsVat && line.isVatExempt)]];
 
   static List<int> _line(Generator generator, String prefix, CartLine line, ThermalPaper paper, {required bool isExemptMarked}) {
     final List<String> qtyLines = _wrapIndented(' ' * prefix.length, '${line.qtyMilli.asQuantity} ${line.unit.name} x ${line.unitPriceCents.asAmount}', _columnChars(paper, start: 0, width: _itemLabelWidth));
     final String indent = ' ' * prefix.length;
-    return <int>[
-      for (final String text in _wrapIndented(prefix, isExemptMarked ? '${line.description} *' : line.description, _lineChars(paper))) ...generator.text(text, styles: _label),
-      if (line.note.isNotEmpty)
-        for (final String text in _wrapIndented(indent, line.note, _lineChars(paper))) ...generator.text(text),
-      if (line.serials.isNotEmpty)
-        for (final String text in _wrapIndented(indent, 'SN ${line.serials.join(', ')}', _lineChars(paper))) ...generator.text(text),
-      if (line.warrantyMonths > 0) ...generator.text('${indent}WARRANTY ${line.warrantyMonths} MONTHS'),
-      for (final (int index, String text) in qtyLines.indexed)
-        ...generator.row(<PosColumn>[PosColumn(text: text, styles: PosStyles.defaults(), width: _itemLabelWidth), PosColumn(text: index == 0 ? line.amountCents.asAmount : '', styles: _value, width: _itemAmountWidth)]),
-    ];
+    return <int>[for (final String text in _wrapIndented(prefix, isExemptMarked ? '${line.description} *' : line.description, _lineChars(paper))) ...generator.text(text, styles: _label), if (line.note.isNotEmpty) for (final String text in _wrapIndented(indent, line.note, _lineChars(paper))) ...generator.text(text), if (line.serials.isNotEmpty) for (final String text in _wrapIndented(indent, 'SN ${line.serials.join(', ')}', _lineChars(paper))) ...generator.text(text), if (line.warrantyMonths > 0) ...generator.text('${indent}WARRANTY ${line.warrantyMonths} MONTHS'), for (final (int index, String text) in qtyLines.indexed) ...generator.row(<PosColumn>[PosColumn(text: text, styles: PosStyles.defaults(), width: _itemLabelWidth), PosColumn(text: index == 0 ? line.amountCents.asAmount : '', styles: _value, width: _itemAmountWidth)])];
   }
 
-  static List<int> _totals(Generator generator, Sale sale, {required bool showsVat}) => <int>[
-    ...generator.hr(),
-    if (sale.discountCents > 0) ..._amount(generator, 'SUBTOTAL', sale.subtotalCents.asAmount, isBold: false),
-    if (sale.discountCents > 0) ..._amount(generator, 'DISCOUNT', '-${sale.discountCents.asAmount}', isBold: false),
-    ..._amount(generator, sale.isReturn ? 'REFUND' : 'TOTAL', sale.totalCents.asAmount, isBold: true),
-    if (showsVat) ..._amount(generator, 'VAT ${TaxMode.vatRatePercent}% IN', sale.printableVatCents.asAmount, isBold: false),
-    if (showsVat && sale.hasVatExemptLines) ...generator.text(_exemptNote),
-    for (final Tender tender in sale.tenders) ..._amount(generator, _tenderLabel(tender, sale.isReturn), tender.amountCents.asAmount, isBold: false),
-    if (sale.changeCents > 0) ..._amount(generator, 'CHANGE', sale.changeCents.asAmount, isBold: false),
-    ...generator.hr(),
-  ];
+  static List<int> _totals(Generator generator, Sale sale, {required bool showsVat}) => <int>[...generator.hr(), if (sale.discountCents > 0) ..._amount(generator, 'SUBTOTAL', sale.subtotalCents.asAmount, isBold: false), if (sale.discountCents > 0) ..._amount(generator, 'DISCOUNT', '-${sale.discountCents.asAmount}', isBold: false), ..._amount(generator, sale.isReturn ? 'REFUND' : 'TOTAL', sale.totalCents.asAmount, isBold: true), if (showsVat) ..._amount(generator, 'VAT ${TaxMode.vatRatePercent}% IN', sale.printableVatCents.asAmount, isBold: false), if (showsVat && sale.hasVatExemptLines) ...generator.text(_exemptNote), for (final Tender tender in sale.tenders) ..._amount(generator, _tenderLabel(tender, sale.isReturn), tender.amountCents.asAmount, isBold: false), if (sale.changeCents > 0) ..._amount(generator, 'CHANGE', sale.changeCents.asAmount, isBold: false), ...generator.hr()];
 
   static String _saleHeading(Sale sale, ShopProfile profile) {
     if (!sale.isReturn) return profile.taxMode.printsTaxInvoice ? _taxInvoiceHeading : _billHeading;
@@ -284,13 +139,9 @@ abstract final class ThermalBillBuilder {
 
   static List<int> _footer(Generator generator) => <int>[...generator.text(_thanks, styles: _centered), ...generator.feed(2), ...generator.cut()];
 
-  static List<int> _pair(Generator generator, String label, String value, ThermalPaper paper) => <int>[
-    for (final (int index, String line) in _wrap(value, _columnChars(paper, start: _metaLabelWidth, width: _metaValueWidth)).indexed)
-      ...generator.row(<PosColumn>[PosColumn(text: index == 0 ? label : '', styles: _label, width: _metaLabelWidth), PosColumn(text: line, styles: _value, width: _metaValueWidth)]),
-  ];
+  static List<int> _pair(Generator generator, String label, String value, ThermalPaper paper) => <int>[for (final (int index, String line) in _wrap(value, _columnChars(paper, start: _metaLabelWidth, width: _metaValueWidth)).indexed) ...generator.row(<PosColumn>[PosColumn(text: index == 0 ? label : '', styles: _label, width: _metaLabelWidth), PosColumn(text: line, styles: _value, width: _metaValueWidth)])];
 
-  static List<int> _amount(Generator generator, String label, String value, {required bool isBold}) =>
-      generator.row(<PosColumn>[PosColumn(text: label, styles: _label, width: _totalLabelWidth), PosColumn(text: value, styles: isBold ? _valueBold : _value, width: _totalAmountWidth)]);
+  static List<int> _amount(Generator generator, String label, String value, {required bool isBold}) => generator.row(<PosColumn>[PosColumn(text: label, styles: _label, width: _totalLabelWidth), PosColumn(text: value, styles: isBold ? _valueBold : _value, width: _totalAmountWidth)]);
 
   static List<String> _wrapIndented(String prefix, String text, int width) => <String>[for (final (int index, String line) in _wrap(text, width - prefix.length).indexed) '${index == 0 ? prefix : ' ' * prefix.length}$line'];
 
@@ -329,8 +180,7 @@ abstract final class ThermalBillBuilder {
 
   static PaperSize _paperSize(ThermalPaper paper) => paper == ThermalPaper.mm58 ? PaperSize.mm58 : PaperSize.mm80;
 
-  static PosStyles _shopNameStyle(ThermalPaper paper) =>
-      paper == ThermalPaper.mm58 ? const PosStyles(align: PosAlign.center, bold: true) : const PosStyles(align: PosAlign.center, bold: true, height: PosTextSize.size2, width: PosTextSize.size2);
+  static PosStyles _shopNameStyle(ThermalPaper paper) => paper == ThermalPaper.mm58 ? const PosStyles(align: PosAlign.center, bold: true) : const PosStyles(align: PosAlign.center, bold: true, height: PosTextSize.size2, width: PosTextSize.size2);
 }
 
 class _ThermalCodec extends Encoding {

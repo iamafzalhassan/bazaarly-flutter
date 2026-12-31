@@ -71,12 +71,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
 
   Future<void> _recordPayment(Shop shop) {
     final String requestId = ref.read(shopsControllerProvider.notifier).newRequestId();
-    return showModalBottomSheet<void>(
-      builder: (BuildContext context) => PaymentSheet(onRecord: (int amountCents, String method, int months, String note) => _confirmPayment(shop, amountCents, method, months, note, requestId), shop: shop),
-      constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-      context: context,
-      isScrollControlled: true,
-    );
+    return showModalBottomSheet<void>(builder: (BuildContext context) => PaymentSheet(onRecord: (int amountCents, String method, int months, String note) => _confirmPayment(shop, amountCents, method, months, note, requestId), shop: shop), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
   }
 
   Future<bool> _confirmPayment(Shop shop, int amountCents, String method, int months, String note, String requestId) async {
@@ -86,12 +81,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
     return problem == null;
   }
 
-  Future<void> _editPlan(Shop shop) => showModalBottomSheet<void>(
-    builder: (BuildContext context) => AccountSheet(onSave: (int monthlyFeeCents, String note, String plan) => _savePlan(shop, monthlyFeeCents, note, plan), shop: shop),
-    constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth),
-    context: context,
-    isScrollControlled: true,
-  );
+  Future<void> _editPlan(Shop shop) => showModalBottomSheet<void>(builder: (BuildContext context) => AccountSheet(onSave: (int monthlyFeeCents, String note, String plan) => _savePlan(shop, monthlyFeeCents, note, plan), shop: shop), constraints: const BoxConstraints(maxWidth: AppSpacing.formMaxWidth), context: context, isScrollControlled: true);
 
   Future<bool> _savePlan(Shop shop, int monthlyFeeCents, String note, String plan) async {
     final String? problem = await ref.read(shopsControllerProvider.notifier).savePlan(shop, monthlyFeeCents: monthlyFeeCents, note: note, plan: plan);
@@ -102,16 +92,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
 
   Future<void> _toggleSuspended(Shop shop) async {
     final bool isSuspending = !shop.isSuspended;
-    final bool isConfirmed = await ConfirmDialog.show(
-      context,
-      cancelLabel: 'Cancel',
-      confirmLabel: isSuspending ? 'Suspend Shop' : 'Reactivate',
-      isDanger: isSuspending,
-      message: isSuspending
-          ? 'Every tablet of ${shop.displayName} stops syncing until you reactivate it. The tablets keep selling offline and nothing is deleted.'
-          : 'The tablets of ${shop.displayName} sync again the next time they go online.',
-      title: isSuspending ? 'Suspend ${shop.displayName}?' : 'Reactivate ${shop.displayName}?',
-    );
+    final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Cancel', confirmLabel: isSuspending ? 'Suspend Shop' : 'Reactivate', isDanger: isSuspending, message: isSuspending ? 'Every tablet of ${shop.displayName} stops syncing until you reactivate it. The tablets keep selling offline and nothing is deleted.' : 'The tablets of ${shop.displayName} sync again the next time they go online.', title: isSuspending ? 'Suspend ${shop.displayName}?' : 'Reactivate ${shop.displayName}?');
     if (!isConfirmed || !mounted) return;
     setState(() => _isWorking = true);
     final String? problem = await ref.read(shopsControllerProvider.notifier).setStatus(shop, isSuspending ? ShopStatus.suspended : ShopStatus.active);
@@ -122,14 +103,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
 
   Future<void> _toggleTablet(Tablet tablet) async {
     if (!tablet.isAdminLocked) {
-      final bool isConfirmed = await ConfirmDialog.show(
-        context,
-        cancelLabel: 'Cancel',
-        confirmLabel: 'Lock Tablet',
-        isDanger: true,
-        message: '${tablet.name} stops working the next time it goes online and can no longer send data. The shop owner cannot unlock it.',
-        title: 'Lock ${tablet.name}?',
-      );
+      final bool isConfirmed = await ConfirmDialog.show(context, cancelLabel: 'Cancel', confirmLabel: 'Lock Tablet', isDanger: true, message: '${tablet.name} stops working the next time it goes online and can no longer send data. The shop owner cannot unlock it.', title: 'Lock ${tablet.name}?');
       if (!isConfirmed || !mounted) return;
     }
     final String? problem = await ref.read(tabletsControllerProvider.notifier).setLocked(tablet, isLocked: !tablet.isAdminLocked);
@@ -146,12 +120,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                shop.displayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: shop.id == _selectedId ? AppTextStyles.listPrimary.copyWith(color: AppColors.primary) : AppTextStyles.listPrimary,
-              ),
+              Text(shop.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: shop.id == _selectedId ? AppTextStyles.listPrimary.copyWith(color: AppColors.primary) : AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
               Text(shop.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
             ],
@@ -160,13 +129,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            _paidLabel(shop),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.overline.copyWith(color: _paidColor(shop)),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(_paidLabel(shop), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline.copyWith(color: _paidColor(shop)), textAlign: TextAlign.end),
         ),
       ],
     ),
@@ -184,42 +147,18 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
             title: 'Shops',
             trailing: SizedBox(
               width: AppSpacing.actionButtonWidth,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.download_outlined, size: AppSpacing.iconButton),
-                label: const Text('Export CSV', maxLines: 1, overflow: TextOverflow.ellipsis),
-                onPressed: visible.isEmpty ? null : () => ref.read(shopsControllerProvider.notifier).exportShops(visible),
-              ),
+              child: OutlinedButton.icon(icon: const Icon(Icons.download_outlined, size: AppSpacing.iconButton), label: const Text('Export CSV', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: visible.isEmpty ? null : () => ref.read(shopsControllerProvider.notifier).exportShops(visible)),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.md),
-            child: AppTextField(
-              controller: _searchController,
-              inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()],
-              label: 'Search Name, Email or Phone',
-              onChanged: _refresh,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-            ),
+            child: AppTextField(controller: _searchController, inputFormatters: const <TextInputFormatter>[UpperCaseFormatter()], label: 'Search Name, Email or Phone', onChanged: _refresh, textCapitalization: TextCapitalization.characters, textInputAction: TextInputAction.search),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.md),
             child: SegmentedChoice<ShopFilter>(labelOf: (ShopFilter filter) => filter.label, onSelected: (ShopFilter filter) => setState(() => _filter = filter), options: ShopFilter.values, selected: _filter),
           ),
-          Expanded(
-            child: visible.isEmpty
-                ? EmptyState(
-                    icon: shops.isEmpty ? Icons.storefront_outlined : Icons.search_off_outlined,
-                    message: shops.isEmpty ? 'Shops appear here once they create an account on a tablet.' : 'Nothing matches that search.',
-                    title: shops.isEmpty ? 'No shops yet' : 'No matching shops',
-                  )
-                : ListView.separated(
-                    itemBuilder: (BuildContext context, int index) => _tile(visible[index]),
-                    itemCount: visible.length,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding),
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm),
-                  ),
-          ),
+          Expanded(child: visible.isEmpty ? EmptyState(icon: shops.isEmpty ? Icons.storefront_outlined : Icons.search_off_outlined, message: shops.isEmpty ? 'Shops appear here once they create an account on a tablet.' : 'Nothing matches that search.', title: shops.isEmpty ? 'No shops yet' : 'No matching shops') : ListView.separated(itemBuilder: (BuildContext context, int index) => _tile(visible[index]), itemCount: visible.length, padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0, AppSpacing.screenPadding, AppSpacing.screenPadding), separatorBuilder: (BuildContext context, int index) => const SizedBox(height: AppSpacing.sm))),
         ],
       ),
     );
@@ -227,9 +166,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
 
   Widget _rows(List<Widget> rows) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      for (int index = 0; index < rows.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.sm), rows[index]],
-    ],
+    children: <Widget>[for (int index = 0; index < rows.length; index++) ...<Widget>[if (index > 0) const SizedBox(height: AppSpacing.sm), rows[index]]],
   );
 
   Widget _tabletRow(Tablet tablet) => Padding(
@@ -243,12 +180,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
             children: <Widget>[
               Text(tablet.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
               const SizedBox(height: AppSpacing.xxs),
-              Text(
-                '${tablet.isLocked ? '${tablet.lockLabel}  ·  ' : ''}LAST SEEN ${_timeFormat.format(tablet.lastSeen).toUpperCase()}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tablet.isLocked ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-              ),
+              Text('${tablet.isLocked ? '${tablet.lockLabel}  ·  ' : ''}LAST SEEN ${_timeFormat.format(tablet.lastSeen).toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: tablet.isLocked ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
             ],
           ),
         ),
@@ -273,9 +205,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
           width: AppSpacing.dateColumn,
           child: Text(_dayFormat.format(day.day).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         ),
-        Expanded(
-          child: Text('${day.bills} ${day.bills == 1 ? 'BILL' : 'BILLS'}${day.returnsCents > 0 ? '  ·  RETURNS ${day.returnsCents.asAmount}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
-        ),
+        Expanded(child: Text('${day.bills} ${day.bills == 1 ? 'BILL' : 'BILLS'}${day.returnsCents > 0 ? '  ·  RETURNS ${day.returnsCents.asAmount}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)),
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
@@ -293,14 +223,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
           width: AppSpacing.dateColumn,
           child: Text(_dateFormat.format(payment.createdAt).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
         ),
-        Expanded(
-          child: Text(
-            '${payment.months} ${payment.months == 1 ? 'MONTH' : 'MONTHS'}  ·  ${payment.method}  ·  TO ${_dateFormat.format(payment.paidUntil).toUpperCase()}${payment.note.isEmpty ? '' : '  ·  ${payment.note}'}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.listSecondary,
-          ),
-        ),
+        Expanded(child: Text('${payment.months} ${payment.months == 1 ? 'MONTH' : 'MONTHS'}  ·  ${payment.method}  ·  TO ${_dateFormat.format(payment.paidUntil).toUpperCase()}${payment.note.isEmpty ? '' : '  ·  ${payment.note}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)),
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
@@ -314,9 +237,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
       ? Text(emptyMessage, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary)
       : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (int index = 0; index < rows.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), rows[index]],
-          ],
+          children: <Widget>[for (int index = 0; index < rows.length; index++) ...<Widget>[if (index > 0) const DottedDivider(color: AppColors.divider), rows[index]]],
         );
 
   Widget _detailPane(Shop shop) {
@@ -418,13 +339,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
                           _divided(<Widget>[for (final Tablet tablet in tablets) _tabletRow(tablet)], 'No tablet has synced for this shop yet.'),
                           const SizedBox(height: AppSpacing.xl),
                           const SectionHeader(label: 'SALES BY DAY, LAST ${ShopsController.salesDays} DAYS'),
-                          ref
-                              .watch(shopSalesProvider(shop.id))
-                              .when(
-                                data: (List<DaySales> days) => _divided(<Widget>[for (final DaySales day in days) _dayRow(day)], 'No sales synced in the last ${ShopsController.salesDays} days.'),
-                                error: (Object error, StackTrace stackTrace) => Text(problemOf(error), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint),
-                                loading: () => const Center(child: AppLoader()),
-                              ),
+                          ref.watch(shopSalesProvider(shop.id)).when(data: (List<DaySales> days) => _divided(<Widget>[for (final DaySales day in days) _dayRow(day)], 'No sales synced in the last ${ShopsController.salesDays} days.'), error: (Object error, StackTrace stackTrace) => Text(problemOf(error), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.errorHint), loading: () => const Center(child: AppLoader())),
                         ],
                       ),
                     ),
@@ -445,9 +360,7 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
       children: <Widget>[
         _listPane(shops),
         const VerticalDivider(color: AppColors.divider, thickness: AppSpacing.hairline, width: AppSpacing.hairline),
-        Expanded(
-          child: selected == null ? const EmptyState(icon: Icons.touch_app_outlined, message: 'Pick a shop on the left to see its plan, tablets and sales.', title: 'No shop selected') : _detailPane(selected),
-        ),
+        Expanded(child: selected == null ? const EmptyState(icon: Icons.touch_app_outlined, message: 'Pick a shop on the left to see its plan, tablets and sales.', title: 'No shop selected') : _detailPane(selected)),
       ],
     );
   }
@@ -459,11 +372,5 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ref
-      .watch(shopsControllerProvider)
-      .when(
-        data: _layout,
-        error: (Object error, StackTrace stackTrace) => EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'Shops could not be loaded'),
-        loading: () => const Center(child: AppLoader()),
-      );
+  Widget build(BuildContext context) => ref.watch(shopsControllerProvider).when(data: _layout, error: (Object error, StackTrace stackTrace) => EmptyState(icon: Icons.cloud_off_outlined, message: problemOf(error), title: 'Shops could not be loaded'), loading: () => const Center(child: AppLoader()));
 }

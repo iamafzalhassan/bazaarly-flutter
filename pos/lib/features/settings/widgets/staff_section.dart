@@ -31,12 +31,7 @@ class StaffSection extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          member.isActive ? 'CAN SIGN IN' : 'BLOCKED',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.overline.copyWith(color: member.isActive ? AppColors.success : AppColors.danger),
-        ),
+        Text(member.isActive ? 'CAN SIGN IN' : 'BLOCKED', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline.copyWith(color: member.isActive ? AppColors.success : AppColors.danger)),
       ],
     ),
   );
@@ -46,21 +41,12 @@ class StaffSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
       const SectionHeader(label: 'STAFF'),
-      Text(
-        staff.isEmpty ? 'No staff yet, so the counter is open to anyone. Add staff to make each person sign in with their own PIN.' : 'Everyone signs in at the counter with their PIN. Sales and changes are recorded under their name.',
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.listSecondary,
-      ),
+      Text(staff.isEmpty ? 'No staff yet, so the counter is open to anyone. Add staff to make each person sign in with their own PIN.' : 'Everyone signs in at the counter with their PIN. Sales and changes are recorded under their name.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.listSecondary),
       const SizedBox(height: AppSpacing.md),
       for (final StaffMember member in staff) ...<Widget>[_tile(member), const SizedBox(height: AppSpacing.sm)],
       Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          icon: const Icon(Icons.person_add_alt, size: AppSpacing.iconButton),
-          label: const Text('Add Staff', maxLines: 1, overflow: TextOverflow.ellipsis),
-          onPressed: onAdd,
-        ),
+        child: TextButton.icon(icon: const Icon(Icons.person_add_alt, size: AppSpacing.iconButton), label: const Text('Add Staff', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: onAdd),
       ),
     ],
   );

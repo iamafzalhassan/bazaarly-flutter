@@ -15,19 +15,11 @@ class InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: <Widget>[
-      Expanded(
-        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label),
-      ),
+      Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.label)),
       const SizedBox(width: AppSpacing.md),
       Flexible(
         flex: 2,
-        child: Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.listPrimary.copyWith(color: valueColor),
-          textAlign: TextAlign.end,
-        ),
+        child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary.copyWith(color: valueColor), textAlign: TextAlign.end),
       ),
     ],
   );

@@ -38,17 +38,11 @@ final AsyncNotifierProvider<ShopsController, List<Shop>> shopsControllerProvider
 
 final AsyncNotifierProvider<TabletsController, List<Tablet>> tabletsControllerProvider = AsyncNotifierProvider<TabletsController, List<Tablet>>(TabletsController.new);
 
-final AutoDisposeFutureProviderFamily<List<ShopPayment>, PaymentPeriod> paymentsProvider = FutureProvider.autoDispose.family<List<ShopPayment>, PaymentPeriod>(
-  (Ref ref, PaymentPeriod period) => ref.read(adminRepositoryProvider).readPayments(from: period.from(DateTime.now())),
-);
+final AutoDisposeFutureProviderFamily<List<ShopPayment>, PaymentPeriod> paymentsProvider = FutureProvider.autoDispose.family<List<ShopPayment>, PaymentPeriod>((Ref ref, PaymentPeriod period) => ref.read(adminRepositoryProvider).readPayments(from: period.from(DateTime.now())));
 
-final AutoDisposeFutureProviderFamily<List<ShopPayment>, String> shopPaymentsProvider = FutureProvider.autoDispose.family<List<ShopPayment>, String>(
-  (Ref ref, String shopId) => ref.read(adminRepositoryProvider).readPayments(shopId: shopId),
-);
+final AutoDisposeFutureProviderFamily<List<ShopPayment>, String> shopPaymentsProvider = FutureProvider.autoDispose.family<List<ShopPayment>, String>((Ref ref, String shopId) => ref.read(adminRepositoryProvider).readPayments(shopId: shopId));
 
-final AutoDisposeFutureProviderFamily<List<DaySales>, String> shopSalesProvider = FutureProvider.autoDispose.family<List<DaySales>, String>(
-  (Ref ref, String shopId) => ref.read(adminRepositoryProvider).readShopSales(shopId, days: ShopsController.salesDays),
-);
+final AutoDisposeFutureProviderFamily<List<DaySales>, String> shopSalesProvider = FutureProvider.autoDispose.family<List<DaySales>, String>((Ref ref, String shopId) => ref.read(adminRepositoryProvider).readShopSales(shopId, days: ShopsController.salesDays));
 
 void refreshAll(void Function(ProviderOrFamily provider) invalidate) {
   invalidate(adminsControllerProvider);

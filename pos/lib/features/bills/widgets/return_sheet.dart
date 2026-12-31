@@ -53,17 +53,9 @@ class _ReturnSheetState extends State<ReturnSheet> {
 
   late PaymentMethod _method = widget.sale.customer != null && widget.creditOwedCents > 0 ? PaymentMethod.credit : PaymentMethod.cash;
 
-  List<CartLine> get _lines => <CartLine>[
-    for (int index = 0; index < widget.sale.lines.length; index++)
-      if (_qtyAt(index) > 0) widget.sale.lines[index].copyWith(qtyMilli: _qtyAt(index), serials: _pickedSerials[index].toList()),
-  ];
+  List<CartLine> get _lines => <CartLine>[for (int index = 0; index < widget.sale.lines.length; index++) if (_qtyAt(index) > 0) widget.sale.lines[index].copyWith(qtyMilli: _qtyAt(index), serials: _pickedSerials[index].toList())];
 
-  List<PaymentMethod> get _methods => <PaymentMethod>[
-    PaymentMethod.cash,
-    for (final PaymentMethod method in <PaymentMethod>[PaymentMethod.card, PaymentMethod.bankTransfer, PaymentMethod.lankaQr])
-      if (widget.sale.tenders.any((Tender tender) => tender.method == method)) method,
-    if (widget.sale.customer != null) PaymentMethod.credit,
-  ];
+  List<PaymentMethod> get _methods => <PaymentMethod>[PaymentMethod.cash, for (final PaymentMethod method in <PaymentMethod>[PaymentMethod.card, PaymentMethod.bankTransfer, PaymentMethod.lankaQr]) if (widget.sale.tenders.any((Tender tender) => tender.method == method)) method, if (widget.sale.customer != null) PaymentMethod.credit];
 
   bool get _isValid => _lines.isNotEmpty && Iterable<int>.generate(widget.sale.lines.length).every((int index) => _qtyAt(index) <= _availableAt(index) && !_isSplitPack(index));
 
@@ -144,12 +136,7 @@ class _ReturnSheetState extends State<ReturnSheet> {
                   children: <Widget>[
                     Text(line.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.listPrimary),
                     const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      isSplitPack ? 'TICK SERIALS IN GROUPS OF ${_serialGroupAt(index)}' : (isOver ? 'ONLY ${available.asQuantity} ${line.unit.name} CAN BE RETURNED' : '${available.asQuantity} ${line.unit.name} CAN BE RETURNED'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: isOver || isSplitPack ? AppTextStyles.errorHint : AppTextStyles.listSecondary,
-                    ),
+                    Text(isSplitPack ? 'TICK SERIALS IN GROUPS OF ${_serialGroupAt(index)}' : (isOver ? 'ONLY ${available.asQuantity} ${line.unit.name} CAN BE RETURNED' : '${available.asQuantity} ${line.unit.name} CAN BE RETURNED'), maxLines: 1, overflow: TextOverflow.ellipsis, style: isOver || isSplitPack ? AppTextStyles.errorHint : AppTextStyles.listSecondary),
                   ],
                 ),
               ),
@@ -157,29 +144,14 @@ class _ReturnSheetState extends State<ReturnSheet> {
                 const SizedBox(width: AppSpacing.md),
                 SizedBox(
                   width: AppSpacing.amountColumn,
-                  child: AppTextField(
-                    controller: _controllers[index],
-                    inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: line.item?.isDecimal ?? false ? 3 : 0)],
-                    keyboardType: TextInputType.numberWithOptions(decimal: line.item?.isDecimal ?? false),
-                    label: 'Return ${line.unit.name}',
-                    onChanged: _refresh,
-                    selectAllOnFocus: true,
-                    textInputAction: TextInputAction.next,
-                  ),
+                  child: AppTextField(controller: _controllers[index], inputFormatters: <TextInputFormatter>[ThousandsFormatter(decimalPlaces: line.item?.isDecimal ?? false ? 3 : 0)], keyboardType: TextInputType.numberWithOptions(decimal: line.item?.isDecimal ?? false), label: 'Return ${line.unit.name}', onChanged: _refresh, selectAllOnFocus: true, textInputAction: TextInputAction.next),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 TextButton(onPressed: available > 0 ? () => _returnAll(index) : null, child: const Text('All', maxLines: 1)),
               ],
             ],
           ),
-          for (final String serial in serials)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              onChanged: (bool? value) => _toggleSerial(index, serial, value ?? false),
-              title: Text(serial, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.body),
-              value: _pickedSerials[index].contains(serial),
-            ),
+          for (final String serial in serials) CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, onChanged: (bool? value) => _toggleSerial(index, serial, value ?? false), title: Text(serial, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.body), value: _pickedSerials[index].contains(serial)),
         ],
       ),
     );
@@ -216,12 +188,7 @@ class _ReturnSheetState extends State<ReturnSheet> {
         if (_toAccountCents > 0 && _toAccountCents < _refundCents) const SizedBox(height: AppSpacing.sm),
         if (_toAccountCents < _refundCents || _refundCents == 0) TotalsRow(cents: _refundCents - _toAccountCents, isBold: true, label: 'Give Back'),
         if (widget.onExchange != null) const SizedBox(height: AppSpacing.md),
-        if (widget.onExchange != null)
-          OutlinedButton.icon(
-            icon: const Icon(Icons.swap_horiz, size: AppSpacing.iconButton),
-            label: Text(_isValid ? 'Exchange for New Items  ·  ${_refundCents.asLkr} Credit' : 'Exchange for New Items', maxLines: 1, overflow: TextOverflow.ellipsis),
-            onPressed: _isValid && !_isSaving ? _exchange : null,
-          ),
+        if (widget.onExchange != null) OutlinedButton.icon(icon: const Icon(Icons.swap_horiz, size: AppSpacing.iconButton), label: Text(_isValid ? 'Exchange for New Items  ·  ${_refundCents.asLkr} Credit' : 'Exchange for New Items', maxLines: 1, overflow: TextOverflow.ellipsis), onPressed: _isValid && !_isSaving ? _exchange : null),
         const SizedBox(height: AppSpacing.lg),
         SheetActions(
           primary: FilledButton(

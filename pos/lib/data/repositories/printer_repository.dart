@@ -14,11 +14,7 @@ class PrinterRepository {
 
   PrinterRepository(this._bluetooth, this._preferences);
 
-  PrinterSettings get settings => PrinterSettings(
-    address: _preferences.getString(PreferencesSource.keyPrinterAddress) ?? '',
-    name: _preferences.getString(PreferencesSource.keyPrinterName) ?? '',
-    paper: ThermalPaper.fromName(_preferences.getString(PreferencesSource.keyPrinterPaper)),
-  );
+  PrinterSettings get settings => PrinterSettings(address: _preferences.getString(PreferencesSource.keyPrinterAddress) ?? '', name: _preferences.getString(PreferencesSource.keyPrinterName) ?? '', paper: ThermalPaper.fromName(_preferences.getString(PreferencesSource.keyPrinterPaper)));
 
   Future<bool> isBluetoothReady() async {
     if (!await _bluetooth.isPermissionGranted() && !await _bluetooth.requestPermission()) return false;

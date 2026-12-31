@@ -14,11 +14,7 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.divider),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-      color: AppColors.surfaceCard,
-    ),
+    decoration: BoxDecoration(border: Border.all(color: AppColors.divider), borderRadius: BorderRadius.circular(AppSpacing.radiusCard), color: AppColors.surfaceCard),
     padding: const EdgeInsets.all(AppSpacing.cardPadding),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,12 +22,7 @@ class StatTile extends StatelessWidget {
       children: <Widget>[
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.overline),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.totalsValueBold.copyWith(color: valueColor),
-        ),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.totalsValueBold.copyWith(color: valueColor)),
       ],
     ),
   );
@@ -43,9 +34,5 @@ class StatRow extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: <Widget>[
-      for (int index = 0; index < children.length; index++) ...<Widget>[if (index > 0) const SizedBox(width: AppSpacing.md), Expanded(child: children[index])],
-    ],
-  );
+  Widget build(BuildContext context) => Row(children: <Widget>[for (int index = 0; index < children.length; index++) ...<Widget>[if (index > 0) const SizedBox(width: AppSpacing.md), Expanded(child: children[index])]]);
 }

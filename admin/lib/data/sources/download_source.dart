@@ -14,9 +14,7 @@ class DownloadSource {
     final Uint8List bytes = Uint8List.fromList(utf8.encode(csv));
     final web.Blob blob = web.Blob(<JSAny>[bytes.toJS].toJS, web.BlobPropertyBag(type: mimeCsv));
     final String url = web.URL.createObjectURL(blob);
-    final web.HTMLAnchorElement anchor = web.HTMLAnchorElement()
-      ..href = url
-      ..download = fileName;
+    final web.HTMLAnchorElement anchor = web.HTMLAnchorElement()..href = url..download = fileName;
     web.document.body?.append(anchor);
     anchor.click();
     anchor.remove();

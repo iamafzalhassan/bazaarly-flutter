@@ -13,14 +13,7 @@ class ItemUnit {
 
   const ItemUnit({this.costCents = 0, required this.factor, required this.minCents, required this.retailCents, required this.wholesaleCents, required this.name});
 
-  factory ItemUnit.fromJson(Map<String, dynamic> json) => ItemUnit(
-    costCents: json['costCents'] as int? ?? 0,
-    factor: json['factor'] as int? ?? 1,
-    minCents: json['minCents'] as int? ?? 0,
-    retailCents: json['retailCents'] as int? ?? 0,
-    wholesaleCents: json['wholesaleCents'] as int? ?? 0,
-    name: json['name'] as String? ?? '',
-  );
+  factory ItemUnit.fromJson(Map<String, dynamic> json) => ItemUnit(costCents: json['costCents'] as int? ?? 0, factor: json['factor'] as int? ?? 1, minCents: json['minCents'] as int? ?? 0, retailCents: json['retailCents'] as int? ?? 0, wholesaleCents: json['wholesaleCents'] as int? ?? 0, name: json['name'] as String? ?? '');
 
   Map<String, dynamic> toJson() => <String, dynamic>{'costCents': costCents, 'factor': factor, 'minCents': minCents, 'retailCents': retailCents, 'wholesaleCents': wholesaleCents, 'name': name};
 

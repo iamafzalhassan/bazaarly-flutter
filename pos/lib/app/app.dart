@@ -18,11 +18,5 @@ class BazaarlyApp extends ConsumerWidget {
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
-    builder: (BuildContext context, Widget? child) => _dismissOnTapOutside(child),
-    debugShowCheckedModeBanner: false,
-    home: ref.read(settingsRepositoryProvider).isSetupComplete ? const ShellScreen() : const WelcomeScreen(),
-    theme: AppTheme.light,
-    title: 'Bazaarly',
-  );
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(builder: (BuildContext context, Widget? child) => _dismissOnTapOutside(child), debugShowCheckedModeBanner: false, home: ref.read(settingsRepositoryProvider).isSetupComplete ? const ShellScreen() : const WelcomeScreen(), theme: AppTheme.light, title: 'Bazaarly');
 }

@@ -37,13 +37,7 @@ class LedgerRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         SizedBox(
           width: AppSpacing.amountColumn,
-          child: Text(
-            entry.isDebit ? '+${entry.amountCents.asAmount}' : '-${(-entry.amountCents).asAmount}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.amount.copyWith(color: entry.isDebit ? AppColors.danger : AppColors.success),
-            textAlign: TextAlign.end,
-          ),
+          child: Text(entry.isDebit ? '+${entry.amountCents.asAmount}' : '-${(-entry.amountCents).asAmount}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.amount.copyWith(color: entry.isDebit ? AppColors.danger : AppColors.success), textAlign: TextAlign.end),
         ),
       ],
     ),
